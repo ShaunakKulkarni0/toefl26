@@ -3,38 +3,52 @@ import { loadServerContent } from "@/server/content/content_service";
 
 export const dynamic = "force-dynamic";
 
-/** Landing page summarizing available training modes, bank health, and milestone status. */
+/** Landing page summarizing all training modes, bank health, and quick links. */
 export default function HomePage() {
   const { index, report } = loadServerContent();
 
   const sections = [
     {
+      title: "Mock Test Mode",
+      status: "Ready (M3+M4)",
+      href: "/mock",
+      description:
+        "Full timed Exam Light Mode simulation: adaptive Reading, linear Writing, auto-paced Speaking Interview, and AI score report.",
+    },
+    {
+      title: "Practice Mode",
+      status: "Ready (M5)",
+      href: "/practice",
+      description:
+        "Targeted drills across all 7 task types with difficulty 1–5/Mixed/Adaptive, Strategy Tips, Tutor Chat, and external grading.",
+    },
+    {
+      title: "Spaced Review",
+      status: "Ready (M5)",
+      href: "/review",
+      description:
+        "Resurfaces objective mistakes on a 1/3/7-day schedule until answered correctly twice in a row.",
+    },
+    {
+      title: "Diagnostics Dashboard",
+      status: "Ready (M6)",
+      href: "/dashboard",
+      description:
+        "Estimated band history, strengths/weaknesses/speed issues, difficulty heatmap, error log, 28-day activity, and recommendations.",
+    },
+    {
       title: "Task Sandbox",
       status: "Ready (M2)",
       href: "/sandbox",
       description:
-        "Interactive task renderers for all 7 TOEFL26 task types, Mic Check, Strategy Tips, and keyboard navigation.",
+        "Interactive keyboard-accessible preview of all 7 task renderers and microphone check.",
     },
     {
-      title: "Mock Test Mode",
-      status: "Planned (M3)",
-      href: null,
+      title: "Settings & Data",
+      status: "Ready (M6)",
+      href: "/settings",
       description:
-        "Full adaptive Reading (router + lower/upper stage 2), linear Writing, and Interview Speaking simulation.",
-    },
-    {
-      title: "Practice Mode",
-      status: "Planned (M5)",
-      href: null,
-      description:
-        "Targeted drills across all 7 task types with difficulty 1–5, adaptive mode, and strategy tips.",
-    },
-    {
-      title: "Diagnostics & Content Health",
-      status: "Planned (M6)",
-      href: null,
-      description:
-        "Skill-tag statistics, recurring error log, band history, and YAML content validation report.",
+        "Test date countdown, daily cap, Exam Light/Dark theme, AI grader token usage, JSON/CSV export, import, and wipe.",
     },
   ];
 
@@ -49,51 +63,29 @@ export default function HomePage() {
         </p>
         <p className="text-xs text-[var(--text-secondary)]">
           Content Bank: {index.itemsById.size} validated items • {index.mocksById.size} mocks •{" "}
-          {report.errorCount} validation errors
+          {report.errorCount} validation errors •{" "}
+          <Link href="/content-health" className="underline hover:text-[var(--text-primary)]">
+            View Content Health
+          </Link>
         </p>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        {sections.map((section) => {
-          const cardContent = (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold">{section.title}</h2>
-                <span
-                  className={`rounded px-2 py-0.5 text-xs font-medium ${
-                    section.href
-                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                      : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                  }`}
-                >
-                  {section.status}
-                </span>
-              </div>
-              <p className="mt-2 text-sm text-[var(--text-secondary)]">{section.description}</p>
-            </>
-          );
-
-          if (section.href) {
-            return (
-              <Link
-                key={section.title}
-                href={section.href}
-                className="block rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent)]"
-              >
-                {cardContent}
-              </Link>
-            );
-          }
-
-          return (
-            <article
-              key={section.title}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-            >
-              {cardContent}
-            </article>
-          );
-        })}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sections.map((section) => (
+          <Link
+            key={section.title}
+            href={section.href}
+            className="block rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-colors hover:border-[var(--accent)]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold">{section.title}</h2>
+              <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                {section.status}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">{section.description}</p>
+          </Link>
+        ))}
       </section>
     </div>
   );

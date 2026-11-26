@@ -1,0 +1,420 @@
+const MS_PER_DAY = 86_400_000;
+const Z_90 = 1.6448536269514722;
+
+/** Skill mastery classification for a tag or task dimension. */
+export type SkillStatus =
+  "strength" | "weakness" | "speed_issue" | "insufficient_data" | "developing";
+
+/** Minimal objective attempt record used for tag, heatmap, and activity analytics. */
+export interface ObjectiveAttemptRecord {
+  itemId: string;
+  taskType: string;
+  tags: readonly string[];
+  difficulty: number;
+  isCorrect: boolean;
+  timeSpentMs: number;
+  timestampMs: number;
+  correctCount?: number;
+  totalCount?: number;
+}
+
+/** Input shape required by `classifySkillStat`. */
+export interface SkillStatClassificationInput {
+  attempts: number;
+  accuracy: number;
+  smoothedAccuracy: number;
+  wilsonLB: number;
+  medianTimeMs: number;
+  targetTimeMs: number;
+}
+
+/** Aggregated performance and timing statistics for a single tag. */
+export interface TagStat {
+  tag: string;
+  taskTypes: string[];
+  attempts: number;
+  correct: number;
+  accuracy: number;
+  smoothedAccuracy: number;
+  wilsonLB: number;
+  medianTimeMs: number;
+  targetTimeMs: number;
+  status: SkillStatus;
+  lastAttemptMs: number;
+}
+
+/** Single cell in the taskType x difficulty accuracy heatmap. */
+export interface DifficultyHeatmapCell {
+  taskType: string;
+  difficulty: number;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+  smoothedAccuracy: number;
+}
+
+/** Constructed-response grade observation used to compute score trends. */
+export interface ConstructedGradeRecord {
+  attemptId: string;
+  itemId: string;
+  taskType: "write_email" | "academic_discussion" | "interview";
+  timestampMs: number;
+  rubricScore: number;
+  estimatedTaskBand: number;
+  dimensionScores?: Readonly<Record<string, number | null | undefined>>;
+  wordCount?: number;
+}
+
+/** Single chronological point in a constructed-response trend series. */
+export interface ConstructedTrendPoint {
+  attemptId: string;
+  itemId: string;
+  timestampMs: number;
+  rubricScore: number;
+  estimatedTaskBand: number;
+  wordCount?: number;
+}
+
+/** Trend summary for one constructed-response task type. */
+export interface ConstructedTrendSummary {
+  taskType: "write_email" | "academic_discussion" | "interview";
+  count: number;
+  latestScore: number;
+  averageScore: number;
+  latestBand: number;
+  averageBand: number;
+  deltaLast3VsPrev3: number;
+  trend: "improving" | "stable" | "declining";
+  points: ConstructedTrendPoint[];
+  dimensionAverages: Record<string, number>;
+}
+
+/** Daily activity bucket across the trailing 28-day window. */
+export interface DailyActivityDay {
+  dateKey: string;
+  dayStartMs: number;
+  attempts: number;
+  activeMinutes: number;
+  cappedMinutes: number;
+  goalMet: boolean;
+}
+
+/** Compute Laplace-smoothed accuracy `(correct + 1) / (attempts + 2)`. */
+export function computeSmoothedAccuracy(correct: number, attempts: number): number {
+  const safeAttempts = Math.max(0, attempts);
+  const safeCorrect = Math.min(safeAttempts, Math.max(0, correct));
+  return (safeCorrect + 1) / (safeAttempts + 2);
+}
+
+/** Compute the 90% Wilson score lower bound using `z = 1.6448536269514722`. */
+export function computeWilsonLowerBound90(correct: number, attempts: number): number {
+  if (attempts <= 0) {
+    return 0;
+  }
+  const safeCorrect = Math.min(attempts, Math.max(0, correct));
+  const p = safeCorrect / attempts;
+  const z2 = Z_90 * Z_90;
+  const denom = 1 + z2 / attempts;
+  const center = p + z2 / (2 * attempts);
+  const variance = (p * (1 - p) + z2 / (4 * attempts)) / attempts;
+  const margin = Z_90 * Math.sqrt(Math.max(0, variance));
+  return Math.max(0, (center - margin) / denom);
+}
+
+/** Classify a skill stat into strength, weakness, speed_issue, insufficient, or developing. */
+export function classifySkillStat(stat: SkillStatClassificationInput): SkillStatus {
+  if (stat.attempts < 5) {
+    return "insufficient_data";
+  }
+  if (stat.wilsonLB >= 0.8 && stat.attempts >= 8) {
+    return "strength";
+  }
+  if (stat.smoothedAccuracy <= 0.65 && stat.attempts >= 5) {
+    return "weakness";
+  }
+  if (
+    stat.accuracy >= 0.8 &&
+    stat.attempts >= 5 &&
+    stat.targetTimeMs > 0 &&
+    stat.medianTimeMs > 1.25 * stat.targetTimeMs
+  ) {
+    return "speed_issue";
+  }
+  return "developing";
+}
+
+function computeMedian(values: readonly number[]): number {
+  if (values.length === 0) {
+    return 0;
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) {
+    return sorted[mid] ?? 0;
+  }
+  const left = sorted[mid - 1] ?? 0;
+  const right = sorted[mid] ?? 0;
+  return (left + right) / 2;
+}
+
+function resolveRecordCounts(record: ObjectiveAttemptRecord): { correct: number; total: number } {
+  if (typeof record.totalCount === "number" && record.totalCount > 0) {
+    const total = record.totalCount;
+    const rawCorrect = record.correctCount ?? (record.isCorrect ? total : 0);
+    return { correct: Math.min(total, Math.max(0, rawCorrect)), total };
+  }
+  return { correct: record.isCorrect ? 1 : 0, total: 1 };
+}
+
+/** Aggregate per-tag accuracy, smoothed accuracy, 90% Wilson LB, median pace, and status. */
+export function computeTagStats(
+  records: readonly ObjectiveAttemptRecord[],
+  targetPaceByType: Readonly<Record<string, number>>,
+): TagStat[] {
+  const buckets = new Map<
+    string,
+    {
+      taskTypes: Set<string>;
+      attempts: number;
+      correct: number;
+      timesMs: number[];
+      targetTimesMs: number[];
+      lastAttemptMs: number;
+    }
+  >();
+
+  for (const record of records) {
+    const { correct, total } = resolveRecordCounts(record);
+    const targetPace = targetPaceByType[record.taskType] ?? 0;
+    for (const tag of record.tags) {
+      let bucket = buckets.get(tag);
+      if (!bucket) {
+        bucket = {
+          taskTypes: new Set<string>(),
+          attempts: 0,
+          correct: 0,
+          timesMs: [],
+          targetTimesMs: [],
+          lastAttemptMs: 0,
+        };
+        buckets.set(tag, bucket);
+      }
+      bucket.taskTypes.add(record.taskType);
+      bucket.attempts += total;
+      bucket.correct += correct;
+      if (record.timeSpentMs >= 0) {
+        bucket.timesMs.push(record.timeSpentMs);
+      }
+      if (targetPace > 0) {
+        bucket.targetTimesMs.push(targetPace);
+      }
+      if (record.timestampMs > bucket.lastAttemptMs) {
+        bucket.lastAttemptMs = record.timestampMs;
+      }
+    }
+  }
+
+  const stats: TagStat[] = [];
+  for (const [tag, bucket] of buckets.entries()) {
+    const accuracy = bucket.attempts > 0 ? bucket.correct / bucket.attempts : 0;
+    const smoothedAccuracy = computeSmoothedAccuracy(bucket.correct, bucket.attempts);
+    const wilsonLB = computeWilsonLowerBound90(bucket.correct, bucket.attempts);
+    const medianTimeMs = computeMedian(bucket.timesMs);
+    const targetTimeMs =
+      bucket.targetTimesMs.length > 0
+        ? bucket.targetTimesMs.reduce((sum, v) => sum + v, 0) / bucket.targetTimesMs.length
+        : 0;
+    const status = classifySkillStat({
+      attempts: bucket.attempts,
+      accuracy,
+      smoothedAccuracy,
+      wilsonLB,
+      medianTimeMs,
+      targetTimeMs,
+    });
+
+    stats.push({
+      tag,
+      taskTypes: [...bucket.taskTypes].sort(),
+      attempts: bucket.attempts,
+      correct: bucket.correct,
+      accuracy,
+      smoothedAccuracy,
+      wilsonLB,
+      medianTimeMs,
+      targetTimeMs,
+      status,
+      lastAttemptMs: bucket.lastAttemptMs,
+    });
+  }
+
+  return stats.sort((a, b) => a.tag.localeCompare(b.tag));
+}
+
+/** Build a taskType x difficulty accuracy matrix sorted by taskType then difficulty. */
+export function computeDifficultyHeatmap(
+  records: readonly ObjectiveAttemptRecord[],
+): DifficultyHeatmapCell[] {
+  const cells = new Map<
+    string,
+    { taskType: string; difficulty: number; attempts: number; correct: number }
+  >();
+
+  for (const record of records) {
+    const key = `${record.taskType}::${record.difficulty}`;
+    const { correct, total } = resolveRecordCounts(record);
+    let cell = cells.get(key);
+    if (!cell) {
+      cell = { taskType: record.taskType, difficulty: record.difficulty, attempts: 0, correct: 0 };
+      cells.set(key, cell);
+    }
+    cell.attempts += total;
+    cell.correct += correct;
+  }
+
+  return [...cells.values()]
+    .map((cell) => ({
+      taskType: cell.taskType,
+      difficulty: cell.difficulty,
+      attempts: cell.attempts,
+      correct: cell.correct,
+      accuracy: cell.attempts > 0 ? cell.correct / cell.attempts : 0,
+      smoothedAccuracy: computeSmoothedAccuracy(cell.correct, cell.attempts),
+    }))
+    .sort((a, b) => a.taskType.localeCompare(b.taskType) || a.difficulty - b.difficulty);
+}
+
+/** Compute chronological rubric/band trends and dimension averages per constructed task type. */
+export function computeConstructedTrends(
+  gradeRecords: readonly ConstructedGradeRecord[],
+): ConstructedTrendSummary[] {
+  const grouped = new Map<ConstructedTrendSummary["taskType"], ConstructedGradeRecord[]>();
+
+  for (const record of gradeRecords) {
+    const list = grouped.get(record.taskType);
+    if (list) {
+      list.push(record);
+    } else {
+      grouped.set(record.taskType, [record]);
+    }
+  }
+
+  const summaries: ConstructedTrendSummary[] = [];
+  for (const [taskType, list] of grouped.entries()) {
+    const sorted = [...list].sort((a, b) => a.timestampMs - b.timestampMs);
+    const count = sorted.length;
+    const latest = sorted[count - 1];
+    if (!latest) {
+      continue;
+    }
+
+    const averageScore = sorted.reduce((sum, r) => sum + r.rubricScore, 0) / count;
+    const averageBand = sorted.reduce((sum, r) => sum + r.estimatedTaskBand, 0) / count;
+
+    let deltaLast3VsPrev3 = 0;
+    let trend: ConstructedTrendSummary["trend"] = "stable";
+    if (count >= 4) {
+      const last3 = sorted.slice(-3);
+      const prev3 = sorted.slice(-6, -3);
+      const lastAvg = last3.reduce((sum, r) => sum + r.rubricScore, 0) / last3.length;
+      const prevAvg = prev3.reduce((sum, r) => sum + r.rubricScore, 0) / prev3.length;
+      deltaLast3VsPrev3 = lastAvg - prevAvg;
+      if (deltaLast3VsPrev3 >= 0.35) {
+        trend = "improving";
+      } else if (deltaLast3VsPrev3 <= -0.35) {
+        trend = "declining";
+      }
+    }
+
+    const dimTotals = new Map<string, { sum: number; count: number }>();
+    for (const record of sorted) {
+      if (!record.dimensionScores) {
+        continue;
+      }
+      for (const [dim, val] of Object.entries(record.dimensionScores)) {
+        if (typeof val !== "number") {
+          continue;
+        }
+        const entry = dimTotals.get(dim);
+        if (entry) {
+          entry.sum += val;
+          entry.count += 1;
+        } else {
+          dimTotals.set(dim, { sum: val, count: 1 });
+        }
+      }
+    }
+
+    const dimensionAverages: Record<string, number> = {};
+    for (const [dim, entry] of dimTotals.entries()) {
+      dimensionAverages[dim] = entry.sum / entry.count;
+    }
+
+    summaries.push({
+      taskType,
+      count,
+      latestScore: latest.rubricScore,
+      averageScore,
+      latestBand: latest.estimatedTaskBand,
+      averageBand,
+      deltaLast3VsPrev3,
+      trend,
+      points: sorted.map((r) => ({
+        attemptId: r.attemptId,
+        itemId: r.itemId,
+        timestampMs: r.timestampMs,
+        rubricScore: r.rubricScore,
+        estimatedTaskBand: r.estimatedTaskBand,
+        wordCount: r.wordCount,
+      })),
+      dimensionAverages,
+    });
+  }
+
+  return summaries.sort((a, b) => a.taskType.localeCompare(b.taskType));
+}
+
+function formatUtcDateKey(dayStartMs: number): string {
+  return new Date(dayStartMs).toISOString().slice(0, 10);
+}
+
+/** Aggregate attempts and active minutes across the 28 UTC days ending at `nowMs`. */
+export function computeDailyActivity28d(
+  records: readonly { timestampMs: number; timeSpentMs?: number }[],
+  nowMs: number,
+  dailyCapMin: number,
+): DailyActivityDay[] {
+  const endDayIndex = Math.floor(nowMs / MS_PER_DAY);
+  const startDayIndex = endDayIndex - 27;
+  const buckets = new Map<number, { attempts: number; activeMs: number }>();
+
+  for (const record of records) {
+    const dayIndex = Math.floor(record.timestampMs / MS_PER_DAY);
+    if (dayIndex < startDayIndex || dayIndex > endDayIndex) {
+      continue;
+    }
+    const current = buckets.get(dayIndex) ?? { attempts: 0, activeMs: 0 };
+    current.attempts += 1;
+    current.activeMs += Math.max(0, record.timeSpentMs ?? 0);
+    buckets.set(dayIndex, current);
+  }
+
+  const safeCap = Math.max(0, dailyCapMin);
+  const days: DailyActivityDay[] = [];
+  for (let dayIndex = startDayIndex; dayIndex <= endDayIndex; dayIndex += 1) {
+    const dayStartMs = dayIndex * MS_PER_DAY;
+    const bucket = buckets.get(dayIndex);
+    const activeMinutes = bucket ? bucket.activeMs / 60_000 : 0;
+    const cappedMinutes = safeCap > 0 ? Math.min(safeCap, activeMinutes) : activeMinutes;
+    days.push({
+      dateKey: formatUtcDateKey(dayStartMs),
+      dayStartMs,
+      attempts: bucket?.attempts ?? 0,
+      activeMinutes,
+      cappedMinutes,
+      goalMet: safeCap > 0 && activeMinutes >= safeCap,
+    });
+  }
+
+  return days;
+}
