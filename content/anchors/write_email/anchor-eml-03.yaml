@@ -1,0 +1,20 @@
+id: anchor-eml-03
+task_type: write_email
+item_id: eml-0001
+calibration_only: true
+human_score: 3
+response_text: |
+  Dear Library Access Services Manager,
+
+  I am a junior student writing to report some problems in the Main Library's third-floor reserve wing over the past three evenings. Both book scanners on that floor keep freezing in the middle of scanning and they do not save any files. In addition, two reserve textbooks for my midterm are listed as "Available" in the online catalog, but they are missing from the shelf. When I went to the evening desk for help, no staff member was there.
+
+  This situation is making it hard for me to prepare for my midterm exams this week because I cannot read the required chapters. Could you tell me when the scanners will be repaired? Maybe you can also put temporary copies online for students until the books are found.
+
+  Sincerely,
+  Jordan Patel
+rationale: >
+  Score 3: Covers all three communicative goals—both issues, midterm impact, and a timeline plus
+  interim workaround—with an appropriate opening and closing. However, the prose relies on
+  basic, repetitive phrasing ("keep freezing", "making it hard", "Maybe you can"), mixes
+  slightly informal expressions ("some problems", "Maybe you can") into a formal institutional
+  email, and provides only minimal detail on the interim solution and student contact context.

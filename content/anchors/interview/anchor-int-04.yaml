@@ -1,0 +1,14 @@
+id: anchor-int-04
+task_type: interview
+item_id: int-0001
+question_n: 4
+calibration_only: true
+human_score: 4
+response_text: |
+  Over the next decade, I expect public libraries in underserved neighborhoods to shift from quiet book repositories into multi-service civic hubs. As municipal services and job applications move almost entirely online, libraries will play a growing role in helping older residents and recent immigrants navigate digital bureaucracy, telehealth, and AI literacy workshops. At the same time, climate extremes are making libraries vital cooling and warming centers where anyone can stay safely without spending money. The biggest challenge, though, is whether city budgets will actually fund trained social workers and instructors rather than expecting librarians to handle everything alone.
+rationale: >
+  Score 4 (4/5 boundary — slight abruptness / minor informal transition): Strong, original
+  future projection highlighting digital bureaucracy, telehealth, climate resilience centers,
+  and staffing/budget pressures. Sits at 4 rather than 5 because "handle everything alone" and
+  "stay safely without spending money" are slightly imprecise lexically and the turn closes
+  without tying the funding challenge back to equitable neighborhood outcomes.

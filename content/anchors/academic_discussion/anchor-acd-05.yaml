@@ -1,0 +1,16 @@
+id: anchor-acd-05
+task_type: academic_discussion
+item_id: acd-0001
+calibration_only: true
+human_score: 4
+response_text: |
+  From a civic planning standpoint, mid-sized cities should avoid an all-or-nothing choice and instead adopt a phased, priced mixed-use corridor that can evolve toward selective pedestrianization. Marcus raises valid concerns about freight logistics and disability access, yet congestion pricing carries a regressive risk that deserves equal scrutiny: flat peak-hour fees disproportionately burden low-income retail and hospitality workers whose shifts fall outside standard transit schedules.
+
+  To address both equity and congestion, municipalities could implement income-based fee exemptions alongside dedicated morning loading zones for commercial vehicles. Simultaneously, launching temporary weekend car-free pilots allows planners to measure real retail sales and spillover traffic on adjacent streets before pouring concrete for permanent plazas. In short, conditional pricing paired with empirical pilot testing offers a more resilient path than immediate full-time vehicle bans.
+rationale: >
+  Score 4 (4/5 boundary — slight omission of Hannah's perspective): Strong C1 academic prose,
+  tightly argued policy synthesis (133 words), and clear original contributions (regressive
+  equity risk for hospitality workers, income-based exemptions, and empirical weekend pilots).
+  Remains at 4 rather than 5 because it engages only Marcus's side explicitly without
+  evaluating Hannah's core economic/safety argument, and could develop how spillover traffic
+  monitoring informs the permanent transition.

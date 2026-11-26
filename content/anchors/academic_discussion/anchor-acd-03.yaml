@@ -1,0 +1,15 @@
+id: anchor-acd-03
+task_type: academic_discussion
+item_id: acd-0001
+calibration_only: true
+human_score: 3
+response_text: |
+  While I understand Hannah's enthusiasm for car-free plazas, I believe a priced mixed-use street model is more realistic for most mid-sized cities. Marcus rightly notes that complete bans create challenges for deliveries and elderly visitors, and I would add that mid-sized cities often lack the extensive subway networks that large capitals rely on. If commuters have no fast train or park-and-ride lot outside the center, closing main roads will just push traffic jams onto quiet residential side streets nearby.
+
+  However, congestion pricing alone can feel unfair to low-income workers who drive early shifts. Cities should pair mixed-use pricing with frequent shuttle buses so downtown stays accessible without turning into a parking lot.
+rationale: >
+  Score 3: Directly engages the prompt and introduces valid new considerations (lack of dense
+  rail networks causing spillover onto residential streets, and equity concerns for shift
+  workers). However, the contribution remains somewhat brief (114 words) and conversational in
+  places ("just push traffic jams", "parking lot"), and the proposed shuttle-bus remedy is only
+  briefly asserted rather than developed with clear policy reasoning.

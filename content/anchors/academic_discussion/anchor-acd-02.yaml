@@ -1,0 +1,12 @@
+id: anchor-acd-02
+task_type: academic_discussion
+item_id: acd-0001
+calibration_only: true
+human_score: 2
+response_text: |
+  In my opinion, a mixed-use street with congestion pricing is more practical for mid-sized cities than banning cars completely. I agree with Marcus because older people who cannot walk far still need rides to reach downtown offices, and small shops need trucks to bring supplies every morning. Also, the money from congestion fees can pay for better buses and bigger sidewalks. On the other hand, Hannah has a good point that car-free streets help cafes get more customers and reduce accidents. Therefore, cities should keep some lanes open for essential vehicles while charging drivers who enter during busy hours.
+rationale: >
+  Score 2: Meets the length floor (99 words, borderline) and takes a clear stance, but almost
+  entirely paraphrases Marcus's mobility, freight, and revenue arguments alongside Hannah's
+  café/accident points without contributing any original idea, evidence, or policy mechanism.
+  Vocabulary and sentence structure are relatively basic for a graduate/upper-level seminar.

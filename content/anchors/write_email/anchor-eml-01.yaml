@@ -1,0 +1,17 @@
+id: anchor-eml-01
+task_type: write_email
+item_id: eml-0001
+calibration_only: true
+human_score: 1
+response_text: |
+  Hi library manager,
+
+  The third floor scanner is broken again. Why nobody fix it? I have exam very soon and I wasted my time waiting. Please fix fast.
+
+  Student
+rationale: >
+  Score 1: Extremely brief (28 words) and fails to cover most prompt requirements. Mentions only
+  a generic broken scanner without noting both freezing scanners that fail to save files, omits
+  the two missing reserve textbooks and the unstaffed evening desk, and offers no constructive
+  workaround. Tone is inappropriately blunt and informal ("Hi library manager", "Why nobody fix
+  it?"), with pervasive grammatical errors.

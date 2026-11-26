@@ -1,0 +1,23 @@
+id: anchor-eml-06
+task_type: write_email
+item_id: eml-0001
+calibration_only: true
+human_score: 5
+response_text: |
+  Dear Library Access Services Manager,
+
+  I am writing to inform you of two recurring issues in the Main Library's third-floor reserve wing that have prevented me from completing coursework over the past three evenings. First, both high-speed book scanners repeatedly froze mid-scan and failed to save my PDF files. Second, two essential reserve textbooks listed as "Available" in the online catalog were missing from the designated shelf, and no staff member was stationed at the evening desk to assist with catalog verification.
+
+  Because these materials are critical for my upcoming midterm examinations, losing three consecutive evenings of study time has significantly disrupted my preparation. Without functional scanners or desk support, students cannot digitize non-circulating readings or confirm whether misplaced volumes are awaiting reshelving.
+
+  Could you please share an estimated timeline for repairing the scanners and auditing the missing reserve items? In the interim, providing temporary access to backup scanners on another floor or posting authorized chapter scans on the course reserve portal would help students stay on schedule.
+
+  Sincerely,
+  Priya Nair
+  Student ID: 519304 | p.nair@oakridge.edu
+rationale: >
+  Score 5: Fully achieves every communicative goal with natural, precise formal register and
+  concise institutional tone. Integrates specific details of both failures, explains the
+  academic impact on midterm preparation clearly, requests both a repair and shelf-audit
+  timeline, proposes practical interim workarounds, and closes courteously with student contact
+  information in well-linked, error-free prose.

@@ -1,0 +1,12 @@
+id: anchor-acd-01
+task_type: academic_discussion
+item_id: acd-0001
+calibration_only: true
+human_score: 1
+response_text: |
+  I think car free streets are good because cars make pollution and noise. People like to walk in downtown and drink coffee. If there are no cars then nobody gets hit by a car. So cities should ban cars everywhere downtown.
+rationale: >
+  Score 1: Far below the 100-word guideline (41 words) and merely repeats Hannah's points about
+  air quality, café foot traffic, and pedestrian safety without engaging Dr. Alvarez's policy
+  trade-off or Marcus's counterarguments. Lacks academic register, structural development, and
+  original reasoning.

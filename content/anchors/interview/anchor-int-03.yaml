@@ -1,0 +1,14 @@
+id: anchor-int-03
+task_type: interview
+item_id: int-0001
+question_n: 3
+calibration_only: true
+human_score: 3
+response_text: |
+  I think replacing a small portion of bookshelves with coworking rooms and media studios is a smart move, as long as libraries do not get rid of core collections. Many books are rarely checked out anymore and can be moved to off-site storage, which frees up space for freelancers or students who need quiet desks and recording equipment. At the same time, low-income residents still rely on physical children's books and textbooks, so keeping a balanced mix matters.
+rationale: >
+  Score 3: Clear opinion with two sensible reasons (off-site storage for low-circulation items
+  to support freelancers/students, and preserving physical children's/textbook access). Sits
+  at 3 because the explanation stops somewhat early for a 45-second turn and uses relatively
+  plain connective phrasing ("as long as", "At the same time", "matters") without deeper
+  evaluation of noise/zoning trade-offs.

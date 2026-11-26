@@ -1,0 +1,12 @@
+id: anchor-int-01
+task_type: interview
+item_id: int-0001
+question_n: 3
+calibration_only: true
+human_score: 1
+response_text: |
+  Um, I think digital studio is good because young people like technology and books are old. Library should have computers for everyone. That is my opinion.
+rationale: >
+  Score 1: Very short response (26 words) that states a simplistic preference without any
+  developed reasoning, trade-off analysis, or concrete examples. Relies on generic claims
+  ("books are old") and ends prematurely with a memorized filler closing.

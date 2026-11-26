@@ -1,0 +1,23 @@
+id: anchor-eml-05
+task_type: write_email
+item_id: eml-0001
+calibration_only: true
+human_score: 4
+response_text: |
+  Dear Library Access Services Manager,
+
+  I am writing to formally report two recurring difficulties in the Main Library's third-floor reserve wing over the past three evenings. First, both high-speed book scanners have consistently frozen mid-operation without saving output files. Second, two required course reserve textbooks listed as "Available" in the online catalog could not be located on the shelves, and the evening service desk was unstaffed throughout my visits.
+
+  Consequently, I have been unable to complete essential assigned chapters ahead of next week's midterm examinations, which places considerable pressure on my study timeline. While I understand equipment failures can occur unexpectedly, the absence of evening desk support prevented any immediate troubleshooting or catalog verification.
+
+  Could your office provide an estimated timeline for repairing the scanners and conducting a shelf audit for the missing textbooks? Until normal service resumes, I respectfully suggest placing temporary digital excerpts on the course portal or extending staffed reserve support at a ground-floor desk.
+
+  Respectfully yours,
+  Marcus Chen
+rationale: >
+  Score 4 (4/5 boundary — missing contact detail / slight goal compression): Demonstrates
+  polished formal register, clear transitions, and well-controlled C1 syntax. Sits just below 5
+  because the second issue does not specify a concrete example or catalog discrepancy detail
+  beyond restating the prompt, the closing omits student ID/contact details for a follow-up
+  response, and "at a ground-floor desk" feels slightly abrupt without explaining how students
+  would access third-floor reserve materials there.

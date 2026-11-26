@@ -1,0 +1,16 @@
+id: anchor-acd-04
+task_type: academic_discussion
+item_id: acd-0001
+calibration_only: true
+human_score: 4
+response_text: |
+  Although permanent pedestrian plazas succeed in dense European capitals, a priced mixed-use model is generally more adaptable for mid-sized cities, especially those with extreme seasonal climates. Hannah highlights how outdoor café culture boosts retail activity, yet in cities with harsh winters or intense summer heat, completely car-free avenues can sit nearly empty for months while still blocking essential vehicle circulation.
+
+  By contrast, a dynamic mixed-use policy lets planners tailor street space to both weather and hourly demand. As Marcus observes, preserving access for paratransit and freight prevents economic isolation, and cities can strengthen this approach through time-windowed curb management—allowing deliveries only between 6:00 and 9:00 a.m. while closing inner lanes to private cars on pleasant weekends. Before attempting permanent pedestrianization, municipalities should first build peripheral park-and-ride hubs so suburban commuters actually have a viable alternative.
+rationale: >
+  Score 4 (4/5 boundary — slight synthesis gap): Introduces two genuinely original planning
+  dimensions (seasonal climate constraints and time-windowed curb management/weekend closures)
+  while engaging both classmates cleanly (141 words). Sits at 4 rather than 5 because the
+  final sentence introduces park-and-ride hubs abruptly without integrating it into the
+  mixed-use vs. pedestrianization trade-off, and minor phrasing lacks full C1 polish ("sit
+  nearly empty", "actually have").

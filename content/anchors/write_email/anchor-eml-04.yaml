@@ -1,0 +1,24 @@
+id: anchor-eml-04
+task_type: write_email
+item_id: eml-0001
+calibration_only: true
+human_score: 4
+response_text: |
+  Dear Library Access Services Manager,
+
+  I am writing to report ongoing service disruptions in the Main Library's third-floor reserve wing that I encountered over the past three evenings. Both high-speed book scanners repeatedly froze mid-scan without saving my files, and two essential course reserve textbooks marked "Available" in the online catalog were absent from the shelf. Furthermore, no staff member was present at the evening desk to verify the catalog or assist students.
+
+  Because my midterm exams begin next week, losing access to both the scanning equipment and the physical reserve volumes has seriously delayed my required reading schedule. I would really appreciate it if you could let me know when technicians will repair the scanners and audit the missing shelves. In the meantime, could the library temporarily move reserve scanning access to the second floor or upload emergency PDF excerpts for affected courses?
+
+  Thank you for your help, and please reach me at j.morales@oakridge.edu.
+
+  Sincerely,
+  Elena Morales
+  Student ID: 408219
+rationale: >
+  Score 4 (4/5 boundary — register/idiom slip): Accomplishes all three goals clearly, fluently,
+  and with strong paragraph cohesion (152 words). Sits at 4 rather than 5 because of a few
+  slightly conversational phrasing choices in a formal institutional complaint ("I would really
+  appreciate it if you could let me know", "Thank you for your help, and please reach me at")
+  and minor imprecision in "move reserve scanning access to the second floor" instead of
+  requesting temporary backup scanner access or extended staffed hours.

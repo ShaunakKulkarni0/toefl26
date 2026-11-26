@@ -1,0 +1,13 @@
+id: anchor-int-02
+task_type: interview
+item_id: int-0001
+question_n: 4
+calibration_only: true
+human_score: 2
+response_text: |
+  In ten years, I think libraries will be very different from today. People read everything on their phones, so maybe there will not be many paper books left. In poor neighborhoods, libraries will still be important because some families do not have fast internet or printers at home. They can go there to do homework and look for jobs. So libraries will become more like technology centers for the community.
+rationale: >
+  Score 2: Understandable future projection addressing underserved neighborhoods, but the
+  ideas are thin and repetitive ("very different from today", "do homework and look for jobs")
+  with limited elaboration, basic vocabulary, and little nuance regarding how civic roles or
+  municipal funding/programming might evolve.

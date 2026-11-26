@@ -1,0 +1,18 @@
+id: anchor-eml-02
+task_type: write_email
+item_id: eml-0001
+calibration_only: true
+human_score: 2
+response_text: |
+  Hello,
+
+  I am writing about the third floor in the main library. For three nights I tried to study for my midterms there. The book scanners keep freezing when I scan pages and nothing gets saved. Also two books I need are not on the shelf even though the website says they are available. Nobody was at the desk at night to help me. Can you fix the scanners soon? I really need to study before next week.
+
+  Thanks,
+  Alex
+rationale: >
+  Score 2: Addresses the two core issues and mentions midterm studying, but remains
+  underdeveloped (79 words) and misses the required actionable workaround proposal and repair
+  timeline request beyond a vague "fix the scanners soon." Register is overly casual for an
+  institutional complaint ("Hello,", "Thanks, Alex", "Nobody was at the desk at night"), and
+  sentence structures are simple and repetitive.

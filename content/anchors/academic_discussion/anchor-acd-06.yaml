@@ -1,0 +1,15 @@
+id: anchor-acd-06
+task_type: academic_discussion
+item_id: acd-0001
+calibration_only: true
+human_score: 5
+response_text: |
+  For most mid-sized cities, a congestion-priced mixed-use corridor combined with seasonal or weekend pedestrian pilots offers a more practical policy than immediate permanent vehicle bans. While Hannah rightly emphasizes that car-free plazas stimulate hospitality spending and pedestrian safety, her argument overlooks structural differences between historic metropolises and mid-sized municipalities: the latter rarely possess frequent regional rail, meaning abrupt street closures often divert commuters onto parallel neighborhood avenues rather than onto transit.
+
+  At the same time, Marcus's pricing model requires careful equity safeguards if it is to succeed politically. Flat peak-hour tolls can penalize low-wage service workers whose early or late shifts lack reliable bus coverage, so cities should pair dynamic curb-pricing with means-tested commuter exemptions and off-peak freight windows. Furthermore, running timed weekend pedestrianizations allows planners to collect empirical foot-traffic and air-quality data—building public consensus and park-and-ride capacity before committing to irreversible streetscape conversions.
+rationale: >
+  Score 5: Authoritative C1/C2 academic contribution (151 words) that synthesizes Dr.
+  Alvarez's policy dilemma with both classmates' viewpoints while advancing multiple original
+  arguments (regional rail deficits causing neighborhood spillover, means-tested shift-worker
+  exemptions, off-peak freight windows, and data-driven weekend pilots). Lexical precision,
+  complex clause control, and cohesive progression are consistently high.

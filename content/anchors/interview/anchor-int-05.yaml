@@ -1,0 +1,14 @@
+id: anchor-int-05
+task_type: interview
+item_id: int-0001
+question_n: 3
+calibration_only: true
+human_score: 4
+response_text: |
+  Yes, I believe converting underused shelf space into media labs and coworking zones is generally a positive direction, provided the board manages the transition carefully. On one hand, audio booths and collaborative tables democratize expensive creative tools that small-business owners and students could not otherwise afford at home. On the other hand, removing too many physical books risks sidelining patrons who prefer screen-free reading or lack reliable devices, and noisy coworking areas can disrupt quiet study. Therefore, libraries should relocate low-circulation archives off-site and invest in acoustic zoning rather than simply downsizing their print collections.
+rationale: >
+  Score 4 (4/5 boundary — slightly scripted framing): Well-structured, fluent spoken argument
+  addressing both benefits (democratizing creative tools) and trade-offs (screen-free access
+  and acoustic disruption) with a concrete mitigation strategy. Sits at 4 rather than 5 because
+  its "On one hand / On the other hand / Therefore" scaffold reads slightly rehearsed and lacks
+  a quick concrete illustration of how acoustic zoning works in practice.
