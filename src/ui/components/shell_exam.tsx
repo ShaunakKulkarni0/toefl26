@@ -1,33 +1,32 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
 import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Eye,
-  EyeOff,
-  ListChecks,
-  Pause,
-  Play,
-  X,
-} from "lucide-react";
-import { getRemainingMs, getTimerWarningLevel } from "@/core";
-import type { TimerWarningLevel } from "@/core";
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import {
+  getRemainingMs,
+  getTimerWarningLevel,
+  type TimerWarningLevel,
+} from "../../core/exam/exam_timer";
+import { EXAM_LAYOUT_CONFIG } from "../exam/layout_config";
 
-/** Item entry displayed inside the ExamShell question review modal. */
 export interface ExamShellReviewItem {
   index: number;
   label: string;
+  taskType?: string;
   answered: boolean;
 }
 
-/** Props for the ExamShell navigation, timer, and review wrapper. */
 export interface ExamShellProps {
   sectionLabel: string;
-  taskLabel: string;
+  taskLabel?: string;
   questionCounterLabel: string;
   startedAtMs: number;
   durationMs: number;
@@ -38,62 +37,648 @@ export interface ExamShellProps {
   mode: "mock" | "practice";
   canGoBack: boolean;
   canGoNext: boolean;
+  hideBack?: boolean;
+  hideNext?: boolean;
+  hideTimer?: boolean;
+  overrideTimerText?: string | null;
   nextLabel?: string;
   onBack?: () => void;
   onNext: () => void;
   reviewItems?: ExamShellReviewItem[];
   onJumpToItem?: (index: number) => void;
+  helpDirections?: string;
+  sectionKey?: string;
+  practiceStripSlot?: ReactNode;
   children: ReactNode;
 }
 
-function formatClock(remainingMs: number): string {
-  const totalSeconds = Math.ceil(Math.max(0, remainingMs) / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  if (hours > 0) {
-    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-  }
-  return `${pad(minutes)}:${pad(seconds)}`;
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(", ");
+
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  const nodes = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  return nodes.filter((el) => {
+    if (el.getAttribute("aria-hidden") === "true") {
+      return false;
+    }
+    return el.offsetParent !== null || el === document.activeElement;
+  });
 }
 
-function getTimerBadgeStyle(level: TimerWarningLevel, isHidden: boolean): string {
-  if (isHidden) {
-    return [
-      "border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-      "text-[var(--text-secondary)]",
-    ].join(" ");
-  }
-  if (level === "one_min" || level === "expired") {
-    return "border-red-700 bg-red-50 text-red-900";
-  }
-  if (level === "five_min") {
-    return "border-amber-600 bg-amber-50 text-amber-900";
-  }
-  return [
-    "border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-    "text-[var(--text-primary)]",
-  ].join(" ");
+interface ExamModalDialogProps {
+  open: boolean;
+  titleId: string;
+  onClose?: () => void;
+  closeOnEsc?: boolean;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  maxWidthClass?: string;
+  children: ReactNode;
 }
 
-function getWarningAnnouncement(level: TimerWarningLevel): string {
-  if (level === "five_min") {
-    return "5 minutes remaining.";
+function ExamModalDialog({
+  open,
+  titleId,
+  onClose,
+  closeOnEsc = true,
+  initialFocusRef,
+  maxWidthClass = "max-w-[480px]",
+  children,
+}: ExamModalDialogProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const timer = window.setTimeout(() => {
+      const target = initialFocusRef?.current;
+      if (target) {
+        target.focus();
+        return;
+      }
+      const root = dialogRef.current;
+      if (!root) {
+        return;
+      }
+      const focusables = getFocusableElements(root);
+      const first = focusables[0];
+      if (first) {
+        first.focus();
+      } else {
+        root.focus();
+      }
+    }, 0);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (closeOnEsc && onCloseRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          onCloseRef.current();
+        } else {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+      const root = dialogRef.current;
+      if (!root) {
+        return;
+      }
+      const focusables = getFocusableElements(root);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        root.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (!first || !last) {
+        return;
+      }
+      const active = document.activeElement;
+      if (!root.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", handleKeyDown, true);
+      if (previousFocusRef.current && document.contains(previousFocusRef.current)) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [open, closeOnEsc, initialFocusRef]);
+
+  if (!open) {
+    return null;
   }
-  if (level === "one_min") {
-    return "1 minute remaining.";
-  }
-  if (level === "expired") {
-    return "Time expired.";
-  }
-  return "";
+
+  return (
+    <div className={"fixed inset-0 z-50 flex items-center justify-center " + "bg-black/45 p-4"}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={
+          `w-full ${maxWidthClass} rounded-[4px] border ` +
+          "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] " +
+          "p-6 text-[var(--exam-text)]"
+        }
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
-/**
- * Exam header, wall-clock timer, Review modal, and Back/Next shell supporting
- * Mock Light Lock and Practice Pause/Resume controls.
- */
+export function DirectionsBanner({ text }: { text: string }) {
+  return (
+    <div
+      className={
+        "shrink-0 border-b border-[var(--exam-panel-border)] " +
+        "bg-[var(--exam-bg)] px-6 py-2.5 text-[15px] leading-snug " +
+        "text-[var(--exam-text-muted)]"
+      }
+    >
+      {text}
+    </div>
+  );
+}
+
+export function SectionDirectionsScreen({
+  title,
+  description,
+  note,
+}: {
+  title: string;
+  description: string;
+  note?: string;
+}) {
+  return (
+    <div className="h-full overflow-y-auto px-6 py-10">
+      <div className="mx-auto flex max-w-[720px] flex-col gap-4 text-[var(--exam-text)]">
+        <h1 className="text-[24px] font-semibold leading-tight">{title}</h1>
+        <p className="text-[15px] leading-relaxed">{description}</p>
+        {note ? (
+          <p
+            className={
+              "rounded-[4px] border border-[var(--exam-panel-border)] " +
+              "bg-[var(--exam-subbar-bg)] px-4 py-3 text-[14px] leading-relaxed"
+            }
+          >
+            {note}
+          </p>
+        ) : null}
+        <p className="pt-2 text-[15px] font-medium text-[var(--exam-text-muted)]">
+          Select Continue to begin.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmLeaveModal({
+  open,
+  title,
+  unansweredCount,
+  onReturn,
+  onContinue,
+}: {
+  open: boolean;
+  title?: string;
+  unansweredCount?: number;
+  onReturn: () => void;
+  onContinue: () => void;
+}) {
+  const titleId = useId();
+  const returnBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  return (
+    <ExamModalDialog
+      open={open}
+      titleId={titleId}
+      onClose={onReturn}
+      closeOnEsc={true}
+      initialFocusRef={returnBtnRef}
+    >
+      <h2 id={titleId} className="text-lg font-semibold">
+        {title ?? "Confirm Navigation"}
+      </h2>
+      <p className="mt-3 text-[15px] leading-relaxed text-[var(--exam-text-muted)]">
+        {typeof unansweredCount === "number" && unansweredCount > 0
+          ? `You have ${unansweredCount} unanswered ` +
+            `${unansweredCount === 1 ? "question" : "questions"}. ` +
+            "Are you sure you want to continue?"
+          : "Once you leave this screen, you may not be able to return."}
+      </p>
+      <div className="mt-6 flex items-center justify-end gap-3">
+        <button
+          ref={returnBtnRef}
+          type="button"
+          onClick={onReturn}
+          className={
+            "rounded-[4px] border border-[var(--exam-panel-border)] " +
+            "bg-[var(--exam-bg)] px-4 py-2 text-sm font-medium " +
+            "text-[var(--exam-text)] hover:bg-[var(--exam-subbar-bg)]"
+          }
+        >
+          Return
+        </button>
+        <button
+          type="button"
+          onClick={onContinue}
+          className={
+            "rounded-[4px] bg-[var(--exam-accent)] px-4 py-2 " +
+            "text-sm font-medium text-white hover:opacity-95"
+          }
+        >
+          Continue
+        </button>
+      </div>
+    </ExamModalDialog>
+  );
+}
+
+export function TimeUpModal({
+  open,
+  onContinue,
+  autoContinueSec = EXAM_LAYOUT_CONFIG.timeUpAutoContinueSec,
+}: {
+  open: boolean;
+  onContinue: () => void;
+  autoContinueSec?: number;
+}) {
+  const titleId = useId();
+  const continueBtnRef = useRef<HTMLButtonElement | null>(null);
+  const onContinueRef = useRef(onContinue);
+  onContinueRef.current = onContinue;
+  const [secondsLeft, setSecondsLeft] = useState(autoContinueSec);
+  const triggeredRef = useRef(false);
+
+  useEffect(() => {
+    if (!open) {
+      triggeredRef.current = false;
+      setSecondsLeft(autoContinueSec);
+      return;
+    }
+    setSecondsLeft(autoContinueSec);
+    if (autoContinueSec <= 0) {
+      return;
+    }
+
+    const deadline = Date.now() + autoContinueSec * 1000;
+    const interval = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining <= 0 && !triggeredRef.current) {
+        triggeredRef.current = true;
+        window.clearInterval(interval);
+        onContinueRef.current();
+      }
+    }, 250);
+
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [open, autoContinueSec]);
+
+  const handleManualContinue = () => {
+    if (triggeredRef.current) {
+      return;
+    }
+    triggeredRef.current = true;
+    onContinue();
+  };
+
+  return (
+    <ExamModalDialog
+      open={open}
+      titleId={titleId}
+      closeOnEsc={false}
+      initialFocusRef={continueBtnRef}
+    >
+      <h2 id={titleId} className="text-lg font-semibold">
+        Time is up
+      </h2>
+      <p className="mt-3 text-[15px] leading-relaxed text-[var(--exam-text-muted)]">
+        Your answers have been saved. Select Continue to move on.
+      </p>
+      {autoContinueSec > 0 ? (
+        <p className="mt-2 text-xs text-[var(--exam-text-muted)] tabular-nums">
+          Continuing automatically in {secondsLeft}s.
+        </p>
+      ) : null}
+      <div className="mt-6 flex items-center justify-end">
+        <button
+          ref={continueBtnRef}
+          type="button"
+          onClick={handleManualContinue}
+          className={
+            "rounded-[4px] bg-[var(--exam-accent)] px-4 py-2 " +
+            "text-sm font-medium text-white hover:opacity-95"
+          }
+        >
+          Continue
+        </button>
+      </div>
+    </ExamModalDialog>
+  );
+}
+
+export function HelpModal({
+  open,
+  onClose,
+  directionsText,
+}: {
+  open: boolean;
+  onClose: () => void;
+  directionsText?: string;
+}) {
+  const titleId = useId();
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  return (
+    <ExamModalDialog
+      open={open}
+      titleId={titleId}
+      onClose={onClose}
+      closeOnEsc={true}
+      initialFocusRef={closeBtnRef}
+      maxWidthClass="max-w-[640px]"
+    >
+      <div className="flex max-h-[80vh] flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id={titleId} className="text-lg font-semibold">
+            Help &amp; Directions
+          </h2>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            className={
+              "rounded-[4px] border border-[var(--exam-panel-border)] " +
+              "bg-[var(--exam-bg)] px-3 py-1.5 text-sm font-medium " +
+              "hover:bg-[var(--exam-subbar-bg)]"
+            }
+          >
+            Close
+          </button>
+        </div>
+
+        <p
+          className={
+            "rounded-[4px] border border-[var(--exam-panel-border)] " +
+            "bg-[var(--exam-subbar-bg)] px-3 py-2 text-sm font-medium"
+          }
+        >
+          The timer continues to run while Help is open.
+        </p>
+
+        <div className="overflow-y-auto pr-1 flex flex-col gap-4">
+          <div>
+            <h3 className="text-sm font-semibold">Current Task Directions</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--exam-text-muted)]">
+              {directionsText && directionsText.trim().length > 0
+                ? directionsText
+                : "Follow the on-screen instructions for the current task."}
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold">Keyboard Shortcuts</h3>
+            <table
+              className={
+                "mt-2 w-full border-collapse border " +
+                "border-[var(--exam-panel-border)] text-left text-sm"
+              }
+            >
+              <thead>
+                <tr className="bg-[var(--exam-subbar-bg)]">
+                  <th
+                    className={
+                      "border border-[var(--exam-panel-border)] px-3 py-1.5 " + "font-semibold"
+                    }
+                  >
+                    Shortcut
+                  </th>
+                  <th
+                    className={
+                      "border border-[var(--exam-panel-border)] px-3 py-1.5 " + "font-semibold"
+                    }
+                  >
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXAM_LAYOUT_CONFIG.shortcuts.map((shortcut) => (
+                  <tr key={shortcut.key}>
+                    <td
+                      className={
+                        "border border-[var(--exam-panel-border)] px-3 py-1.5 " +
+                        "font-mono text-xs whitespace-nowrap"
+                      }
+                    >
+                      {shortcut.key}
+                    </td>
+                    <td
+                      className={
+                        "border border-[var(--exam-panel-border)] px-3 py-1.5 " +
+                        "text-[var(--exam-text-muted)]"
+                      }
+                    >
+                      {shortcut.action}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </ExamModalDialog>
+  );
+}
+
+export function ResumeModal({ open, onContinue }: { open: boolean; onContinue: () => void }) {
+  const titleId = useId();
+  const continueBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  return (
+    <ExamModalDialog
+      open={open}
+      titleId={titleId}
+      onClose={onContinue}
+      closeOnEsc={true}
+      initialFocusRef={continueBtnRef}
+    >
+      <h2 id={titleId} className="text-lg font-semibold">
+        Resuming Test
+      </h2>
+      <p className="mt-3 text-[15px] leading-relaxed text-[var(--exam-text-muted)]">
+        Resuming your test. Time continued to run while you were away.
+      </p>
+      <div className="mt-6 flex items-center justify-end">
+        <button
+          ref={continueBtnRef}
+          type="button"
+          onClick={onContinue}
+          className={
+            "rounded-[4px] bg-[var(--exam-accent)] px-4 py-2 " +
+            "text-sm font-medium text-white hover:opacity-95"
+          }
+        >
+          Continue
+        </button>
+      </div>
+    </ExamModalDialog>
+  );
+}
+
+function ReviewModal({
+  open,
+  items,
+  onClose,
+  onJumpToItem,
+}: {
+  open: boolean;
+  items: readonly ExamShellReviewItem[];
+  onClose: () => void;
+  onJumpToItem?: (index: number) => void;
+}) {
+  const titleId = useId();
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  return (
+    <ExamModalDialog
+      open={open}
+      titleId={titleId}
+      onClose={onClose}
+      closeOnEsc={true}
+      initialFocusRef={closeBtnRef}
+      maxWidthClass="max-w-[600px]"
+    >
+      <div className="flex max-h-[80vh] flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id={titleId} className="text-lg font-semibold">
+            Review Questions
+          </h2>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            className={
+              "rounded-[4px] border border-[var(--exam-panel-border)] " +
+              "bg-[var(--exam-bg)] px-3 py-1.5 text-sm font-medium " +
+              "hover:bg-[var(--exam-subbar-bg)]"
+            }
+          >
+            Close
+          </button>
+        </div>
+
+        <div className="overflow-y-auto border border-[var(--exam-panel-border)] rounded-[4px]">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="bg-[var(--exam-subbar-bg)]">
+                <th
+                  className={"border-b border-[var(--exam-panel-border)] px-3 py-2 font-semibold"}
+                >
+                  Question
+                </th>
+                <th
+                  className={"border-b border-[var(--exam-panel-border)] px-3 py-2 font-semibold"}
+                >
+                  Status
+                </th>
+                {onJumpToItem ? (
+                  <th
+                    className={
+                      "border-b border-[var(--exam-panel-border)] px-3 py-2 " +
+                      "text-right font-semibold"
+                    }
+                  >
+                    Action
+                  </th>
+                ) : null}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr
+                  key={item.index}
+                  className="border-b border-[var(--exam-panel-border)] last:border-b-0"
+                >
+                  <td className="px-3 py-2">
+                    <div className="font-medium">{item.label}</div>
+                    {item.taskType ? (
+                      <div className="text-xs text-[var(--exam-text-muted)]">{item.taskType}</div>
+                    ) : null}
+                  </td>
+                  <td className="px-3 py-2">
+                    <span
+                      className={
+                        item.answered
+                          ? "font-medium text-[var(--exam-correct)]"
+                          : "text-[var(--exam-text-muted)]"
+                      }
+                    >
+                      {item.answered ? "Answered" : "Not Answered"}
+                    </span>
+                  </td>
+                  {onJumpToItem ? (
+                    <td className="px-3 py-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onJumpToItem(item.index);
+                          onClose();
+                        }}
+                        className={
+                          "rounded-[4px] border border-[var(--exam-panel-border)] " +
+                          "px-2.5 py-1 text-xs font-medium " +
+                          "hover:bg-[var(--exam-subbar-bg)]"
+                        }
+                      >
+                        Go to
+                      </button>
+                    </td>
+                  ) : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </ExamModalDialog>
+  );
+}
+
+function formatHms(remainingMs: number): string {
+  const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+  const hours = Math.floor(totalSec / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  const hh = String(hours).padStart(2, "0");
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(seconds).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+function getTimerStorageKey(sectionKey?: string): string {
+  return `toefl26.hideTimer.${sectionKey ?? "default"}`;
+}
+
 export function ExamShell({
   sectionLabel,
   taskLabel,
@@ -107,382 +692,470 @@ export function ExamShell({
   mode,
   canGoBack,
   canGoNext,
-  nextLabel = "Next",
+  hideBack = false,
+  hideNext = false,
+  hideTimer = false,
+  overrideTimerText = null,
+  nextLabel,
   onBack,
   onNext,
   reviewItems,
   onJumpToItem,
+  helpDirections,
+  sectionKey,
+  practiceStripSlot,
   children,
 }: ExamShellProps) {
-  const [nowMs, setNowMs] = useState<number>(() => startedAtMs);
-  const [hasMounted, setHasMounted] = useState(false);
-  const [isTimeHidden, setIsTimeHidden] = useState(false);
-  const [isReviewOpen, setIsReviewOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [isTimerHidden, setIsTimerHidden] = useState<boolean>(false);
+  const [fiveMinNoticeVisible, setFiveMinNoticeVisible] = useState<boolean>(false);
+  const [srAnnouncement, setSrAnnouncement] = useState<string>("");
+  const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [reviewOpen, setReviewOpen] = useState<boolean>(false);
 
-  const hasExpiredRef = useRef(false);
-  const lastWarningLevelRef = useRef<TimerWarningLevel>("none");
+  const hasExpiredRef = useRef<boolean>(false);
+  const hasAutoShownFiveMinRef = useRef<boolean>(false);
+  const lastAnnouncedLevelRef = useRef<TimerWarningLevel>("none");
   const onTimerExpireRef = useRef(onTimerExpire);
-  const onBackRef = useRef(onBack);
-  const onNextRef = useRef(onNext);
-  const reviewButtonRef = useRef<HTMLButtonElement | null>(null);
-  const modalRef = useRef<HTMLDivElement | null>(null);
-  const closeModalButtonRef = useRef<HTMLButtonElement | null>(null);
-
   onTimerExpireRef.current = onTimerExpire;
-  onBackRef.current = onBack;
-  onNextRef.current = onNext;
+
+  const storageKey = useMemo(() => getTimerStorageKey(sectionKey), [sectionKey]);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem(storageKey);
+      setIsTimerHidden(saved === "true");
+    } catch {
+      setIsTimerHidden(false);
+    }
+  }, [storageKey]);
+
+  const setPersistedTimerHidden = useCallback(
+    (nextHidden: boolean) => {
+      setIsTimerHidden(nextHidden);
+      try {
+        window.sessionStorage.setItem(storageKey, nextHidden ? "true" : "false");
+      } catch {
+        // Ignore sessionStorage unavailability
+      }
+    },
+    [storageKey],
+  );
 
   useEffect(() => {
     hasExpiredRef.current = false;
-    lastWarningLevelRef.current = "none";
-    setAnnouncement("");
+    hasAutoShownFiveMinRef.current = false;
+    lastAnnouncedLevelRef.current = "none";
+    setFiveMinNoticeVisible(false);
+    setSrAnnouncement("");
     setNowMs(Date.now());
-    setHasMounted(true);
   }, [startedAtMs, durationMs]);
 
   useEffect(() => {
-    if (isPaused) {
+    if (isPaused || hideTimer || overrideTimerText !== null) {
       return;
     }
     setNowMs(Date.now());
-    const intervalId = window.setInterval(() => {
+    const interval = window.setInterval(() => {
       setNowMs(Date.now());
     }, 250);
-    return () => window.clearInterval(intervalId);
-  }, [isPaused]);
+    return () => {
+      window.clearInterval(interval);
+    };
+  }, [isPaused, hideTimer, overrideTimerText]);
 
   const remainingMs = useMemo(
     () => getRemainingMs(startedAtMs, durationMs, nowMs, pausedMs),
     [startedAtMs, durationMs, nowMs, pausedMs],
   );
+
   const warningLevel = useMemo(() => getTimerWarningLevel(remainingMs), [remainingMs]);
 
   useEffect(() => {
-    if (!hasMounted) {
+    if (hideTimer || overrideTimerText !== null) {
       return;
     }
-    if (warningLevel !== lastWarningLevelRef.current) {
-      lastWarningLevelRef.current = warningLevel;
-      const msg = getWarningAnnouncement(warningLevel);
-      if (msg) {
-        setAnnouncement(msg);
+
+    if (
+      EXAM_LAYOUT_CONFIG.autoShowTimerAtFiveMin &&
+      !hasAutoShownFiveMinRef.current &&
+      remainingMs > 0 &&
+      remainingMs <= 300_000
+    ) {
+      hasAutoShownFiveMinRef.current = true;
+      if (isTimerHidden) {
+        setPersistedTimerHidden(false);
+        setFiveMinNoticeVisible(true);
       }
     }
+
+    if (warningLevel !== lastAnnouncedLevelRef.current) {
+      if (warningLevel === "five_min" && lastAnnouncedLevelRef.current === "none") {
+        lastAnnouncedLevelRef.current = "five_min";
+        setSrAnnouncement("5 minutes remaining");
+      } else if (
+        warningLevel === "one_min" &&
+        lastAnnouncedLevelRef.current !== "one_min" &&
+        lastAnnouncedLevelRef.current !== "expired"
+      ) {
+        lastAnnouncedLevelRef.current = "one_min";
+        setSrAnnouncement("1 minute remaining");
+      } else if (warningLevel === "expired") {
+        lastAnnouncedLevelRef.current = "expired";
+        setSrAnnouncement("Time is up");
+      }
+    }
+
     if (remainingMs <= 0 && !isPaused && !hasExpiredRef.current) {
       hasExpiredRef.current = true;
       onTimerExpireRef.current?.();
     }
-  }, [hasMounted, isPaused, remainingMs, warningLevel]);
+  }, [
+    hideTimer,
+    overrideTimerText,
+    remainingMs,
+    warningLevel,
+    isTimerHidden,
+    isPaused,
+    setPersistedTimerHidden,
+  ]);
 
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (isReviewOpen || !e.altKey || e.ctrlKey || e.metaKey) {
-        return;
-      }
-      const key = e.key.toLowerCase();
-      if ((key === "n" || e.code === "KeyN") && canGoNext) {
-        e.preventDefault();
-        onNextRef.current();
-      } else if ((key === "b" || e.code === "KeyB") && canGoBack && onBackRef.current) {
-        e.preventDefault();
-        onBackRef.current();
-      }
+  const handleToggleTimerVisibility = useCallback(() => {
+    const nextHidden = !isTimerHidden;
+    setPersistedTimerHidden(nextHidden);
+    if (nextHidden) {
+      setFiveMinNoticeVisible(false);
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [canGoBack, canGoNext, isReviewOpen]);
+  }, [isTimerHidden, setPersistedTimerHidden]);
 
-  useEffect(() => {
-    if (!isReviewOpen) {
+  const handleBack = useCallback(() => {
+    if (hideBack || !canGoBack) {
       return;
     }
-    closeModalButtonRef.current?.focus();
+    onBack?.();
+  }, [hideBack, canGoBack, onBack]);
 
-    function handleModalKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setIsReviewOpen(false);
-        reviewButtonRef.current?.focus();
-        return;
-      }
-      if (e.key !== "Tab" || !modalRef.current) {
-        return;
-      }
-      const focusables = modalRef.current.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-      );
-      if (focusables.length === 0) {
-        return;
-      }
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (!first || !last) {
-        return;
-      }
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+  const handleNext = useCallback(() => {
+    if (hideNext || !canGoNext) {
+      return;
     }
+    onNext();
+  }, [hideNext, canGoNext, onNext]);
 
-    window.addEventListener("keydown", handleModalKeyDown);
-    return () => window.removeEventListener("keydown", handleModalKeyDown);
-  }, [isReviewOpen]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+      const key = event.key.toLowerCase();
+      const code = event.code;
 
-  function closeReviewModal() {
-    setIsReviewOpen(false);
-    requestAnimationFrame(() => reviewButtonRef.current?.focus());
-  }
+      if (code === "KeyN" || key === "n") {
+        if (!helpOpen && !reviewOpen && !hideNext && canGoNext) {
+          event.preventDefault();
+          onNext();
+        }
+        return;
+      }
 
-  const rootCls = [
-    mode === "mock" ? "exam-light-lock" : "",
-    "min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]",
-  ]
-    .filter(Boolean)
-    .join(" ");
+      if (code === "KeyB" || key === "b") {
+        if (!helpOpen && !reviewOpen && !hideBack && canGoBack && onBack) {
+          event.preventDefault();
+          onBack();
+        }
+        return;
+      }
 
-  const navBtnCls = [
-    "inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)]",
-    "bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]",
-    "shadow-sm transition-colors hover:bg-slate-100 disabled:cursor-not-allowed",
-    "disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2",
-    "focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1",
-    mode === "practice" ? "dark:hover:bg-slate-800" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+      if (code === "KeyH" || key === "h") {
+        if (!reviewOpen) {
+          event.preventDefault();
+          setHelpOpen((prev) => !prev);
+        }
+        return;
+      }
 
-  const primaryBtnCls = [
-    "inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5",
-    "text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-95",
-    "disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none",
-    "focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1",
-  ].join(" ");
+      if (code === "KeyT" || key === "t") {
+        if (!hideTimer) {
+          event.preventDefault();
+          handleToggleTimerVisibility();
+        }
+      }
+    };
 
-  const formattedTime = formatClock(remainingMs);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [
+    helpOpen,
+    reviewOpen,
+    hideNext,
+    canGoNext,
+    onNext,
+    hideBack,
+    canGoBack,
+    onBack,
+    hideTimer,
+    handleToggleTimerVisibility,
+  ]);
+
+  const showReviewButton = Boolean(
+    reviewItems && reviewItems.length > 0 && EXAM_LAYOUT_CONFIG.showReviewButtonInReading,
+  );
+  const resolvedNextLabel = nextLabel ?? "Next ▶";
+  const displayTime =
+    overrideTimerText !== null && overrideTimerText !== undefined
+      ? overrideTimerText
+      : formatHms(remainingMs);
+  const isOneMinWarning =
+    overrideTimerText === null && (warningLevel === "one_min" || warningLevel === "expired");
 
   return (
-    <div className={rootCls}>
-      <header
-        data-print-hide="true"
-        className={[
-          "sticky top-0 z-30 border-b border-[var(--border-subtle)]",
-          "bg-[var(--bg-surface)]/95 backdrop-blur-sm",
-        ].join(" ")}
-      >
+    <div
+      className={
+        "h-screen flex flex-col overflow-hidden bg-[var(--exam-bg)] " +
+        "text-[var(--exam-text)] " +
+        (mode === "mock" ? "exam-light-lock" : "")
+      }
+    >
+      {mode === "mock" ? (
         <div
-          className={[
-            "mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3",
-          ].join(" ")}
-        >
-          {/* Section, task, and counter metadata */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={[
-                "rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold",
-                "uppercase tracking-wide text-white",
-              ].join(" ")}
-            >
-              {sectionLabel}
-            </span>
-            <span className="text-sm font-semibold text-[var(--text-primary)]">{taskLabel}</span>
-            <span
-              className={[
-                "rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
-                "px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]",
-              ].join(" ")}
-            >
-              {questionCounterLabel}
-            </span>
-            {mode === "practice" && isPaused && (
-              <span
-                className={[
-                  "rounded-md border border-amber-600 bg-amber-50 px-2 py-0.5",
-                  "text-xs font-semibold text-amber-900",
-                ].join(" ")}
-              >
-                Paused
-              </span>
-            )}
-          </div>
-
-          {/* Timer and navigation controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              className={[
-                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs",
-                "font-semibold",
-                getTimerBadgeStyle(warningLevel, isTimeHidden),
-              ].join(" ")}
-              aria-label={isTimeHidden ? "Timer hidden" : `Time remaining ${formattedTime}`}
-            >
-              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="inline-block w-[4.75rem] text-center font-mono tabular-nums">
-                {isTimeHidden ? "Hidden" : formattedTime}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsTimeHidden((prev) => !prev)}
-              className={navBtnCls}
-            >
-              {isTimeHidden ? (
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span>{isTimeHidden ? "Show Time" : "Hide Time"}</span>
-            </button>
-
-            {mode === "practice" && onTogglePause && (
-              <button type="button" onClick={onTogglePause} className={navBtnCls}>
-                {isPaused ? (
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{isPaused ? "Resume" : "Pause"}</span>
-              </button>
-            )}
-
-            {reviewItems !== undefined && (
-              <button
-                ref={reviewButtonRef}
-                type="button"
-                onClick={() => setIsReviewOpen(true)}
-                className={navBtnCls}
-              >
-                <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Review</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onBack?.()}
-              disabled={!canGoBack || !onBack}
-              title="Back (Alt+B)"
-              className={navBtnCls}
-            >
-              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Back</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onNext}
-              disabled={!canGoNext}
-              title={`${nextLabel} (Alt+N)`}
-              className={primaryBtnCls}
-            >
-              <span>{nextLabel}</span>
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <span role="status" aria-live="polite" className="sr-only">
-          {announcement}
-        </span>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-
-      {isReviewOpen && reviewItems !== undefined && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              closeReviewModal();
-            }
-          }}
+          className={"flex flex-1 flex-col items-center justify-center p-6 text-center md:hidden"}
         >
           <div
-            ref={modalRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="exam-review-dialog-title"
-            className={[
-              "flex max-h-[85vh] w-full max-w-xl flex-col rounded-xl border",
-              "border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl",
-            ].join(" ")}
+            className={
+              "max-w-md rounded-[4px] border border-[var(--exam-panel-border)] " +
+              "bg-[var(--exam-bg)] p-6"
+            }
           >
-            <div
-              className={[
-                "flex items-center justify-between border-b border-[var(--border-subtle)]",
-                "px-5 py-4",
-              ].join(" ")}
-            >
-              <h2
-                id="exam-review-dialog-title"
-                className="text-base font-semibold text-[var(--text-primary)]"
-              >
-                Review Questions
-              </h2>
-              <button
-                ref={closeModalButtonRef}
-                type="button"
-                onClick={closeReviewModal}
-                aria-label="Close review dialog"
-                className={navBtnCls}
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-                <span>Close</span>
-              </button>
-            </div>
-
-            <div className="overflow-y-auto p-5">
-              {reviewItems.length === 0 ? (
-                <p className="text-sm text-[var(--text-secondary)]">No items to review.</p>
-              ) : (
-                <ul className="divide-y divide-[var(--border-subtle)]">
-                  {reviewItems.map((item) => (
-                    <li
-                      key={item.index}
-                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
-                          {item.label}
-                        </p>
-                        <p
-                          className={[
-                            "mt-0.5 inline-flex items-center gap-1 text-xs font-medium",
-                            item.answered
-                              ? "text-emerald-700 dark:text-emerald-300"
-                              : "text-[var(--text-secondary)]",
-                          ].join(" ")}
-                        >
-                          {item.answered && (
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                          <span>{item.answered ? "Answered" : "Unanswered"}</span>
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={!onJumpToItem}
-                        onClick={() => {
-                          onJumpToItem?.(item.index);
-                          closeReviewModal();
-                        }}
-                        className={navBtnCls}
-                      >
-                        Go to item
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <h1 className="text-lg font-semibold">Larger Screen Required for Mock Test</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--exam-text-muted)]">
+              Mock Test mode simulates real TOEFL iBT delivery and requires a screen width of at
+              least 768px. Resize your browser window or use a tablet or computer to continue.
+            </p>
           </div>
         </div>
-      )}
+      ) : null}
+
+      <div
+        className={
+          "min-h-0 flex-1 flex-col overflow-hidden " +
+          (mode === "mock" ? "hidden md:flex" : "flex")
+        }
+      >
+        {mode === "mock" ? (
+          <div
+            role="status"
+            className={
+              "hidden shrink-0 border-b border-[var(--exam-panel-border)] " +
+              "bg-[var(--exam-practice-bg)] px-4 py-1.5 text-center text-xs " +
+              "font-medium text-[var(--exam-text)] md:block lg:hidden"
+            }
+          >
+            The real test is taken on a computer. Use a larger screen for realistic practice.
+          </div>
+        ) : null}
+
+        <header
+          className={
+            "flex h-[48px] shrink-0 items-center justify-between gap-3 " +
+            "bg-[var(--exam-header-bg)] px-4 text-[var(--exam-header-fg)]"
+          }
+        >
+          <div className="min-w-0 truncate text-[15px] font-semibold">
+            {EXAM_LAYOUT_CONFIG.appLabel} · {sectionLabel}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {showReviewButton ? (
+              <button
+                type="button"
+                onClick={() => setReviewOpen(true)}
+                aria-label="Review"
+                title="Review"
+                className={
+                  "flex h-8 items-center gap-1.5 rounded-[4px] border " +
+                  "border-white/25 bg-transparent px-3 text-sm font-medium " +
+                  "text-[var(--exam-header-fg)] hover:bg-white/10"
+                }
+              >
+                <span>Review</span>
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              aria-label="Help"
+              title="Help (Alt+H)"
+              aria-keyshortcuts="Alt+H"
+              className={
+                "flex h-8 items-center gap-1.5 rounded-[4px] border " +
+                "border-white/25 bg-transparent px-3 text-sm font-medium " +
+                "text-[var(--exam-header-fg)] hover:bg-white/10"
+              }
+            >
+              <span aria-hidden="true">?</span>
+              <span className="hidden lg:inline">Help</span>
+            </button>
+
+            {!hideBack ? (
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={!canGoBack}
+                aria-disabled={!canGoBack ? "true" : undefined}
+                aria-label="Back"
+                title="Back (Alt+B)"
+                aria-keyshortcuts="Alt+B"
+                className={
+                  "flex h-8 items-center gap-1.5 rounded-[4px] border px-3 " +
+                  "text-sm font-medium " +
+                  (canGoBack
+                    ? "border-white/25 bg-transparent text-[var(--exam-header-fg)] " +
+                      "hover:bg-white/10"
+                    : "cursor-not-allowed border-[#A7B0BC]/40 bg-transparent " + "text-[#A7B0BC]")
+                }
+              >
+                <span aria-hidden="true">◀</span>
+                <span className="hidden lg:inline">Back</span>
+              </button>
+            ) : null}
+
+            {!hideNext ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={!canGoNext}
+                aria-disabled={!canGoNext ? "true" : undefined}
+                title={`${resolvedNextLabel} (Alt+N)`}
+                aria-keyshortcuts="Alt+N"
+                className={
+                  "flex h-8 items-center rounded-[4px] px-3.5 text-sm font-medium " +
+                  (canGoNext
+                    ? "bg-[#2F6FB2] text-white hover:opacity-95"
+                    : "cursor-not-allowed bg-[#A7B0BC] text-[#1A1A1A]")
+                }
+              >
+                {resolvedNextLabel}
+              </button>
+            ) : null}
+          </div>
+        </header>
+
+        <div
+          className={
+            "flex h-[36px] shrink-0 items-center justify-between gap-4 " +
+            "border-b border-[var(--exam-panel-border)] " +
+            "bg-[var(--exam-subbar-bg)] px-4 text-[13px] text-[var(--exam-text)]"
+          }
+        >
+          <div className="flex min-w-0 items-center gap-3 truncate">
+            <span className="font-medium">{questionCounterLabel}</span>
+            {taskLabel ? (
+              <span className="hidden truncate text-[var(--exam-text-muted)] sm:inline">
+                {taskLabel}
+              </span>
+            ) : null}
+          </div>
+
+          {!hideTimer ? (
+            <div className="flex shrink-0 items-center gap-3">
+              {fiveMinNoticeVisible && !isTimerHidden ? (
+                <span
+                  className={
+                    "rounded-[4px] border border-[var(--exam-panel-border)] " +
+                    "bg-[var(--exam-bg)] px-2 py-0.5 text-xs font-medium " +
+                    "text-[var(--exam-warning)]"
+                  }
+                >
+                  5 minutes remaining
+                </span>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleToggleTimerVisibility}
+                aria-keyshortcuts="Alt+T"
+                title="Hide or show time (Alt+T)"
+                className={
+                  "min-w-[82px] rounded-[4px] border " +
+                  "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] " +
+                  "px-2 py-0.5 text-center text-xs font-medium " +
+                  "text-[var(--exam-text)] hover:bg-[var(--exam-selected-bg)]"
+                }
+              >
+                {isTimerHidden ? "Show Time" : "Hide Time"}
+              </button>
+              <span
+                aria-live="off"
+                className={
+                  "w-[74px] text-right font-mono text-[14px] font-semibold " +
+                  "tabular-nums " +
+                  (isOneMinWarning ? "text-[var(--exam-warning)]" : "text-[var(--exam-text)]")
+                }
+              >
+                {isTimerHidden ? "--:--:--" : displayTime}
+              </span>
+            </div>
+          ) : null}
+        </div>
+
+        {mode === "practice" ? (
+          <div
+            className={
+              "flex h-[40px] shrink-0 items-center justify-between gap-3 " +
+              "border-b border-[var(--exam-panel-border)] " +
+              "bg-[var(--exam-practice-bg)] px-4 text-xs text-[var(--exam-text)]"
+            }
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                className={
+                  "rounded-[4px] border border-[var(--exam-panel-border)] " +
+                  "bg-[var(--exam-bg)] px-2 py-0.5 font-semibold tracking-wide"
+                }
+              >
+                PRACTICE
+              </span>
+              {practiceStripSlot}
+            </div>
+            {onTogglePause ? (
+              <button
+                type="button"
+                onClick={onTogglePause}
+                className={
+                  "shrink-0 rounded-[4px] border " +
+                  "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] " +
+                  "px-2.5 py-1 text-xs font-medium hover:bg-[var(--exam-subbar-bg)]"
+                }
+              >
+                {isPaused ? "Resume Timer" : "Pause Timer"}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {srAnnouncement}
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-hidden">{children}</div>
+      </div>
+
+      <HelpModal
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        directionsText={helpDirections}
+      />
+
+      {showReviewButton && reviewItems ? (
+        <ReviewModal
+          open={reviewOpen}
+          items={reviewItems}
+          onClose={() => setReviewOpen(false)}
+          onJumpToItem={onJumpToItem}
+        />
+      ) : null}
     </div>
   );
 }

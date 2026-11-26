@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, RotateCcw, XCircle } from "lucide-react";
 import {
   type BuildASentenceItem,
   createSeededRng,
@@ -18,6 +17,8 @@ export interface BuildASentenceRendererProps {
   readOnly?: boolean;
   showFeedback?: boolean;
   showPaceHint?: boolean;
+  mode?: "mock" | "practice";
+  showDirections?: boolean;
 }
 
 interface BankToken {
@@ -138,8 +139,8 @@ function buildCanonicalSentence(item: BuildASentenceItem): string {
 }
 
 /**
- * Interactive chat-framed Build a Sentence renderer supporting click, HTML5 drag-and-drop,
- * and full keyboard navigation without requiring drag-and-drop.
+ * Institutional Build a Sentence renderer supporting click, HTML5 drag-and-drop,
+ * ghost-placeholder bank stability (`UI-UX.md` §5.1), and full keyboard navigation.
  */
 export function BuildASentenceRenderer({
   item,
@@ -149,9 +150,17 @@ export function BuildASentenceRenderer({
   readOnly = false,
   showFeedback = false,
   showPaceHint = false,
+  mode = "practice",
+  showDirections = true,
 }: BuildASentenceRendererProps) {
   const { parts, slotCount } = useMemo(() => parseTemplate(item.template), [item.template]);
   const capitalizeSlotZero = item.template[0] === "_";
+  const isMockMode = mode === "mock";
+
+  const longestChunkChars = useMemo(
+    () => Math.max(4, ...item.chunks.map((chunk) => chunk.length)),
+    [item.chunks],
+  );
 
   const bankTokens = useMemo<BankToken[]>(() => {
     const indexed = item.chunks.map((text, bankIndex) => ({ bankIndex, text }));
@@ -210,7 +219,7 @@ export function BuildASentenceRenderer({
     setAnnouncement(message);
   }
 
-  function placeBankTokenInSlot(bankIndex: number, targetSlot?: number) {
+  function placeBankTokenInSlot(bankIndex: number, targetSlot?: number, moveFocusAfter = false) {
     if (readOnly) {
       return;
     }
@@ -227,6 +236,19 @@ export function BuildASentenceRenderer({
     const nextMapping = [...slotToBank];
     nextMapping[slotIdx] = bankIndex;
     commitMapping(nextMapping, `Placed "${token.text}" in slot ${slotIdx + 1}.`);
+
+    if (moveFocusAfter) {
+      requestAnimationFrame(() => {
+        const nextBankBtn = bankRefs.current.find(
+          (el): el is HTMLButtonElement => el !== null && el !== undefined,
+        );
+        if (nextBankBtn) {
+          nextBankBtn.focus();
+        } else {
+          slotRefs.current[slotIdx]?.focus();
+        }
+      });
+    }
   }
 
   function removeFromSlot(slotIdx: number) {
@@ -271,16 +293,23 @@ export function BuildASentenceRenderer({
   }
 
   function moveArrowFocus(currentGroup: "slot" | "bank", currentIdx: number, delta: number) {
-    const ordered: (HTMLButtonElement | null)[] = [
-      ...slotRefs.current.slice(0, slotCount),
-      ...bankRefs.current.slice(0, bankTokens.length),
-    ];
-    const flatIdx = currentGroup === "slot" ? currentIdx : slotCount + currentIdx;
-    if (ordered.length === 0) {
+    const allSlots = slotRefs.current.slice(0, slotCount);
+    const allBanks = bankRefs.current.slice(0, bankTokens.length);
+    const currentEl = currentGroup === "slot" ? allSlots[currentIdx] : allBanks[currentIdx];
+    const focusable = [...allSlots, ...allBanks].filter(
+      (el): el is HTMLButtonElement => el !== null && el !== undefined,
+    );
+    if (focusable.length === 0) {
       return;
     }
-    const nextIdx = (flatIdx + delta + ordered.length) % ordered.length;
-    ordered[nextIdx]?.focus();
+    const currentPos = currentEl ? focusable.indexOf(currentEl) : -1;
+    const nextPos =
+      currentPos === -1
+        ? delta > 0
+          ? 0
+          : focusable.length - 1
+        : (currentPos + delta + focusable.length) % focusable.length;
+    focusable[nextPos]?.focus();
   }
 
   function handleArrowKey(
@@ -319,352 +348,389 @@ export function BuildASentenceRenderer({
   const isCorrect = showFeedback ? scoreBuildASentence(item, normalizedValue) === 1 : false;
   const canonicalSentence = useMemo(() => buildCanonicalSentence(item), [item]);
 
-  const cardCls =
-    "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm";
   const focusRingCls =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 " +
-    "focus-visible:ring-offset-2 motion-reduce:transition-none";
-  const bubbleCls =
-    "inline-block rounded-2xl rounded-tl-sm border border-[var(--border-subtle)] " +
-    "bg-[var(--bg-surface)] px-4 py-2.5 text-sm text-[var(--text-primary)] shadow-xs";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 " +
+    "focus-visible:ring-offset-1 motion-reduce:transition-none";
+  const slotMinWidthStyle: React.CSSProperties = {
+    minWidth: `max(64px, ${longestChunkChars + 2}ch)`,
+  };
 
   return (
-    <section aria-label="Build a Sentence task" className={cardCls}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-[var(--text-secondary)]">
-          Arrange the chunks to complete the reply.
-        </p>
-        <div className="flex items-center gap-2">
-          {showPaceHint && (
-            <span
-              className={[
-                "rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5",
-                "text-xs font-medium text-blue-800 dark:border-blue-800",
-                "dark:bg-blue-950/60 dark:text-blue-200",
-              ].join(" ")}
-            >
-              Target pace: 35s
-            </span>
+    <section
+      aria-label="Build a Sentence task"
+      className="flex h-full min-h-0 flex-col bg-[var(--bg-surface)]"
+    >
+      {showDirections && (
+        <div
+          className={[
+            "shrink-0 border-b border-[var(--exam-panel-border)]",
+            "bg-[var(--exam-subbar-bg)] px-6 py-2.5 text-[15px] font-medium",
+            "text-[var(--text-primary)]",
+          ].join(" ")}
+        >
+          Make an appropriate sentence.
+        </div>
+      )}
+
+      <div className="flex-1 min-h-0">
+        <div className="mx-auto h-full max-w-[760px] overflow-y-auto px-6 py-6">
+          {!isMockMode && (showPaceHint || !readOnly) && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                {showPaceHint && (
+                  <span
+                    className={[
+                      "inline-block rounded-[3px] border border-[var(--exam-panel-border)]",
+                      "bg-[var(--exam-subbar-bg)] px-2.5 py-1 text-xs font-medium",
+                      "text-[var(--text-primary)]",
+                    ].join(" ")}
+                  >
+                    Target pace: 35s
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleReset}
+                disabled={readOnly || !hasPlacedChunks}
+                className={[
+                  "inline-flex h-8 items-center rounded-[3px] border",
+                  "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3",
+                  "text-xs font-medium text-[var(--text-primary)]",
+                  "hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50",
+                  focusRingCls,
+                ].join(" ")}
+              >
+                Reset
+              </button>
+            </div>
           )}
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={readOnly || !hasPlacedChunks}
-            className={[
-              "inline-flex items-center gap-1.5 rounded-lg border",
-              "border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium",
-              "text-[var(--text-primary)] transition-colors hover:bg-slate-100",
-              "disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-slate-800",
-              focusRingCls,
-            ].join(" ")}
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset
-          </button>
-        </div>
-      </div>
 
-      {/* Chat-style dialogue frame */}
-      <div
-        className={[
-          "space-y-4 rounded-lg border border-[var(--border-subtle)]",
-          "bg-[var(--bg-canvas)] p-4",
-        ].join(" ")}
-      >
-        {/* Speaker A */}
-        <div className="flex items-start gap-3">
-          <div
-            aria-hidden="true"
-            className={[
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-              "bg-slate-700 text-xs font-semibold text-white dark:bg-slate-600",
-            ].join(" ")}
-          >
-            {getInitials(item.speaker_a.name)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="mb-1 text-xs font-semibold text-[var(--text-secondary)]">
-              {item.speaker_a.name}
+          {/* Stacked Speaker A / Speaker B rows */}
+          <div className="space-y-5 border-b border-[var(--exam-panel-border)] pb-6">
+            {/* Speaker A */}
+            <div className="flex items-start gap-3.5">
+              <div
+                aria-hidden="true"
+                className={[
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                  "bg-slate-700 text-xs font-semibold text-white",
+                ].join(" ")}
+              >
+                {getInitials(item.speaker_a.name)}
+              </div>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <div className="mb-1 text-xs font-semibold text-[var(--text-secondary)]">
+                  {item.speaker_a.name}
+                </div>
+                <p className="text-[16px] leading-[1.6] text-[var(--text-primary)]">
+                  {item.speaker_a.line}
+                </p>
+              </div>
             </div>
-            <div className={bubbleCls}>{item.speaker_a.line}</div>
-          </div>
-        </div>
 
-        {/* Speaker B reply template */}
-        <div className="flex items-start gap-3">
-          <div
-            aria-hidden="true"
-            className={[
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-              "bg-blue-700 text-xs font-semibold text-white dark:bg-blue-600",
-            ].join(" ")}
-          >
-            {getInitials(item.speaker_b.name)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="mb-1 text-xs font-semibold text-[var(--text-secondary)]">
-              {item.speaker_b.name}
+            {/* Speaker B */}
+            <div className="flex items-start gap-3.5">
+              <div
+                aria-hidden="true"
+                className={[
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                  "bg-[#1F3A5F] text-xs font-semibold text-white",
+                ].join(" ")}
+              >
+                {getInitials(item.speaker_b.name)}
+              </div>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <div className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {item.speaker_b.name}
+                </div>
+                <div
+                  role="group"
+                  aria-label="Reply sentence slots"
+                  className={[
+                    "flex flex-wrap items-center gap-x-2 gap-y-2.5",
+                    "text-[16px] leading-[1.6] text-[var(--text-primary)]",
+                  ].join(" ")}
+                >
+                  {parts.map((part) => {
+                    if (part.kind === "text") {
+                      const isPunct = PUNCTUATION_ONLY_RE.test(part.text);
+                      return (
+                        <span
+                          key={part.key}
+                          className={isPunct ? "-ml-1 font-medium" : "font-normal"}
+                        >
+                          {part.text}
+                        </span>
+                      );
+                    }
+
+                    const { slotIndex } = part;
+                    const rawPlaced = normalizedValue[slotIndex] ?? null;
+                    const displayPlaced =
+                      rawPlaced !== null && slotIndex === 0 && capitalizeSlotZero
+                        ? capitalizeFirst(rawPlaced)
+                        : rawPlaced;
+                    const isDragTarget = dragOverSlot === slotIndex;
+
+                    return (
+                      <button
+                        key={part.key}
+                        ref={(el) => {
+                          slotRefs.current[slotIndex] = el;
+                        }}
+                        type="button"
+                        draggable={!readOnly && rawPlaced !== null}
+                        style={slotMinWidthStyle}
+                        onClick={() => removeFromSlot(slotIndex)}
+                        onKeyDown={(e) => {
+                          handleArrowKey(e, "slot", slotIndex);
+                          if (
+                            (e.key === "Backspace" || e.key === "Delete") &&
+                            rawPlaced !== null
+                          ) {
+                            e.preventDefault();
+                            removeFromSlot(slotIndex);
+                          }
+                        }}
+                        onDragStart={(e) => {
+                          if (readOnly || rawPlaced === null) {
+                            e.preventDefault();
+                            return;
+                          }
+                          const payload: DragPayload = { source: "slot", slotIndex };
+                          e.dataTransfer.setData(DRAG_MIME, JSON.stringify(payload));
+                          e.dataTransfer.setData("text/plain", rawPlaced);
+                          e.dataTransfer.effectAllowed = "move";
+                        }}
+                        onDragOver={(e) => {
+                          if (readOnly) {
+                            return;
+                          }
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = "move";
+                          if (dragOverSlot !== slotIndex) {
+                            setDragOverSlot(slotIndex);
+                          }
+                        }}
+                        onDragLeave={() => {
+                          if (dragOverSlot === slotIndex) {
+                            setDragOverSlot(null);
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragOverSlot(null);
+                          if (readOnly) {
+                            return;
+                          }
+                          const payload = parseDragPayload(e);
+                          if (!payload) {
+                            return;
+                          }
+                          if (payload.source === "bank") {
+                            placeBankTokenInSlot(payload.bankIndex, slotIndex);
+                          } else {
+                            moveOrSwapSlot(payload.slotIndex, slotIndex);
+                          }
+                        }}
+                        aria-label={
+                          displayPlaced !== null
+                            ? `Slot ${slotIndex + 1} of ${slotCount}, contains '${displayPlaced}'`
+                            : `Slot ${slotIndex + 1} of ${slotCount}, empty`
+                        }
+                        className={[
+                          "inline-flex min-h-[38px] min-w-[64px] items-center justify-center",
+                          "rounded-[3px] px-3 py-1.5 text-[15px] font-medium",
+                          "transition-colors",
+                          focusRingCls,
+                          displayPlaced !== null
+                            ? [
+                                "border border-[var(--exam-panel-border)] bg-white",
+                                "text-[var(--text-primary)] hover:border-blue-600",
+                                "dark:bg-[var(--bg-canvas)]",
+                              ].join(" ")
+                            : [
+                                "border border-dashed border-slate-400 bg-transparent",
+                                "text-transparent",
+                              ].join(" "),
+                          isDragTarget ? "ring-2 ring-blue-600 ring-offset-1" : "",
+                          readOnly ? "cursor-default" : "cursor-pointer",
+                        ].join(" ")}
+                      >
+                        {displayPlaced ?? "\u00A0"}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
+          </div>
+
+          {/* Chunk Bank Tray with non-reflowing ghost placeholders */}
+          <div className="mt-6">
             <div
               role="group"
-              aria-label="Reply sentence slots"
+              aria-label="Available word chunks"
+              onDragOver={(e) => {
+                if (readOnly) {
+                  return;
+                }
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (!dragOverBank) {
+                  setDragOverBank(true);
+                }
+              }}
+              onDragLeave={() => setDragOverBank(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOverBank(false);
+                if (readOnly) {
+                  return;
+                }
+                const payload = parseDragPayload(e);
+                if (payload && payload.source === "slot") {
+                  removeFromSlot(payload.slotIndex);
+                }
+              }}
               className={[
-                "flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl rounded-tl-sm",
-                "border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-                "px-4 py-3 text-sm text-[var(--text-primary)] shadow-xs",
+                "flex flex-wrap gap-2.5 rounded-[3px] border",
+                "border-[var(--exam-panel-border)] bg-[var(--exam-subbar-bg)] p-4",
+                "transition-colors motion-reduce:transition-none",
+                dragOverBank ? "border-blue-600" : "",
               ].join(" ")}
             >
-              {parts.map((part) => {
-                if (part.kind === "text") {
-                  const isPunct = PUNCTUATION_ONLY_RE.test(part.text);
+              {bankTokens.map((token, idx) => {
+                const isUsed = usedBankIndices.has(token.bankIndex);
+                if (isUsed) {
+                  bankRefs.current[idx] = null;
                   return (
-                    <span key={part.key} className={isPunct ? "-ml-1 font-medium" : "font-normal"}>
-                      {part.text}
-                    </span>
+                    <div
+                      key={token.bankIndex}
+                      aria-hidden="true"
+                      className={[
+                        "select-none rounded-[3px] border border-dashed",
+                        "border-[var(--exam-panel-border)] bg-transparent",
+                        "px-3 py-2 text-[15px] font-medium",
+                      ].join(" ")}
+                    >
+                      <span className="invisible">{token.text}</span>
+                    </div>
                   );
                 }
 
-                const { slotIndex } = part;
-                const rawPlaced = normalizedValue[slotIndex] ?? null;
-                const displayPlaced =
-                  rawPlaced !== null && slotIndex === 0 && capitalizeSlotZero
-                    ? capitalizeFirst(rawPlaced)
-                    : rawPlaced;
-                const isDragTarget = dragOverSlot === slotIndex;
-
                 return (
                   <button
-                    key={part.key}
+                    key={token.bankIndex}
                     ref={(el) => {
-                      slotRefs.current[slotIndex] = el;
+                      bankRefs.current[idx] = el;
                     }}
                     type="button"
-                    draggable={!readOnly && rawPlaced !== null}
-                    onClick={() => removeFromSlot(slotIndex)}
-                    onKeyDown={(e) => {
-                      handleArrowKey(e, "slot", slotIndex);
-                      if ((e.key === "Backspace" || e.key === "Delete") && rawPlaced !== null) {
-                        e.preventDefault();
-                        removeFromSlot(slotIndex);
+                    disabled={readOnly}
+                    draggable={!readOnly}
+                    onClick={(e) => {
+                      if (!readOnly) {
+                        placeBankTokenInSlot(token.bankIndex, undefined, e.detail === 0);
                       }
+                    }}
+                    onKeyDown={(e) => {
+                      handleArrowKey(e, "bank", idx);
                     }}
                     onDragStart={(e) => {
-                      if (readOnly || rawPlaced === null) {
+                      if (readOnly) {
                         e.preventDefault();
                         return;
                       }
-                      const payload: DragPayload = { source: "slot", slotIndex };
+                      const payload: DragPayload = {
+                        source: "bank",
+                        bankIndex: token.bankIndex,
+                      };
                       e.dataTransfer.setData(DRAG_MIME, JSON.stringify(payload));
-                      e.dataTransfer.setData("text/plain", rawPlaced);
+                      e.dataTransfer.setData("text/plain", token.text);
                       e.dataTransfer.effectAllowed = "move";
                     }}
-                    onDragOver={(e) => {
-                      if (readOnly) {
-                        return;
-                      }
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = "move";
-                      if (dragOverSlot !== slotIndex) {
-                        setDragOverSlot(slotIndex);
-                      }
-                    }}
-                    onDragLeave={() => {
-                      if (dragOverSlot === slotIndex) {
-                        setDragOverSlot(null);
-                      }
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      setDragOverSlot(null);
-                      if (readOnly) {
-                        return;
-                      }
-                      const payload = parseDragPayload(e);
-                      if (!payload) {
-                        return;
-                      }
-                      if (payload.source === "bank") {
-                        placeBankTokenInSlot(payload.bankIndex, slotIndex);
-                      } else {
-                        moveOrSwapSlot(payload.slotIndex, slotIndex);
-                      }
-                    }}
-                    aria-label={
-                      displayPlaced !== null
-                        ? `Slot ${slotIndex + 1}: ${displayPlaced}. Activate to remove.`
-                        : `Slot ${slotIndex + 1}: empty.`
-                    }
+                    aria-label={`Place "${token.text}"`}
                     className={[
-                      "min-h-8 min-w-16 rounded-md px-3 py-1 text-sm font-medium",
-                      "transition-colors",
-                      focusRingCls,
-                      displayPlaced !== null
-                        ? [
-                            "border border-blue-600 bg-blue-50 text-blue-900 hover:bg-blue-100",
-                            "dark:border-blue-400 dark:bg-blue-950/70 dark:text-blue-100",
-                            "dark:hover:bg-blue-900/70",
-                          ].join(" ")
-                        : [
-                            "border border-dashed border-slate-400 bg-slate-50 text-slate-500",
-                            "dark:border-slate-600 dark:bg-slate-900/60 dark:text-slate-400",
-                          ].join(" "),
-                      isDragTarget ? "ring-2 ring-blue-500 ring-offset-1" : "",
+                      "rounded-[3px] border border-[var(--exam-panel-border)] bg-white",
+                      "px-3 py-2 text-[15px] font-medium text-[var(--text-primary)]",
+                      "transition-colors hover:border-blue-600",
+                      "disabled:cursor-not-allowed disabled:opacity-60",
+                      "dark:bg-[var(--bg-surface)]",
                       readOnly ? "cursor-default" : "cursor-pointer",
+                      focusRingCls,
                     ].join(" ")}
                   >
-                    {displayPlaced ?? "____"}
+                    {token.text}
                   </button>
                 );
               })}
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Word Bank */}
-      <div className="mt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span
-            className={[
-              "text-xs font-semibold uppercase tracking-wide",
-              "text-[var(--text-secondary)]",
-            ].join(" ")}
-          >
-            Word Bank
-          </span>
-          <span className="text-xs text-[var(--text-secondary)]">
-            Use click, drag-and-drop, or arrow keys + Enter/Space
-          </span>
-        </div>
-        <div
-          role="group"
-          aria-label="Available word chunks"
-          onDragOver={(e) => {
-            if (readOnly) {
-              return;
-            }
-            e.preventDefault();
-            e.dataTransfer.dropEffect = "move";
-            if (!dragOverBank) {
-              setDragOverBank(true);
-            }
-          }}
-          onDragLeave={() => setDragOverBank(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragOverBank(false);
-            if (readOnly) {
-              return;
-            }
-            const payload = parseDragPayload(e);
-            if (payload && payload.source === "slot") {
-              removeFromSlot(payload.slotIndex);
-            }
-          }}
-          className={[
-            "flex flex-wrap gap-2 rounded-lg border border-[var(--border-subtle)] p-3",
-            "transition-colors motion-reduce:transition-none",
-            dragOverBank ? "border-blue-500 bg-blue-50/40 dark:bg-blue-950/30" : "",
-          ].join(" ")}
-        >
-          {bankTokens.map((token, idx) => {
-            const isUsed = usedBankIndices.has(token.bankIndex);
-            const isDisabled = readOnly || isUsed;
-            return (
-              <button
-                key={token.bankIndex}
-                ref={(el) => {
-                  bankRefs.current[idx] = el;
-                }}
-                type="button"
-                aria-disabled={isDisabled}
-                draggable={!isDisabled}
-                onClick={() => {
-                  if (!isDisabled) {
-                    placeBankTokenInSlot(token.bankIndex);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  handleArrowKey(e, "bank", idx);
-                  if ((e.key === "Enter" || e.key === " ") && isDisabled) {
-                    e.preventDefault();
-                  }
-                }}
-                onDragStart={(e) => {
-                  if (isDisabled) {
-                    e.preventDefault();
-                    return;
-                  }
-                  const payload: DragPayload = { source: "bank", bankIndex: token.bankIndex };
-                  e.dataTransfer.setData(DRAG_MIME, JSON.stringify(payload));
-                  e.dataTransfer.setData("text/plain", token.text);
-                  e.dataTransfer.effectAllowed = "move";
-                }}
-                aria-label={isUsed ? `${token.text} (already placed)` : `Place "${token.text}"`}
-                className={[
-                  "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
-                  focusRingCls,
-                  isUsed
-                    ? [
-                        "cursor-not-allowed border-dashed border-slate-300 bg-slate-100",
-                        "text-slate-400 line-through dark:border-slate-700",
-                        "dark:bg-slate-800/50 dark:text-slate-500",
-                      ].join(" ")
-                    : [
-                        "cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-                        "text-[var(--text-primary)] shadow-xs hover:border-blue-500",
-                        "hover:bg-blue-50 dark:hover:bg-blue-950/50",
-                      ].join(" "),
-                ].join(" ")}
-              >
-                {token.text}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Screen-reader live status */}
-      <div aria-live="polite" className="sr-only">
-        {announcement}
-      </div>
-
-      {/* Practice feedback */}
-      {showFeedback && (
-        <div
-          role="status"
-          className={[
-            "mt-4 rounded-lg border p-4 text-sm",
-            isCorrect
-              ? [
-                  "border-emerald-300 bg-emerald-50 text-emerald-950",
-                  "dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-100",
-                ].join(" ")
-              : [
-                  "border-rose-300 bg-rose-50 text-rose-950",
-                  "dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-100",
-                ].join(" "),
-          ].join(" ")}
-        >
-          <div className="mb-1.5 flex items-center gap-2 font-semibold">
-            {isCorrect ? (
-              <>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Correct</span>
-              </>
-            ) : (
-              <>
-                <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-                <span>Incorrect</span>
-              </>
-            )}
+          <div aria-live="polite" className="sr-only">
+            {announcement}
           </div>
-          <p className="mb-1">
-            <span className="font-medium">Canonical sentence:</span> {canonicalSentence}
-          </p>
-          <p className="text-xs opacity-90">{item.explanation}</p>
+
+          {/* Practice mode feedback (§7.4) */}
+          {!isMockMode && showFeedback && (
+            <div
+              role="status"
+              className={[
+                "mt-5 rounded-[3px] border p-4 text-sm",
+                isCorrect
+                  ? "border-emerald-400 bg-emerald-50 text-emerald-950"
+                  : "border-rose-400 bg-rose-50 text-rose-950",
+              ].join(" ")}
+            >
+              <div className="mb-2 font-semibold">{isCorrect ? "Correct" : "Incorrect"}</div>
+              <p className="mb-1.5 text-[15px] leading-[1.6]">
+                <span className="font-medium">Your sentence: </span>
+                {parts.map((part, idx) => {
+                  const needsSpace =
+                    idx > 0 && !(part.kind === "text" && PUNCTUATION_ONLY_RE.test(part.text));
+                  if (part.kind === "text") {
+                    return (
+                      <React.Fragment key={part.key}>
+                        {needsSpace ? " " : ""}
+                        <span>{part.text}</span>
+                      </React.Fragment>
+                    );
+                  }
+                  const rawPlaced = normalizedValue[part.slotIndex] ?? null;
+                  const displayPlaced =
+                    rawPlaced !== null && part.slotIndex === 0 && capitalizeSlotZero
+                      ? capitalizeFirst(rawPlaced)
+                      : rawPlaced;
+                  const expected = item.answer[part.slotIndex] ?? "";
+                  const isMisplaced =
+                    rawPlaced === null || rawPlaced.toLowerCase() !== expected.toLowerCase();
+                  return (
+                    <React.Fragment key={part.key}>
+                      {needsSpace ? " " : ""}
+                      <span
+                        className={
+                          isMisplaced
+                            ? "underline decoration-rose-600 decoration-2 " +
+                              "underline-offset-4 font-semibold"
+                            : ""
+                        }
+                      >
+                        {displayPlaced ?? "____"}
+                      </span>
+                    </React.Fragment>
+                  );
+                })}
+              </p>
+              <p className="mb-2 text-[15px] leading-[1.6]">
+                <span className="font-medium">Correct sentence: </span>
+                {canonicalSentence}
+              </p>
+              <p className="text-xs opacity-90">{item.explanation}</p>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

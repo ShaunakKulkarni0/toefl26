@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Mic, RotateCcw, Square } from "lucide-react";
 
-/** Props for the Speaking Microphone Check widget. */
+/** Props for the Speaking Microphone Check widget (`UI-UX.md` §3.5). */
 export interface MicCheckWidgetProps {
   onComplete?: (ok: boolean) => void;
 }
@@ -35,8 +35,8 @@ function computeNormalizedRms(analyser: AnalyserNode, buffer: Uint8Array<ArrayBu
 }
 
 /**
- * Speaking microphone pre-check widget: records a 5-second test clip with a live
- * Web Audio RMS meter, provides audio playback, and degrades cleanly to transcript fallback.
+ * Plain institutional equipment-check form (`UI-UX.md` §3.5): records a 5-second test clip
+ * with a live RMS level meter, provides `<audio controls>` playback, and tracks confirmation.
  */
 export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
   const [phase, setPhase] = useState<CheckPhase>("checking_support");
@@ -71,6 +71,7 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       try {
+        mediaRecorderRef.current.onstop = null;
         mediaRecorderRef.current.stop();
       } catch {
         // Ignore already-stopped MediaRecorder errors.
@@ -257,91 +258,102 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
 
   const meterPercent = Math.min(100, Math.round(rmsLevel * 180));
 
-  const cardCls =
-    "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm";
+  const panelCls =
+    "rounded-[3px] border border-[var(--exam-panel-border)] bg-[var(--bg-surface)] p-5";
   const focusRingCls =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 " +
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A5F] " +
     "focus-visible:ring-offset-2";
   const primaryBtnCls = [
-    "inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm",
-    "font-semibold text-white hover:bg-blue-800 disabled:opacity-50",
-    "dark:bg-blue-600 dark:hover:bg-blue-500",
+    "inline-flex items-center gap-2 rounded-[3px] bg-[#1F3A5F] px-4 py-2 text-sm",
+    "font-semibold text-white hover:bg-[#172C49] disabled:opacity-50",
+    focusRingCls,
+  ].join(" ");
+  const secondaryBtnCls = [
+    "inline-flex items-center gap-1.5 rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm",
+    "font-medium text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]",
     focusRingCls,
   ].join(" ");
 
+  const statusText =
+    phase === "recording"
+      ? `Recording in progress (${secondsLeft}s remaining)`
+      : phase === "playback"
+        ? confirmed
+          ? "Confirmed: microphone ready for testing."
+          : "Playback ready. Listen to your clip and confirm below."
+        : phase === "unsupported"
+          ? "Recording unavailable in this browser."
+          : phase === "error"
+            ? "Microphone check failed."
+            : "Not yet tested.";
+
   return (
-    <section aria-label="Microphone check" className={cardCls}>
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <section aria-label="Microphone check" className={panelCls}>
+      <div
+        className={[
+          "mb-4 flex flex-wrap items-center justify-between gap-2 border-b",
+          "border-[var(--exam-panel-border)] pb-3",
+        ].join(" ")}
+      >
         <div className="flex items-center gap-2">
-          <Mic className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-[var(--text-primary)]">Microphone Check</h2>
+          <Mic className="h-4 w-4 text-[var(--text-primary)]" aria-hidden="true" />
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            Microphone Equipment Check
+          </h2>
         </div>
-        {phase === "recording" && (
-          <span
-            aria-live="polite"
-            className={[
-              "rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold",
-              "text-rose-800 dark:bg-rose-950/70 dark:text-rose-200",
-            ].join(" ")}
-          >
-            Recording: {secondsLeft}s
-          </span>
-        )}
+
+        <span
+          role="status"
+          aria-live="polite"
+          className={[
+            "rounded-[3px] border border-[var(--exam-panel-border)] bg-[var(--bg-canvas)]",
+            "px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]",
+          ].join(" ")}
+        >
+          {statusText}
+        </span>
       </div>
 
       {(phase === "unsupported" || phase === "error") && (
         <div
           role="alert"
           className={[
-            "space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm",
-            "text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100",
+            "space-y-3 rounded-[3px] border border-[var(--exam-panel-border)]",
+            "bg-[var(--bg-canvas)] p-4 text-sm text-[var(--text-primary)]",
           ].join(" ")}
         >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300"
-              aria-hidden="true"
-            />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B3261E]" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-semibold">
                 {phase === "unsupported"
                   ? "Audio recording is not supported in this browser."
-                  : "Unable to access your microphone."}
+                  : "We cannot detect or access your microphone."}
               </p>
-              {errorMessage && <p className="text-xs opacity-90">{errorMessage}</p>}
-              <p className="text-xs">
-                You can continue using the transcript-only Practice fallback, where you can type or
-                paste your spoken response for AI feedback.
+              {errorMessage && (
+                <p className="text-xs text-[var(--text-secondary)]">{errorMessage}</p>
+              )}
+              <p className="text-xs text-[var(--text-secondary)]">
+                Check your system input settings or continue with the transcript fallback in
+                Practice mode.
               </p>
             </div>
           </div>
+
           <div className="flex flex-wrap gap-2">
             {phase === "error" && (
               <button
                 type="button"
                 onClick={() => void startTestRecording()}
-                className={[
-                  "inline-flex items-center gap-1.5 rounded-lg border border-amber-400",
-                  "bg-white px-3 py-1.5 text-xs font-semibold text-amber-950",
-                  "hover:bg-amber-100 dark:border-amber-700 dark:bg-slate-900",
-                  "dark:text-amber-100 dark:hover:bg-slate-800",
-                  focusRingCls,
-                ].join(" ")}
+                className={secondaryBtnCls}
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Retry microphone
+                Try again
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => onComplete?.(false)}
-              className={[
-                "rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white",
-                "hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500",
-                focusRingCls,
-              ].join(" ")}
-            >
-              Continue with transcript-only fallback
+            <button type="button" onClick={() => onComplete?.(false)} className={primaryBtnCls}>
+              Continue without microphone
             </button>
           </div>
         </div>
@@ -349,21 +361,35 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
 
       {(phase === "checking_support" || phase === "idle" || phase === "recording") && (
         <div className="space-y-4">
-          <p className="text-sm text-[var(--text-secondary)]">
-            Record a 5-second test clip and speak normally to verify your microphone level and
-            playback.
-          </p>
+          <ol
+            className={[
+              "list-inside list-decimal space-y-1 text-sm text-[var(--text-secondary)]",
+            ].join(" ")}
+          >
+            <li>Select Record (5 s) and speak at a normal conversational volume.</li>
+            <li>Verify that the input level meter responds as you speak.</li>
+            <li>Play back your sample recording and confirm that your voice is clear.</li>
+          </ol>
 
-          {/* RMS Level Meter */}
-          <div>
+          <div
+            className={[
+              "rounded-[3px] border border-[var(--exam-panel-border)]",
+              "bg-[var(--bg-canvas)] p-3.5",
+            ].join(" ")}
+          >
             <div
               className={[
-                "mb-1 flex items-center justify-between text-xs",
+                "mb-1.5 flex items-center justify-between text-xs",
                 "text-[var(--text-secondary)]",
               ].join(" ")}
             >
-              <span>Input level</span>
-              <span>{meterPercent}%</span>
+              <span className="font-medium text-[var(--text-primary)]">
+                Microphone input level
+              </span>
+              <span className="tabular-nums">
+                {phase === "recording" ? `00:0${secondsLeft} · ` : ""}
+                {meterPercent}%
+              </span>
             </div>
             <div
               role="meter"
@@ -371,19 +397,22 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={meterPercent}
-              className="h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+              className={[
+                "h-3 w-full overflow-hidden rounded-[3px] border",
+                "border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
+              ].join(" ")}
             >
               <div
                 className={[
-                  "h-full bg-emerald-600 transition-[width] duration-75",
-                  "motion-reduce:transition-none dark:bg-emerald-500",
+                  "h-full bg-[#1F3A5F] transition-[width] duration-75",
+                  "motion-reduce:transition-none",
                 ].join(" ")}
                 style={{ width: `${meterPercent}%` }}
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {phase !== "recording" ? (
               <button
                 type="button"
@@ -392,21 +421,20 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
                 className={primaryBtnCls}
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
-                Record 5-second test
+                Record (5 s)
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleStopEarly}
                 className={[
-                  "inline-flex items-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-sm",
-                  "font-semibold text-white hover:bg-rose-800 dark:bg-rose-600",
-                  "dark:hover:bg-rose-500 focus-visible:outline-none focus-visible:ring-2",
-                  "focus-visible:ring-rose-600 focus-visible:ring-offset-2",
+                  "inline-flex items-center gap-2 rounded-[3px] bg-[#C62828] px-4 py-2",
+                  "text-sm font-semibold text-white hover:bg-[#A61E1E]",
+                  focusRingCls,
                 ].join(" ")}
               >
                 <Square className="h-4 w-4" aria-hidden="true" />
-                Stop test
+                Stop recording
               </button>
             )}
           </div>
@@ -415,44 +443,33 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
 
       {phase === "playback" && (
         <div className="space-y-4">
-          <p className="text-sm text-[var(--text-secondary)]">
-            Play back your test clip below. If you can hear yourself clearly, confirm below.
-          </p>
-
-          {audioUrl && (
-            <audio
-              controls
-              src={audioUrl}
-              aria-label="Microphone test recording playback"
-              className="w-full"
-            />
-          )}
+          <div
+            className={[
+              "space-y-2 rounded-[3px] border border-[var(--exam-panel-border)]",
+              "bg-[var(--bg-canvas)] p-3.5",
+            ].join(" ")}
+          >
+            <p className="text-xs font-semibold text-[var(--text-primary)]">Play back</p>
+            {audioUrl && (
+              <audio
+                controls
+                src={audioUrl}
+                aria-label="Microphone test recording playback"
+                className="w-full"
+              />
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleConfirmPassed}
-              className={[
-                "inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2",
-                "text-sm font-semibold text-white hover:bg-emerald-800",
-                "dark:bg-emerald-600 dark:hover:bg-emerald-500",
-                "focus-visible:outline-none focus-visible:ring-2",
-                "focus-visible:ring-emerald-600 focus-visible:ring-offset-2",
-              ].join(" ")}
-            >
+            <button type="button" onClick={handleConfirmPassed} className={primaryBtnCls}>
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              Microphone check passed
+              Confirm microphone works
             </button>
 
             <button
               type="button"
               onClick={() => void startTestRecording()}
-              className={[
-                "inline-flex items-center gap-1.5 rounded-lg border",
-                "border-[var(--border-subtle)] px-3.5 py-2 text-sm font-medium",
-                "text-[var(--text-primary)] hover:bg-slate-100 dark:hover:bg-slate-800",
-                focusRingCls,
-              ].join(" ")}
+              className={secondaryBtnCls}
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Record again
@@ -462,8 +479,9 @@ export function MicCheckWidget({ onComplete }: MicCheckWidgetProps) {
           {confirmed && (
             <p
               role="status"
-              className="text-xs font-medium text-emerald-700 dark:text-emerald-300"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#1B5E20]"
             >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               Microphone check confirmed.
             </p>
           )}

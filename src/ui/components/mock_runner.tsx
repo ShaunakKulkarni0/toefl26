@@ -2,38 +2,43 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  Mic,
-  RefreshCw,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { scoreCompleteTheWords, type McqOptionKey, type MockPlan, type ReadingItem } from "@/core";
+import { EXAM_LAYOUT_CONFIG } from "../exam/layout_config";
 import { AcademicDiscussionRenderer } from "./renderer_academic_discussion";
 import { AcademicPassageRenderer } from "./renderer_academic_passage";
 import { BuildASentenceRenderer } from "./renderer_build_a_sentence";
 import { CompleteTheWordsRenderer } from "./renderer_complete_the_words";
 import { DailyLifeRenderer } from "./renderer_daily_life";
-import { InterviewRenderer } from "./renderer_interview";
+import { InterviewRenderer, type QuestionPhase } from "./renderer_interview";
 import { WriteEmailRenderer } from "./renderer_write_email";
-import { ExamShell, type ExamShellReviewItem } from "./shell_exam";
+import {
+  ConfirmLeaveModal,
+  ExamShell,
+  ResumeModal,
+  SectionDirectionsScreen,
+  TimeUpModal,
+  type ExamShellReviewItem,
+} from "./shell_exam";
 import { MicCheckWidget } from "./widget_mic_check";
 
 /** Active step inside the Mock Test Runner state machine. */
 export type MockStepId =
+  | "system_check"
   | "reading_intro"
   | "reading_router"
   | "reading_stage2"
+  | "reading_end"
   | "writing_intro"
   | "writing_bas"
   | "writing_email"
   | "writing_ad"
+  | "writing_end"
+  | "speaking_mic_check"
   | "speaking_intro"
+  | "speaking_interview_intro"
   | "speaking_interview"
-  | "completing";
+  | "test_end";
 
 /** Props for the Mock Test Runner client component. */
 export interface MockRunnerProps {
@@ -45,7 +50,11 @@ interface ReadingSlot {
   itemIdx: number;
   questionIdx: number;
   questionId: string | null;
-  label: string;
+  startQuestionNum: number;
+  endQuestionNum: number;
+  totalQuestions: number;
+  counterLabel: string;
+  reviewLabel: string;
   taskLabel: string;
 }
 
@@ -78,6 +87,23 @@ interface ReadingWindowConfig {
   words_per_second: number;
 }
 
+interface InterviewPhaseInfo {
+  phase: QuestionPhase;
+  questionIndex: number;
+  recordingLeftSec: number | null;
+}
+
+type TimedMockStep =
+  "reading_router" | "reading_stage2" | "writing_bas" | "writing_email" | "writing_ad";
+
+const TIMED_STEPS: readonly TimedMockStep[] = [
+  "reading_router",
+  "reading_stage2",
+  "writing_bas",
+  "writing_email",
+  "writing_ad",
+];
+
 const DEFAULT_READING_WINDOW: ReadingWindowConfig = {
   min_s: 3,
   max_s: 8,
@@ -96,32 +122,90 @@ function asRecord(val: unknown): Record<string, unknown> | null {
     : null;
 }
 
+function isTimedStep(step: MockStepId): step is TimedMockStep {
+  return (TIMED_STEPS as readonly string[]).includes(step);
+}
+
+function formatSecondsToHms(totalSec: number): string {
+  const clamped = Math.max(0, Math.floor(totalSec));
+  const hours = Math.floor(clamped / 3600);
+  const minutes = Math.floor((clamped % 3600) / 60);
+  const seconds = clamped % 60;
+  return [
+    String(hours).padStart(2, "0"),
+    String(minutes).padStart(2, "0"),
+    String(seconds).padStart(2, "0"),
+  ].join(":");
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return "IN";
+  }
+  const first = parts[0]?.charAt(0) ?? "";
+  const second = parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? "") : "";
+  return (first + second).toUpperCase();
+}
+
 function buildReadingSlots(items: readonly ReadingItem[]): ReadingSlot[] {
+  let totalQuestions = 0;
+  for (const item of items) {
+    if (item.type === "complete_the_words") {
+      totalQuestions += Math.max(1, scoreCompleteTheWords(item, []).maxScore);
+    } else {
+      totalQuestions += item.questions.length;
+    }
+  }
+  const denom = Math.max(1, totalQuestions);
   const slots: ReadingSlot[] = [];
+  let cursor = 1;
+
   items.forEach((item, itemIdx) => {
     if (item.type === "complete_the_words") {
+      const gapCount = Math.max(1, scoreCompleteTheWords(item, []).maxScore);
+      const startQ = cursor;
+      const endQ = cursor + gapCount - 1;
+      cursor = endQ + 1;
+      const counterLabel =
+        gapCount > 1
+          ? `Questions ${startQ}\u2013${endQ} of ${denom}`
+          : `Question ${startQ} of ${denom}`;
+      const reviewLabel = gapCount > 1 ? `Questions ${startQ}\u2013${endQ}` : `Question ${startQ}`;
       slots.push({
         item,
         itemIdx,
         questionIdx: 0,
         questionId: null,
-        label: `Item ${itemIdx + 1}: Complete the Words`,
+        startQuestionNum: startQ,
+        endQuestionNum: endQ,
+        totalQuestions: denom,
+        counterLabel,
+        reviewLabel,
         taskLabel: "Complete the Words",
       });
       return;
     }
+
     const taskLabel = item.type === "daily_life" ? "Read in Daily Life" : "Academic Passage";
     item.questions.forEach((q, qIdx) => {
+      const qNum = cursor;
+      cursor += 1;
       slots.push({
         item,
         itemIdx,
         questionIdx: qIdx,
         questionId: q.id,
-        label: `Item ${itemIdx + 1} · Q${qIdx + 1}: ${taskLabel}`,
+        startQuestionNum: qNum,
+        endQuestionNum: qNum,
+        totalQuestions: denom,
+        counterLabel: `Question ${qNum} of ${denom}`,
+        reviewLabel: `Question ${qNum}`,
         taskLabel,
       });
     });
   });
+
   return slots;
 }
 
@@ -141,25 +225,60 @@ function isReadingSlotAnswered(slot: ReadingSlot, answers: PersistedAnswers["rea
   return Boolean(answers.multipleChoice[slot.item.id]?.[slot.questionId]);
 }
 
-function restorePointer(raw: unknown, hasStage2: boolean): PersistedPointer {
+function countReadingUnanswered(
+  slots: readonly ReadingSlot[],
+  answers: PersistedAnswers["reading"],
+): number {
+  let unanswered = 0;
+  for (const slot of slots) {
+    if (slot.item.type === "complete_the_words") {
+      const expected = scoreCompleteTheWords(slot.item, []).maxScore;
+      const vals = answers.completeTheWords[slot.item.id] ?? [];
+      for (let i = 0; i < expected; i += 1) {
+        if ((vals[i] ?? "").trim().length === 0) {
+          unanswered += 1;
+        }
+      }
+    } else if (!slot.questionId || !answers.multipleChoice[slot.item.id]?.[slot.questionId]) {
+      unanswered += 1;
+    }
+  }
+  return unanswered;
+}
+
+function restorePointer(
+  raw: unknown,
+  hasStage2: boolean,
+): { pointer: PersistedPointer; hadPersistedStep: boolean } {
   const rec = asRecord(raw);
   const stepRaw = rec?.step;
   const validSteps: readonly MockStepId[] = [
+    "system_check",
     "reading_intro",
     "reading_router",
     "reading_stage2",
+    "reading_end",
     "writing_intro",
     "writing_bas",
     "writing_email",
     "writing_ad",
+    "writing_end",
+    "speaking_mic_check",
     "speaking_intro",
+    "speaking_interview_intro",
     "speaking_interview",
-    "completing",
+    "test_end",
   ];
-  let step: MockStepId =
-    typeof stepRaw === "string" && validSteps.includes(stepRaw as MockStepId)
-      ? (stepRaw as MockStepId)
-      : "reading_intro";
+
+  let step: MockStepId = "system_check";
+  let hadPersistedStep = false;
+  if (stepRaw === "completing") {
+    step = "test_end";
+    hadPersistedStep = true;
+  } else if (typeof stepRaw === "string" && validSteps.includes(stepRaw as MockStepId)) {
+    step = stepRaw as MockStepId;
+    hadPersistedStep = true;
+  }
 
   if (step === "reading_stage2" && !hasStage2) {
     step = "reading_router";
@@ -178,7 +297,12 @@ function restorePointer(raw: unknown, hasStage2: boolean): PersistedPointer {
       }
     }
   }
-  return { step, slotIndex, moduleStartedAtMs };
+
+  if (isTimedStep(step) && moduleStartedAtMs[step] === undefined) {
+    moduleStartedAtMs[step] = Date.now();
+  }
+
+  return { pointer: { step, slotIndex, moduleStartedAtMs }, hadPersistedStep };
 }
 
 function restoreAnswers(raw: unknown): PersistedAnswers {
@@ -258,9 +382,38 @@ function restoreAnswers(raw: unknown): PersistedAnswers {
   };
 }
 
+function hasAnyStoredProgress(
+  pointer: PersistedPointer,
+  hadPersistedStep: boolean,
+  answers: PersistedAnswers,
+  timings: Record<string, number>,
+): boolean {
+  if (Object.keys(pointer.moduleStartedAtMs).length > 0 || pointer.slotIndex > 0) {
+    return true;
+  }
+  if (hadPersistedStep && pointer.step !== "system_check" && pointer.step !== "reading_intro") {
+    return true;
+  }
+  if (Object.keys(timings).length > 0) {
+    return true;
+  }
+  if (
+    Object.keys(answers.reading.completeTheWords).length > 0 ||
+    Object.keys(answers.reading.multipleChoice).length > 0 ||
+    Object.keys(answers.writing.buildASentence).length > 0 ||
+    answers.writing.email.length > 0 ||
+    answers.writing.academicDiscussion.length > 0 ||
+    answers.speaking.completedQuestions.length > 0
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /**
- * Full-length Mock Exam Runner enforcing `.exam-light-lock`, wall-clock timers, adaptive
- * Reading routing (without leaking Stage 2 path), debounced autosave, and reload recovery.
+ * Full-length Mock Exam Runner (`UI-UX.md` §3, §4.4, §6, §7.2) wrapped in `ExamShell`
+ * (`mode="mock"`), enforcing wall-clock timers, adaptive Reading routing, debounced autosave,
+ * and `ResumeModal` / `TimeUpModal` / `ConfirmLeaveModal`.
  */
 export function MockRunner({ sessionId }: MockRunnerProps) {
   const router = useRouter();
@@ -271,7 +424,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
   const [readingWindowConfig, setReadingWindowConfig] =
     useState<ReadingWindowConfig>(DEFAULT_READING_WINDOW);
   const [pointer, setPointer] = useState<PersistedPointer>({
-    step: "reading_intro",
+    step: "system_check",
     slotIndex: 0,
     moduleStartedAtMs: {},
   });
@@ -279,10 +432,20 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
   const [timingsMs, setTimingsMs] = useState<Record<string, number>>({});
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+  const [timeUpStep, setTimeUpStep] = useState<TimedMockStep | null>(null);
+  const [resumeModalOpen, setResumeModalOpen] = useState(false);
+  const [completeDone, setCompleteDone] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [pendingAudioUploads, setPendingAudioUploads] = useState(0);
   const [micReady, setMicReady] = useState<boolean | null>(null);
+  const [micPermStatus, setMicPermStatus] = useState<string>("unknown");
+  const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  const [browserAudioReady, setBrowserAudioReady] = useState(false);
+  const [interviewPhaseInfo, setInterviewPhaseInfo] = useState<InterviewPhaseInfo>({
+    phase: "reading",
+    questionIndex: 0,
+    recordingLeftSec: null,
+  });
 
   const answersRef = useRef(answers);
   const pointerRef = useRef(pointer);
@@ -293,10 +456,43 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     enteredAtMs: Date.now(),
   });
   const hasLoadedRef = useRef(false);
+  const completingTriggeredRef = useRef(false);
 
   answersRef.current = answers;
   pointerRef.current = pointer;
   timingsRef.current = timingsMs;
+
+  useEffect(() => {
+    const updateSystemMetrics = () => {
+      const win = window as Window & { webkitAudioContext?: typeof AudioContext };
+      const hasRecorder = typeof MediaRecorder !== "undefined";
+      const hasGetUserMedia = Boolean(navigator.mediaDevices?.getUserMedia);
+      const hasAudioCtx = Boolean(window.AudioContext ?? win.webkitAudioContext);
+      setBrowserAudioReady(hasRecorder && hasGetUserMedia && hasAudioCtx);
+      setViewportSize({ w: window.innerWidth, h: window.innerHeight });
+    };
+    updateSystemMetrics();
+    window.addEventListener("resize", updateSystemMetrics);
+
+    if (navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: "microphone" as PermissionName })
+        .then((status) => {
+          setMicPermStatus(status.state);
+          if (status.state === "granted") {
+            setMicReady((prev) => (prev === null ? true : prev));
+          }
+          status.onchange = () => {
+            setMicPermStatus(status.state);
+          };
+        })
+        .catch(() => {
+          setMicPermStatus("prompt");
+        });
+    }
+
+    return () => window.removeEventListener("resize", updateSystemMetrics);
+  }, []);
 
   const flushTimingsForActiveItem = useCallback((nextItemId: string | null) => {
     const now = Date.now();
@@ -316,24 +512,16 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
       body: Record<string, unknown>,
       keepalive = false,
     ): Promise<Record<string, unknown> | null> => {
-      setSaveState("saving");
-      try {
-        const res = await fetch(`/api/sessions/${sessionId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-          keepalive,
-        });
-        if (!res.ok) {
-          throw new Error(`Autosave failed (${res.status}).`);
-        }
-        const json = asRecord(await res.json());
-        setSaveState("saved");
-        return json;
-      } catch (err) {
-        setSaveState("error");
-        throw err;
+      const res = await fetch(`/api/sessions/${sessionId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        keepalive,
+      });
+      if (!res.ok) {
+        throw new Error(`Autosave failed (${res.status}).`);
       }
+      return asRecord(await res.json());
     },
     [sessionId],
   );
@@ -401,7 +589,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
         if (cancelled) {
           return;
         }
-        const loadedPointer = restorePointer(
+        const { pointer: loadedPointer, hadPersistedStep } = restorePointer(
           sessionObj?.currentPointer ?? raw?.currentPointer,
           resolvedStage2.length > 0,
         );
@@ -422,6 +610,14 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
         setAnswers(loadedAnswers);
         setTimingsMs(restoredTimings);
         hasLoadedRef.current = true;
+
+        const isResuming =
+          (status === "in_progress" || status === undefined) &&
+          loadedPointer.step !== "test_end" &&
+          hasAnyStoredProgress(loadedPointer, hadPersistedStep, loadedAnswers, restoredTimings);
+        if (isResuming) {
+          setResumeModalOpen(true);
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : "Failed to load mock session.");
@@ -438,9 +634,9 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     };
   }, [router, sessionId]);
 
-  // Trigger debounced autosave whenever answers or pointer change
+  // Debounced autosave whenever answers or pointer change
   useEffect(() => {
-    if (!hasLoadedRef.current || pointer.step === "completing") {
+    if (!hasLoadedRef.current || pointer.step === "test_end") {
       return;
     }
     scheduleAutosave();
@@ -452,7 +648,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
       if (saveTimerRef.current) {
         clearTimeout(saveTimerRef.current);
       }
-      if (hasLoadedRef.current && pointerRef.current.step !== "completing") {
+      if (hasLoadedRef.current && pointerRef.current.step !== "test_end") {
         void persistSessionPatch(
           {
             answers: answersRef.current,
@@ -516,8 +712,9 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     pointer.step,
   ]);
 
-  function transitionToStep(nextStep: MockStepId, slotIndex = 0) {
+  const transitionToStep = useCallback((nextStep: MockStepId, slotIndex = 0) => {
     setConfirmSubmitOpen(false);
+    setTimeUpStep(null);
     setActionError(null);
     setPointer((prev) => ({
       step: nextStep,
@@ -527,9 +724,9 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
         [nextStep]: prev.moduleStartedAtMs[nextStep] ?? Date.now(),
       },
     }));
-  }
+  }, []);
 
-  async function handleFinishReadingRouter() {
+  const handleFinishReadingRouter = useCallback(async () => {
     if (isTransitioning) {
       return;
     }
@@ -537,6 +734,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     setIsTransitioning(true);
     setActionError(null);
     setConfirmSubmitOpen(false);
+    setTimeUpStep(null);
     try {
       const nextStarted = Date.now();
       const nextPointer: PersistedPointer = {
@@ -562,37 +760,47 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
       setStage2Items(nextStage2);
       setPointer(nextPointer);
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Could not advance to Reading Module 2.",
-      );
+      setActionError(err instanceof Error ? err.message : "Unable to continue Reading section.");
     } finally {
       setIsTransitioning(false);
     }
-  }
+  }, [flushTimingsForActiveItem, isTransitioning, persistSessionPatch]);
 
   const handleCompleteMock = useCallback(async () => {
-    if (isTransitioning) {
+    if (completingTriggeredRef.current) {
       return;
     }
+    completingTriggeredRef.current = true;
     flushTimingsForActiveItem(null);
     setIsTransitioning(true);
     setActionError(null);
-    setPointer((prev) => ({ ...prev, step: "completing" }));
+    setCompleteDone(false);
+    setPointer((prev) => ({
+      ...prev,
+      step: "test_end",
+      slotIndex: 0,
+      moduleStartedAtMs: {
+        ...prev.moduleStartedAtMs,
+        test_end: prev.moduleStartedAtMs.test_end ?? Date.now(),
+      },
+    }));
     try {
       await persistSessionPatch({
         action: "complete",
         answers: answersRef.current,
-        currentPointer: { ...pointerRef.current, step: "completing" },
+        currentPointer: { ...pointerRef.current, step: "test_end", slotIndex: 0 },
         timingsMs: timingsRef.current,
       });
-      router.push(`/mock/${sessionId}/report`);
+      setCompleteDone(true);
     } catch (err) {
+      completingTriggeredRef.current = false;
       setActionError(
         err instanceof Error ? err.message : "Failed to complete and grade mock session.",
       );
+    } finally {
       setIsTransitioning(false);
     }
-  }, [flushTimingsForActiveItem, isTransitioning, persistSessionPatch, router, sessionId]);
+  }, [flushTimingsForActiveItem, persistSessionPatch]);
 
   const handleRecordingComplete = useCallback(
     async (
@@ -652,14 +860,15 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     [sessionId],
   );
 
-  // Auto-complete once all 4 interview questions are captured and audio uploads finish
   const interviewTotalQs = plan?.speaking.interviewItem.questions.length ?? 4;
+
   useEffect(() => {
     if (
       pointer.step === "speaking_interview" &&
       pendingAudioUploads === 0 &&
-      answers.speaking.completedQuestions.length >= interviewTotalQs &&
-      !isTransitioning &&
+      (interviewPhaseInfo.phase === "completed" ||
+        answers.speaking.completedQuestions.length >= interviewTotalQs) &&
+      !completingTriggeredRef.current &&
       !actionError
     ) {
       void handleCompleteMock();
@@ -668,11 +877,52 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     actionError,
     answers.speaking.completedQuestions.length,
     handleCompleteMock,
+    interviewPhaseInfo.phase,
     interviewTotalQs,
-    isTransitioning,
     pendingAudioUploads,
     pointer.step,
   ]);
+
+  // If restored directly into test_end (e.g. reload before completion finished), trigger complete
+  useEffect(() => {
+    if (
+      hasLoadedRef.current &&
+      pointer.step === "test_end" &&
+      !completeDone &&
+      !completingTriggeredRef.current &&
+      !actionError
+    ) {
+      void handleCompleteMock();
+    }
+  }, [actionError, completeDone, handleCompleteMock, pointer.step]);
+
+  const handleTimerExpireForStep = useCallback((step: TimedMockStep) => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    setConfirmSubmitOpen(false);
+    setTimeUpStep(step);
+  }, []);
+
+  const handleTimeUpContinue = useCallback(() => {
+    const expiredStep = timeUpStep;
+    setTimeUpStep(null);
+    if (expiredStep === "reading_router") {
+      void handleFinishReadingRouter();
+    } else if (expiredStep === "reading_stage2") {
+      transitionToStep("reading_end", 0);
+    } else if (expiredStep === "writing_bas") {
+      transitionToStep("writing_email", 0);
+    } else if (expiredStep === "writing_email") {
+      transitionToStep("writing_ad", 0);
+    } else if (expiredStep === "writing_ad") {
+      transitionToStep("writing_end", 0);
+    }
+  }, [handleFinishReadingRouter, timeUpStep, transitionToStep]);
+
+  const handleInterviewPhaseChange = useCallback((info: InterviewPhaseInfo) => {
+    setInterviewPhaseInfo(info);
+  }, []);
 
   const lightCenterWrap = [
     "exam-light-lock flex min-h-screen items-center justify-center",
@@ -684,12 +934,12 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
       <div className={lightCenterWrap}>
         <div
           className={[
-            "flex items-center gap-3 rounded-xl border border-[var(--border-subtle)]",
-            "bg-[var(--bg-surface)] px-6 py-4 shadow-sm",
+            "flex items-center gap-3 rounded-[3px] border border-[var(--border-subtle)]",
+            "bg-[var(--bg-surface)] px-6 py-4",
           ].join(" ")}
         >
           <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" aria-hidden="true" />
-          <span className="text-sm font-medium">Loading mock exam session...</span>
+          <span className="text-sm font-medium">Loading…</span>
         </div>
       </div>
     );
@@ -701,7 +951,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
         <div
           role="alert"
           className={[
-            "max-w-md space-y-3 rounded-xl border border-red-300 bg-red-50 p-6",
+            "max-w-md space-y-3 rounded-[3px] border border-red-300 bg-red-50 p-6",
             "text-sm text-red-900",
           ].join(" ")}
         >
@@ -710,10 +960,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           <button
             type="button"
             onClick={() => router.push("/mock")}
-            className={[
-              "rounded-lg bg-red-700 px-4 py-2 text-xs font-semibold text-white",
-              "hover:bg-red-800",
-            ].join(" ")}
+            className="rounded-[3px] bg-red-700 px-4 py-2 text-xs font-semibold text-white"
           >
             Back to Mock Tests
           </button>
@@ -722,295 +969,174 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
     );
   }
 
+  const inputsLocked = timeUpStep !== null || isTransitioning;
+
+  const renderModals = () => (
+    <>
+      <ResumeModal open={resumeModalOpen} onContinue={() => setResumeModalOpen(false)} />
+      <TimeUpModal open={timeUpStep !== null} onContinue={handleTimeUpContinue} />
+    </>
+  );
+
+  // 1. System Check
+  if (pointer.step === "system_check") {
+    const screenOk = viewportSize.w >= 1280 && viewportSize.h >= 720;
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="System Check"
+          questionCounterLabel="System & Microphone Check"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("reading_intro", 0)}
+          helpDirections={
+            "Verify your browser support, screen size, and microphone before starting."
+          }
+        >
+          <div className="h-full overflow-y-auto px-6 py-8">
+            <div className="mx-auto max-w-2xl space-y-5 text-[var(--exam-text)]">
+              <div className="space-y-1">
+                <h1 className="text-2xl font-semibold">System Check</h1>
+                <p className="text-sm text-[var(--exam-text-muted)]">
+                  Find a quiet room and allow about an hour. Review your device status below before
+                  starting the exam.
+                </p>
+              </div>
+
+              <div
+                className={[
+                  "space-y-3 rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--exam-subbar-bg)]/40 p-4 text-sm",
+                ].join(" ")}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-medium">Browser Audio &amp; Recording</span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                    {browserAudioReady ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                        <span>Supported</span>
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                        <span>Recording API unavailable</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-medium">Screen Resolution (1280×720+ recommended)</span>
+                  <span
+                    className={[
+                      "inline-flex items-center gap-1.5 text-xs font-medium tabular-nums",
+                    ].join(" ")}
+                  >
+                    {screenOk ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                        <span>
+                          {viewportSize.w}×{viewportSize.h}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                        <span>
+                          {viewportSize.w}×{viewportSize.h} (Below 1280×720)
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-medium">Microphone Permission</span>
+                  <span className="text-xs font-medium capitalize">
+                    {micReady === true ? "Verified" : micPermStatus}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className={[
+                  "rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--exam-bg)] p-4",
+                ].join(" ")}
+              >
+                <MicCheckWidget onComplete={(ok) => setMicReady(ok)} />
+              </div>
+            </div>
+          </div>
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 2. Reading Directions
   if (pointer.step === "reading_intro") {
-    const mins = Math.round((plan.reading.routerTimeLimitS + plan.reading.stage2TimeLimitS) / 60);
-    return (
-      <MockIntroCard
-        sectionLabel="Section 1 of 3 · Reading"
-        title="Reading Section"
-        durationLabel={`~${mins} minutes across 2 adaptive modules`}
-        bullets={[
-          "Module 1 and Module 2 each include Complete the Words, Read in Daily Life, and " +
-            "Academic Passage tasks.",
-          "You may move freely between questions and open the Review modal within the active " +
-            "module.",
-          "Once you submit Module 1 (or time expires), you cannot return to Module 1 questions.",
-        ]}
-        ctaLabel="Begin Reading Module 1"
-        onContinue={() => transitionToStep("reading_router", 0)}
-      />
+    const totalMins = Math.round(
+      (plan.reading.routerTimeLimitS + plan.reading.stage2TimeLimitS) / 60,
     );
-  }
-
-  if (pointer.step === "writing_intro") {
-    const basMins = Math.round(plan.writing.buildASentenceTimeLimitS / 60);
-    const emailMins = Math.round(plan.writing.emailTimeLimitS / 60);
-    const adMins = Math.round(plan.writing.academicDiscussionTimeLimitS / 60);
     return (
-      <MockIntroCard
-        sectionLabel="Section 2 of 3 · Writing"
-        title="Writing Section"
-        durationLabel={`~${basMins + emailMins + adMins} minutes across 3 timed tasks`}
-        bullets={[
-          `Task 1: Build a Sentence (${plan.writing.buildASentenceItems.length} items sharing ` +
-            `${basMins} min).`,
-          `Task 2: Write an Email (${emailMins} min).`,
-          `Task 3: Academic Discussion (${adMins} min).`,
-          "Each task auto-advances when its timer reaches 00:00. You cannot return to prior " +
-            "tasks.",
-        ]}
-        ctaLabel="Begin Writing Section"
-        onContinue={() => transitionToStep("writing_bas", 0)}
-      />
-    );
-  }
-
-  if (pointer.step === "speaking_intro") {
-    return (
-      <div
-        className={[
-          "exam-light-lock min-h-screen bg-[var(--bg-canvas)] px-4 py-10",
-          "text-[var(--text-primary)]",
-        ].join(" ")}
-      >
-        <div
-          className={[
-            "mx-auto max-w-2xl space-y-6 rounded-xl border border-[var(--border-subtle)]",
-            "bg-[var(--bg-surface)] p-8 shadow-sm",
-          ].join(" ")}
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Reading"
+          questionCounterLabel="Reading Directions"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("reading_router", 0)}
+          helpDirections="Read the Reading section directions, then select Continue to begin."
         >
-          <div>
-            <span
-              className={[
-                "rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold uppercase",
-                "tracking-wide text-white",
-              ].join(" ")}
-            >
-              Section 3 of 3 · Speaking
-            </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight">
-              Speaking — Take an Interview
-            </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              4 auto-paced interview questions · {plan.speaking.responseTimeS}s response time per
-              question · No prep timer
-            </p>
-          </div>
-
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
-            <li>Each question prompt displays automatically, then recording starts right away.</li>
-            <li>Verify your microphone below before starting the interview.</li>
-          </ul>
-
-          <MicCheckWidget onComplete={(ok) => setMicReady(ok)} />
-
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <span className="text-xs text-[var(--text-secondary)]">
-              {micReady === true
-                ? "Microphone confirmed."
-                : micReady === false
-                  ? "Transcript fallback selected."
-                  : "Optional: test microphone above before continuing."}
-            </span>
-            <button
-              type="button"
-              onClick={() => transitionToStep("speaking_interview", 0)}
-              className={[
-                "inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5",
-                "text-sm font-semibold text-white hover:opacity-95",
-              ].join(" ")}
-            >
-              <span>Begin Speaking Interview</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </div>
+          <SectionDirectionsScreen
+            title="Reading Section"
+            description={
+              `In this section (${totalMins} minutes total), you will complete word-completion ` +
+              "passages, read everyday texts, and answer questions about academic passages."
+            }
+            note={
+              "You may move freely between questions and open Review within the active part. " +
+              "Once you continue to the next part or time expires, you cannot return."
+            }
+          />
+        </ExamShell>
+        {renderModals()}
+      </>
     );
   }
 
-  if (pointer.step === "completing") {
-    return (
-      <div className={lightCenterWrap}>
-        <div
-          className={[
-            "w-full max-w-lg space-y-5 rounded-xl border border-[var(--border-subtle)]",
-            "bg-[var(--bg-surface)] p-8 shadow-sm",
-          ].join(" ")}
-        >
-          <div className="flex items-center gap-3">
-            {actionError ? (
-              <AlertTriangle className="h-6 w-6 text-red-600" aria-hidden="true" />
-            ) : (
-              <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" aria-hidden="true" />
-            )}
-            <div>
-              <h1 className="text-xl font-bold">
-                {actionError ? "Grading Interrupted" : "Scoring Your Mock Test"}
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Please keep this tab open while Reading, Writing, and Speaking are scored.
-              </p>
-            </div>
-          </div>
-
-          <ul
-            className={[
-              "space-y-2 rounded-lg border border-[var(--border-subtle)]",
-              "bg-[var(--bg-canvas)] p-4 text-xs",
-            ].join(" ")}
-          >
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              <span>Reading objective items & adaptive path</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-              <span>Writing (Build a Sentence, Write an Email, Academic Discussion)</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Mic className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-              <span>Speaking Interview transcription & rubric grading</span>
-            </li>
-          </ul>
-
-          {actionError && (
-            <div
-              role="alert"
-              className={[
-                "space-y-3 rounded-lg border border-red-300 bg-red-50 p-4",
-                "text-xs text-red-900",
-              ].join(" ")}
-            >
-              <p>{actionError}</p>
-              <button
-                type="button"
-                onClick={() => void handleCompleteMock()}
-                className={[
-                  "inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-4 py-2",
-                  "font-semibold text-white hover:bg-red-800",
-                ].join(" ")}
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Retry Grading
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (pointer.step === "speaking_interview") {
-    const recordedCount = answers.speaking.completedQuestions.length;
-    return (
-      <div
-        className={[
-          "exam-light-lock min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]",
-        ].join(" ")}
-      >
-        <header
-          className={[
-            "sticky top-0 z-30 border-b border-[var(--border-subtle)]",
-            "bg-[var(--bg-surface)] px-4 py-3",
-          ].join(" ")}
-        >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span
-                className={[
-                  "rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold",
-                  "uppercase tracking-wide text-white",
-                ].join(" ")}
-              >
-                Speaking
-              </span>
-              <span className="text-sm font-semibold">Take an Interview</span>
-              <span
-                className={[
-                  "rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
-                  "px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]",
-                ].join(" ")}
-              >
-                {Math.min(recordedCount + 1, interviewTotalQs)} of {interviewTotalQs} · Auto-paced
-              </span>
-            </div>
-            <span className="text-xs text-[var(--text-secondary)]">
-              {pendingAudioUploads > 0
-                ? "Uploading audio..."
-                : `${recordedCount}/${interviewTotalQs} recorded`}
-            </span>
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-4xl space-y-6 px-4 py-6">
-          <div
-            className={[
-              "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-              "p-6 shadow-sm",
-            ].join(" ")}
-          >
-            <InterviewRenderer
-              item={plan.speaking.interviewItem}
-              mode="mock"
-              readingWindowConfig={readingWindowConfig}
-              onRecordingComplete={(qN, payload) => void handleRecordingComplete(qN, payload)}
-            />
-          </div>
-
-          {actionError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 p-4 text-xs text-red-900"
-            >
-              {actionError}
-            </div>
-          )}
-
-          {recordedCount >= interviewTotalQs && pendingAudioUploads === 0 && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                disabled={isTransitioning}
-                onClick={() => void handleCompleteMock()}
-                className={[
-                  "inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5",
-                  "text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50",
-                ].join(" ")}
-              >
-                <span>Complete & Score Mock</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </main>
-      </div>
-    );
-  }
-
+  // 3 & 4. Reading Router & Stage 2
   if (pointer.step === "reading_router" || pointer.step === "reading_stage2") {
     const isRouter = pointer.step === "reading_router";
-    const moduleLabel = isRouter ? "Module 1" : "Module 2";
     const startedAtMs = pointer.moduleStartedAtMs[pointer.step] ?? Date.now();
     const durationMs =
       (isRouter ? plan.reading.routerTimeLimitS : plan.reading.stage2TimeLimitS) * 1000;
 
     const reviewItems: ExamShellReviewItem[] = activeReadingSlots.map((slot, idx) => ({
       index: idx,
-      label: slot.label,
+      label: slot.reviewLabel,
+      taskType: slot.taskLabel,
       answered: isReadingSlotAnswered(slot, answers.reading),
     }));
 
     const isLastSlot = pointer.slotIndex >= activeReadingSlots.length - 1;
-    const handleExpireOrSubmit = () => {
-      if (isRouter) {
-        void handleFinishReadingRouter();
-      } else {
-        transitionToStep("writing_intro", 0);
-      }
-    };
+    const readingUnanswered = countReadingUnanswered(activeReadingSlots, answers.reading);
 
-    const handleNext = () => {
+    const handleReadingNext = () => {
       if (!isLastSlot) {
         setPointer((prev) => ({ ...prev, slotIndex: prev.slotIndex + 1 }));
         return;
@@ -1018,217 +1144,315 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
       setConfirmSubmitOpen(true);
     };
 
-    const totalSlots = Math.max(1, activeReadingSlots.length);
+    const handleConfirmReadingLeave = () => {
+      if (isRouter) {
+        void handleFinishReadingRouter();
+      } else {
+        transitionToStep("reading_end", 0);
+      }
+    };
 
     return (
-      <ExamShell
-        mode="mock"
-        sectionLabel="Reading"
-        taskLabel={`${moduleLabel} · ${currentReadingSlot?.taskLabel ?? ""}`}
-        questionCounterLabel={`Question ${pointer.slotIndex + 1} of ${totalSlots}`}
-        startedAtMs={startedAtMs}
-        durationMs={durationMs}
-        onTimerExpire={handleExpireOrSubmit}
-        canGoBack={pointer.slotIndex > 0 && !isTransitioning}
-        canGoNext={!isTransitioning && activeReadingSlots.length > 0}
-        nextLabel={isLastSlot ? `Finish ${moduleLabel}` : "Next"}
-        onBack={() =>
-          setPointer((prev) => ({ ...prev, slotIndex: Math.max(0, prev.slotIndex - 1) }))
-        }
-        onNext={handleNext}
-        reviewItems={reviewItems}
-        onJumpToItem={(idx) => setPointer((prev) => ({ ...prev, slotIndex: idx }))}
-      >
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>{plan.title}</span>
-            <span aria-live="polite">
-              {saveState === "saving"
-                ? "Saving..."
-                : saveState === "error"
-                  ? "Autosave issue — retrying on next change"
-                  : saveState === "saved"
-                    ? "Progress autosaved"
-                    : ""}
-            </span>
-          </div>
-
-          {actionError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-900"
-            >
-              {actionError}
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Reading"
+          taskLabel={isTransitioning ? undefined : currentReadingSlot?.taskLabel}
+          questionCounterLabel={
+            isTransitioning ? "Loading…" : (currentReadingSlot?.counterLabel ?? "Reading")
+          }
+          startedAtMs={startedAtMs}
+          durationMs={durationMs}
+          onTimerExpire={() => handleTimerExpireForStep(pointer.step as TimedMockStep)}
+          canGoBack={!inputsLocked && pointer.slotIndex > 0}
+          canGoNext={!inputsLocked && activeReadingSlots.length > 0}
+          onBack={() =>
+            setPointer((prev) => ({ ...prev, slotIndex: Math.max(0, prev.slotIndex - 1) }))
+          }
+          onNext={handleReadingNext}
+          reviewItems={isTransitioning ? undefined : reviewItems}
+          onJumpToItem={(idx) => setPointer((prev) => ({ ...prev, slotIndex: idx }))}
+          sectionKey={`${sessionId}:reading`}
+          helpDirections={
+            currentReadingSlot?.item.type === "complete_the_words"
+              ? "Type the missing letters to complete each word in the passage."
+              : "Read the text carefully and select the best answer for each question."
+          }
+        >
+          {isTransitioning ? (
+            <div className="flex h-full items-center justify-center p-6">
+              <div
+                className={[
+                  "flex items-center gap-2.5 text-sm font-medium text-[var(--exam-text)]",
+                ].join(" ")}
+              >
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--exam-accent)]" />
+                <span>Loading…</span>
+              </div>
             </div>
-          )}
-
-          {currentReadingSlot && (
+          ) : (
             <div
+              inert={inputsLocked}
               className={[
-                "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-                "p-6 shadow-sm",
+                "h-full min-h-0 overflow-y-auto",
+                inputsLocked ? "pointer-events-none select-none opacity-75" : "",
               ].join(" ")}
             >
-              {currentReadingSlot.item.type === "complete_the_words" && (
-                <CompleteTheWordsRenderer
-                  item={currentReadingSlot.item}
-                  value={
-                    answers.reading.completeTheWords[currentReadingSlot.item.id] ??
-                    Array<string>(
-                      scoreCompleteTheWords(currentReadingSlot.item, []).maxScore,
-                    ).fill("")
-                  }
-                  onChange={(val) => {
-                    const itemId = currentReadingSlot.item.id;
-                    setAnswers((prev) => ({
-                      ...prev,
-                      reading: {
-                        ...prev.reading,
-                        completeTheWords: { ...prev.reading.completeTheWords, [itemId]: val },
-                      },
-                    }));
-                  }}
-                  showFeedback={false}
-                />
-              )}
+              {actionError ? (
+                <div
+                  role="alert"
+                  className={[
+                    "m-4 flex flex-wrap items-center justify-between gap-3 rounded-[3px]",
+                    "border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-900",
+                  ].join(" ")}
+                >
+                  <span>{actionError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleFinishReadingRouter()}
+                    className={[
+                      "inline-flex items-center gap-1 rounded-[3px] bg-red-700 px-3 py-1",
+                      "font-semibold text-white",
+                    ].join(" ")}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Retry
+                  </button>
+                </div>
+              ) : null}
 
-              {currentReadingSlot.item.type === "daily_life" && (
-                <DailyLifeRenderer
-                  item={currentReadingSlot.item}
-                  answers={answers.reading.multipleChoice[currentReadingSlot.item.id] ?? {}}
-                  onAnswerChange={(qId, choice) => {
-                    const itemId = currentReadingSlot.item.id;
-                    setAnswers((prev) => ({
-                      ...prev,
-                      reading: {
-                        ...prev.reading,
-                        multipleChoice: {
-                          ...prev.reading.multipleChoice,
-                          [itemId]: {
-                            ...(prev.reading.multipleChoice[itemId] ?? {}),
-                            [qId]: choice,
+              {currentReadingSlot?.item.type === "complete_the_words" ? (
+                <div className="p-6">
+                  <CompleteTheWordsRenderer
+                    item={currentReadingSlot.item}
+                    value={
+                      answers.reading.completeTheWords[currentReadingSlot.item.id] ??
+                      Array<string>(
+                        scoreCompleteTheWords(currentReadingSlot.item, []).maxScore,
+                      ).fill("")
+                    }
+                    onChange={(val) => {
+                      const itemId = currentReadingSlot.item.id;
+                      setAnswers((prev) => ({
+                        ...prev,
+                        reading: {
+                          ...prev.reading,
+                          completeTheWords: { ...prev.reading.completeTheWords, [itemId]: val },
+                        },
+                      }));
+                    }}
+                    showFeedback={false}
+                  />
+                </div>
+              ) : null}
+
+              {currentReadingSlot?.item.type === "daily_life" ? (
+                <div className="h-full min-h-0">
+                  <DailyLifeRenderer
+                    item={currentReadingSlot.item}
+                    answers={answers.reading.multipleChoice[currentReadingSlot.item.id] ?? {}}
+                    onAnswerChange={(qId, choice) => {
+                      const itemId = currentReadingSlot.item.id;
+                      setAnswers((prev) => ({
+                        ...prev,
+                        reading: {
+                          ...prev.reading,
+                          multipleChoice: {
+                            ...prev.reading.multipleChoice,
+                            [itemId]: {
+                              ...(prev.reading.multipleChoice[itemId] ?? {}),
+                              [qId]: choice,
+                            },
                           },
                         },
-                      },
-                    }));
-                  }}
-                  activeQuestionIndex={currentReadingSlot.questionIdx}
-                  onQuestionIndexChange={(nextQIdx) => {
-                    const targetIdx = activeReadingSlots.findIndex(
-                      (s) =>
-                        s.itemIdx === currentReadingSlot.itemIdx && s.questionIdx === nextQIdx,
-                    );
-                    if (targetIdx >= 0) {
-                      setPointer((prev) => ({ ...prev, slotIndex: targetIdx }));
-                    }
-                  }}
-                  showFeedback={false}
-                />
-              )}
+                      }));
+                    }}
+                    activeQuestionIndex={currentReadingSlot.questionIdx}
+                    onQuestionIndexChange={(nextQIdx) => {
+                      const targetIdx = activeReadingSlots.findIndex(
+                        (s) =>
+                          s.itemIdx === currentReadingSlot.itemIdx && s.questionIdx === nextQIdx,
+                      );
+                      if (targetIdx >= 0) {
+                        setPointer((prev) => ({ ...prev, slotIndex: targetIdx }));
+                      }
+                    }}
+                    showFeedback={false}
+                  />
+                </div>
+              ) : null}
 
-              {currentReadingSlot.item.type === "academic_passage" && (
-                <AcademicPassageRenderer
-                  item={currentReadingSlot.item}
-                  answers={answers.reading.multipleChoice[currentReadingSlot.item.id] ?? {}}
-                  onAnswerChange={(qId, choice) => {
-                    const itemId = currentReadingSlot.item.id;
-                    setAnswers((prev) => ({
-                      ...prev,
-                      reading: {
-                        ...prev.reading,
-                        multipleChoice: {
-                          ...prev.reading.multipleChoice,
-                          [itemId]: {
-                            ...(prev.reading.multipleChoice[itemId] ?? {}),
-                            [qId]: choice,
+              {currentReadingSlot?.item.type === "academic_passage" ? (
+                <div className="h-full min-h-0">
+                  <AcademicPassageRenderer
+                    item={currentReadingSlot.item}
+                    answers={answers.reading.multipleChoice[currentReadingSlot.item.id] ?? {}}
+                    onAnswerChange={(qId, choice) => {
+                      const itemId = currentReadingSlot.item.id;
+                      setAnswers((prev) => ({
+                        ...prev,
+                        reading: {
+                          ...prev.reading,
+                          multipleChoice: {
+                            ...prev.reading.multipleChoice,
+                            [itemId]: {
+                              ...(prev.reading.multipleChoice[itemId] ?? {}),
+                              [qId]: choice,
+                            },
                           },
                         },
-                      },
-                    }));
-                  }}
-                  activeQuestionIndex={currentReadingSlot.questionIdx}
-                  onQuestionIndexChange={(nextQIdx) => {
-                    const targetIdx = activeReadingSlots.findIndex(
-                      (s) =>
-                        s.itemIdx === currentReadingSlot.itemIdx && s.questionIdx === nextQIdx,
-                    );
-                    if (targetIdx >= 0) {
-                      setPointer((prev) => ({ ...prev, slotIndex: targetIdx }));
-                    }
-                  }}
-                  showFeedback={false}
-                />
-              )}
+                      }));
+                    }}
+                    activeQuestionIndex={currentReadingSlot.questionIdx}
+                    onQuestionIndexChange={(nextQIdx) => {
+                      const targetIdx = activeReadingSlots.findIndex(
+                        (s) =>
+                          s.itemIdx === currentReadingSlot.itemIdx && s.questionIdx === nextQIdx,
+                      );
+                      if (targetIdx >= 0) {
+                        setPointer((prev) => ({ ...prev, slotIndex: targetIdx }));
+                      }
+                    }}
+                    showFeedback={false}
+                  />
+                </div>
+              ) : null}
             </div>
           )}
+        </ExamShell>
 
-          {confirmSubmitOpen && (
-            <ConfirmAdvanceDialog
-              title={`Submit Reading ${moduleLabel}?`}
-              message={
-                isRouter
-                  ? "Once you submit Module 1, you cannot return to these questions."
-                  : "Once you finish Module 2, you will proceed to the Writing section."
-              }
-              busy={isTransitioning}
-              onCancel={() => setConfirmSubmitOpen(false)}
-              onConfirm={handleExpireOrSubmit}
-            />
-          )}
-        </div>
-      </ExamShell>
+        <ConfirmLeaveModal
+          open={confirmSubmitOpen}
+          title={isRouter ? "Continue to Next Part?" : "Finish Reading Section?"}
+          unansweredCount={readingUnanswered}
+          onReturn={() => setConfirmSubmitOpen(false)}
+          onContinue={handleConfirmReadingLeave}
+        />
+        {renderModals()}
+      </>
     );
   }
 
+  // 5. Reading End
+  if (pointer.step === "reading_end") {
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Reading"
+          questionCounterLabel="End of Reading"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("writing_intro", 0)}
+        >
+          <div className="h-full overflow-y-auto px-6 py-12">
+            <div className="mx-auto max-w-[720px] space-y-4 text-[var(--exam-text)]">
+              <h1 className="text-[24px] font-semibold">You have finished the Reading section.</h1>
+              <p className="text-[15px] text-[var(--exam-text-muted)]">
+                Select Continue to proceed to the Writing section.
+              </p>
+            </div>
+          </div>
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 6. Writing Directions
+  if (pointer.step === "writing_intro") {
+    const basMins = Math.round(plan.writing.buildASentenceTimeLimitS / 60);
+    const emailMins = Math.round(plan.writing.emailTimeLimitS / 60);
+    const adMins = Math.round(plan.writing.academicDiscussionTimeLimitS / 60);
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Writing"
+          questionCounterLabel="Writing Directions"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("writing_bas", 0)}
+          helpDirections="Read the Writing section directions, then select Continue to begin."
+        >
+          <SectionDirectionsScreen
+            title="Writing Section"
+            description={
+              `This section takes about ${basMins + emailMins + adMins} minutes and includes ` +
+              `Build a Sentence (${plan.writing.buildASentenceItems.length} items, ${basMins} ` +
+              `min), Write an Email (${emailMins} min), and Academic Discussion (${adMins} min).`
+            }
+            note={
+              "Each task is timed separately. When you finish a task or time expires, you will " +
+              "move to the next task and cannot return."
+            }
+          />
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  const basItems = plan.writing.buildASentenceItems;
+  const basCount = basItems.length;
+
+  // 7. Writing: Build a Sentence
   if (pointer.step === "writing_bas") {
-    const basItems = plan.writing.buildASentenceItems;
     const startedAtMs = pointer.moduleStartedAtMs.writing_bas ?? Date.now();
     const durationMs = plan.writing.buildASentenceTimeLimitS * 1000;
-    const isLast = pointer.slotIndex >= basItems.length - 1;
-    const reviewItems: ExamShellReviewItem[] = basItems.map((item, idx) => {
+    const isLast = pointer.slotIndex >= basCount - 1;
+    let basUnanswered = 0;
+    for (const item of basItems) {
       const placed = answers.writing.buildASentence[item.id] ?? [];
-      const answered =
-        placed.length === item.answer.length && placed.every((c) => typeof c === "string");
-      return {
-        index: idx,
-        label: `Sentence ${idx + 1}`,
-        answered,
-      };
-    });
+      if (placed.length !== item.answer.length || placed.some((c) => typeof c !== "string")) {
+        basUnanswered += 1;
+      }
+    }
 
     return (
-      <ExamShell
-        mode="mock"
-        sectionLabel="Writing"
-        taskLabel="Build a Sentence"
-        questionCounterLabel={`Item ${pointer.slotIndex + 1} of ${basItems.length}`}
-        startedAtMs={startedAtMs}
-        durationMs={durationMs}
-        onTimerExpire={() => transitionToStep("writing_email", 0)}
-        canGoBack={pointer.slotIndex > 0}
-        canGoNext={basItems.length > 0}
-        nextLabel={isLast ? "Submit Task 1" : "Next"}
-        onBack={() =>
-          setPointer((prev) => ({ ...prev, slotIndex: Math.max(0, prev.slotIndex - 1) }))
-        }
-        onNext={() => {
-          if (!isLast) {
-            setPointer((prev) => ({ ...prev, slotIndex: prev.slotIndex + 1 }));
-          } else {
-            setConfirmSubmitOpen(true);
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Writing"
+          taskLabel="Build a Sentence"
+          questionCounterLabel={`Question ${pointer.slotIndex + 1} of ${basCount}`}
+          startedAtMs={startedAtMs}
+          durationMs={durationMs}
+          onTimerExpire={() => handleTimerExpireForStep("writing_bas")}
+          hideBack={!EXAM_LAYOUT_CONFIG.allowBackInBas}
+          canGoBack={EXAM_LAYOUT_CONFIG.allowBackInBas && pointer.slotIndex > 0 && !inputsLocked}
+          canGoNext={basCount > 0 && !inputsLocked}
+          onBack={() =>
+            setPointer((prev) => ({ ...prev, slotIndex: Math.max(0, prev.slotIndex - 1) }))
           }
-        }}
-        reviewItems={reviewItems}
-        onJumpToItem={(idx) => setPointer((prev) => ({ ...prev, slotIndex: idx }))}
-      >
-        <div className="space-y-4">
-          {currentBasItem && (
-            <div
-              className={[
-                "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-                "p-6 shadow-sm",
-              ].join(" ")}
-            >
+          onNext={() => {
+            if (!isLast) {
+              setPointer((prev) => ({ ...prev, slotIndex: prev.slotIndex + 1 }));
+            } else {
+              setConfirmSubmitOpen(true);
+            }
+          }}
+          sectionKey={`${sessionId}:writing`}
+          helpDirections="Arrange the word tiles to form a grammatically correct sentence."
+        >
+          <div
+            inert={inputsLocked}
+            className={[
+              "h-full overflow-y-auto p-6",
+              inputsLocked ? "pointer-events-none select-none opacity-75" : "",
+            ].join(" ")}
+          >
+            {currentBasItem ? (
               <BuildASentenceRenderer
                 item={currentBasItem}
                 seed={pointer.slotIndex + 101}
@@ -1249,45 +1473,52 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
                 showFeedback={false}
                 showPaceHint={false}
               />
-            </div>
-          )}
+            ) : null}
+          </div>
+        </ExamShell>
 
-          {confirmSubmitOpen && (
-            <ConfirmAdvanceDialog
-              title="Submit Build a Sentence?"
-              message="You will move to Write an Email and cannot return to Build a Sentence."
-              busy={false}
-              onCancel={() => setConfirmSubmitOpen(false)}
-              onConfirm={() => transitionToStep("writing_email", 0)}
-            />
-          )}
-        </div>
-      </ExamShell>
+        <ConfirmLeaveModal
+          open={confirmSubmitOpen}
+          title="Continue to Write an Email?"
+          unansweredCount={basUnanswered}
+          onReturn={() => setConfirmSubmitOpen(false)}
+          onContinue={() => transitionToStep("writing_email", 0)}
+        />
+        {renderModals()}
+      </>
     );
   }
 
+  // 8. Writing: Write an Email
   if (pointer.step === "writing_email") {
     const startedAtMs = pointer.moduleStartedAtMs.writing_email ?? Date.now();
     const durationMs = plan.writing.emailTimeLimitS * 1000;
+    const emailUnanswered = answers.writing.email.trim().length === 0 ? 1 : 0;
+
     return (
-      <ExamShell
-        mode="mock"
-        sectionLabel="Writing"
-        taskLabel="Write an Email"
-        questionCounterLabel="Task 2 of 3"
-        startedAtMs={startedAtMs}
-        durationMs={durationMs}
-        onTimerExpire={() => transitionToStep("writing_ad", 0)}
-        canGoBack={false}
-        canGoNext={true}
-        nextLabel="Submit Email"
-        onNext={() => setConfirmSubmitOpen(true)}
-      >
-        <div className="space-y-4">
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Writing"
+          taskLabel="Write an Email"
+          questionCounterLabel={`Question ${basCount + 1} of ${basCount + 2}`}
+          startedAtMs={startedAtMs}
+          durationMs={durationMs}
+          onTimerExpire={() => handleTimerExpireForStep("writing_email")}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={!inputsLocked}
+          onNext={() => setConfirmSubmitOpen(true)}
+          sectionKey={`${sessionId}:writing`}
+          helpDirections={
+            "Read the scenario and write a complete email addressing all bullet points."
+          }
+        >
           <div
+            inert={inputsLocked}
             className={[
-              "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-              "p-6 shadow-sm",
+              "h-full min-h-0 overflow-y-auto",
+              inputsLocked ? "pointer-events-none select-none opacity-75" : "",
             ].join(" ")}
           >
             <WriteEmailRenderer
@@ -1299,193 +1530,396 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
               mode="mock"
             />
           </div>
-          {confirmSubmitOpen && (
-            <ConfirmAdvanceDialog
-              title="Submit Email?"
-              message="You will move to Academic Discussion and cannot return to this task."
-              busy={false}
-              onCancel={() => setConfirmSubmitOpen(false)}
-              onConfirm={() => transitionToStep("writing_ad", 0)}
-            />
-          )}
-        </div>
-      </ExamShell>
+        </ExamShell>
+
+        <ConfirmLeaveModal
+          open={confirmSubmitOpen}
+          title="Continue to Academic Discussion?"
+          unansweredCount={emailUnanswered}
+          onReturn={() => setConfirmSubmitOpen(false)}
+          onContinue={() => transitionToStep("writing_ad", 0)}
+        />
+        {renderModals()}
+      </>
     );
   }
 
-  const adStartedAtMs = pointer.moduleStartedAtMs.writing_ad ?? Date.now();
-  const adDurationMs = plan.writing.academicDiscussionTimeLimitS * 1000;
-  return (
-    <ExamShell
-      mode="mock"
-      sectionLabel="Writing"
-      taskLabel="Academic Discussion"
-      questionCounterLabel="Task 3 of 3"
-      startedAtMs={adStartedAtMs}
-      durationMs={adDurationMs}
-      onTimerExpire={() => transitionToStep("speaking_intro", 0)}
-      canGoBack={false}
-      canGoNext={true}
-      nextLabel="Submit Writing"
-      onNext={() => setConfirmSubmitOpen(true)}
-    >
-      <div className="space-y-4">
-        <div
-          className={[
-            "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-            "p-6 shadow-sm",
-          ].join(" ")}
+  // 9. Writing: Academic Discussion
+  if (pointer.step === "writing_ad") {
+    const startedAtMs = pointer.moduleStartedAtMs.writing_ad ?? Date.now();
+    const durationMs = plan.writing.academicDiscussionTimeLimitS * 1000;
+    const adUnanswered = answers.writing.academicDiscussion.trim().length === 0 ? 1 : 0;
+
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Writing"
+          taskLabel="Academic Discussion"
+          questionCounterLabel={`Question ${basCount + 2} of ${basCount + 2}`}
+          startedAtMs={startedAtMs}
+          durationMs={durationMs}
+          onTimerExpire={() => handleTimerExpireForStep("writing_ad")}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={!inputsLocked}
+          onNext={() => setConfirmSubmitOpen(true)}
+          sectionKey={`${sessionId}:writing`}
+          helpDirections="Read the professor's prompt and student posts, then write your response."
         >
-          <AcademicDiscussionRenderer
-            item={plan.writing.academicDiscussionItem}
-            value={answers.writing.academicDiscussion}
-            onChange={(val) =>
-              setAnswers((prev) => ({
-                ...prev,
-                writing: { ...prev.writing, academicDiscussion: val },
-              }))
+          <div
+            inert={inputsLocked}
+            className={[
+              "h-full min-h-0 overflow-y-auto",
+              inputsLocked ? "pointer-events-none select-none opacity-75" : "",
+            ].join(" ")}
+          >
+            <AcademicDiscussionRenderer
+              item={plan.writing.academicDiscussionItem}
+              value={answers.writing.academicDiscussion}
+              onChange={(val) =>
+                setAnswers((prev) => ({
+                  ...prev,
+                  writing: { ...prev.writing, academicDiscussion: val },
+                }))
+              }
+              mode="mock"
+            />
+          </div>
+        </ExamShell>
+
+        <ConfirmLeaveModal
+          open={confirmSubmitOpen}
+          title="Finish Writing Section?"
+          unansweredCount={adUnanswered}
+          onReturn={() => setConfirmSubmitOpen(false)}
+          onContinue={() => transitionToStep("writing_end", 0)}
+        />
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 10. Writing End
+  if (pointer.step === "writing_end") {
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Writing"
+          questionCounterLabel="End of Writing"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("speaking_mic_check", 0)}
+        >
+          <div className="h-full overflow-y-auto px-6 py-12">
+            <div className="mx-auto max-w-[720px] space-y-4 text-[var(--exam-text)]">
+              <h1 className="text-[24px] font-semibold">You have finished the Writing section.</h1>
+              <p className="text-[15px] text-[var(--exam-text-muted)]">
+                Select Continue to proceed to the Speaking microphone check.
+              </p>
+            </div>
+          </div>
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 11. Speaking Mic Check
+  if (pointer.step === "speaking_mic_check") {
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Speaking"
+          questionCounterLabel="Microphone Check"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("speaking_intro", 0)}
+          helpDirections={
+            "Test your microphone and confirm recording works before the Speaking section."
+          }
+        >
+          <div className="h-full overflow-y-auto px-6 py-8">
+            <div className="mx-auto max-w-xl space-y-4 text-[var(--exam-text)]">
+              <h1 className="text-[22px] font-semibold">Speaking Microphone Check</h1>
+              <p className="text-sm text-[var(--exam-text-muted)]">
+                Record a brief test clip to confirm your microphone is working before starting the
+                Speaking section.
+              </p>
+              <div
+                className={[
+                  "rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--exam-bg)] p-4",
+                ].join(" ")}
+              >
+                <MicCheckWidget onComplete={(ok) => setMicReady(ok)} />
+              </div>
+              <p className="text-xs text-[var(--exam-text-muted)]">
+                {micReady === true
+                  ? "Microphone confirmed. Select Continue in the header."
+                  : "Select Continue in the header when ready."}
+              </p>
+            </div>
+          </div>
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 12. Speaking Directions
+  if (pointer.step === "speaking_intro") {
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Speaking"
+          questionCounterLabel="Speaking Directions"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("speaking_interview_intro", 0)}
+          helpDirections="Read the Speaking section directions, then select Continue."
+        >
+          <SectionDirectionsScreen
+            title="Speaking Section"
+            description={
+              `In this section, you will answer ${interviewTotalQs} interview questions. ` +
+              "Each question appears briefly for you to read, followed by a tone and a " +
+              `${plan.speaking.responseTimeS}-second recording window.`
             }
-            mode="mock"
+            note={
+              "There is no separate preparation timer. Recording begins and advances " +
+              "automatically for each question."
+            }
           />
-        </div>
-        {confirmSubmitOpen && (
-          <ConfirmAdvanceDialog
-            title="Finish Writing Section?"
-            message="You will move to the Speaking section and cannot return to Writing."
-            busy={false}
-            onCancel={() => setConfirmSubmitOpen(false)}
-            onConfirm={() => transitionToStep("speaking_intro", 0)}
-          />
-        )}
-      </div>
-    </ExamShell>
-  );
-}
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
 
-interface MockIntroCardProps {
-  sectionLabel: string;
-  title: string;
-  durationLabel: string;
-  bullets: readonly string[];
-  ctaLabel: string;
-  onContinue: () => void;
-}
+  // 13. Speaking Interview Scenario Intro
+  if (pointer.step === "speaking_interview_intro") {
+    const interviewItem = plan.speaking.interviewItem;
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Speaking"
+          taskLabel="Take an Interview"
+          questionCounterLabel="Interview Scenario"
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={true}
+          hideBack={true}
+          canGoBack={false}
+          canGoNext={true}
+          nextLabel="Continue"
+          onNext={() => transitionToStep("speaking_interview", 0)}
+          helpDirections={
+            "Review the interviewer scenario, then select Continue to begin Question 1."
+          }
+        >
+          <div className="flex h-full items-center justify-center overflow-y-auto p-6 text-center">
+            <div
+              className={[
+                "flex max-w-xl flex-col items-center gap-4 rounded-[3px] border",
+                "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] p-8",
+              ].join(" ")}
+            >
+              <div
+                aria-hidden="true"
+                className={[
+                  "flex h-24 w-24 items-center justify-center rounded-full bg-[#1F3A5F]",
+                  "text-2xl font-semibold text-white",
+                ].join(" ")}
+              >
+                {getInitials(interviewItem.interviewer.name)}
+              </div>
 
-function MockIntroCard({
-  sectionLabel,
-  title,
-  durationLabel,
-  bullets,
-  ctaLabel,
-  onContinue,
-}: MockIntroCardProps) {
+              <div className="space-y-0.5">
+                <h2 className="text-lg font-semibold text-[var(--exam-text)]">
+                  {interviewItem.interviewer.name}
+                </h2>
+                <p
+                  className={[
+                    "text-xs font-medium uppercase tracking-wide",
+                    "text-[var(--exam-text-muted)]",
+                  ].join(" ")}
+                >
+                  Researcher
+                </p>
+              </div>
+
+              <p className="text-[17px] leading-relaxed text-[var(--exam-text)]">
+                {interviewItem.scenario}
+              </p>
+
+              <p className="text-sm text-[var(--exam-text-muted)]">
+                Please answer the interviewer&apos;s questions. Select Continue to begin.
+              </p>
+            </div>
+          </div>
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 14. Speaking Interview (auto-paced)
+  if (pointer.step === "speaking_interview") {
+    const isRecording = interviewPhaseInfo.phase === "recording";
+    const activeQNum = Math.min(interviewPhaseInfo.questionIndex + 1, interviewTotalQs);
+    const overrideTimerText =
+      isRecording && interviewPhaseInfo.recordingLeftSec !== null
+        ? formatSecondsToHms(interviewPhaseInfo.recordingLeftSec)
+        : null;
+
+    return (
+      <>
+        <ExamShell
+          mode="mock"
+          sectionLabel="Speaking"
+          taskLabel="Take an Interview"
+          questionCounterLabel={`Question ${activeQNum} of ${interviewTotalQs}`}
+          startedAtMs={0}
+          durationMs={0}
+          hideTimer={!isRecording}
+          overrideTimerText={overrideTimerText}
+          hideBack={true}
+          hideNext={true}
+          canGoBack={false}
+          canGoNext={false}
+          onNext={() => undefined}
+          sectionKey={`${sessionId}:speaking`}
+          helpDirections={
+            "Read each question briefly, wait for the tone, and speak until the response timer " +
+            "reaches 00:00:00."
+          }
+        >
+          <div className="h-full overflow-y-auto">
+            {actionError ? (
+              <div
+                role="alert"
+                className={[
+                  "m-4 rounded-[3px] border border-red-300 bg-red-50 p-3 text-xs",
+                  "text-red-900",
+                ].join(" ")}
+              >
+                {actionError}
+              </div>
+            ) : null}
+            <InterviewRenderer
+              item={plan.speaking.interviewItem}
+              mode="mock"
+              readingWindowConfig={readingWindowConfig}
+              externalIntroHandled={true}
+              onPhaseChange={handleInterviewPhaseChange}
+              onRecordingComplete={(qN, payload) => void handleRecordingComplete(qN, payload)}
+            />
+          </div>
+        </ExamShell>
+        {renderModals()}
+      </>
+    );
+  }
+
+  // 15. Test End
   return (
-    <div
-      className={[
-        "exam-light-lock min-h-screen bg-[var(--bg-canvas)] px-4 py-12",
-        "text-[var(--text-primary)]",
-      ].join(" ")}
-    >
-      <div
-        className={[
-          "mx-auto max-w-2xl space-y-6 rounded-xl border border-[var(--border-subtle)]",
-          "bg-[var(--bg-surface)] p-8 shadow-sm",
-        ].join(" ")}
+    <>
+      <ExamShell
+        mode="mock"
+        sectionLabel="Test Complete"
+        questionCounterLabel="End of Test"
+        startedAtMs={0}
+        durationMs={0}
+        hideTimer={true}
+        hideBack={true}
+        hideNext={true}
+        canGoBack={false}
+        canGoNext={false}
+        onNext={() => undefined}
       >
-        <div>
-          <span
+        <div className="flex h-full items-center justify-center overflow-y-auto p-6">
+          <div
             className={[
-              "rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold uppercase",
-              "tracking-wide text-white",
+              "w-full max-w-lg space-y-5 rounded-[3px] border",
+              "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] p-8",
             ].join(" ")}
           >
-            {sectionLabel}
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">{durationLabel}</p>
+            <div className="flex items-start gap-3">
+              {actionError ? (
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+              ) : completeDone ? (
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+              ) : (
+                <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[var(--exam-accent)]" />
+              )}
+              <div className="space-y-1">
+                <h1 className="text-lg font-semibold text-[var(--exam-text)]">
+                  You have finished the test. Your responses are being scored.
+                </h1>
+                <p className="text-sm text-[var(--exam-text-muted)]">
+                  {actionError
+                    ? actionError
+                    : completeDone
+                      ? "Scoring is complete. Select View score report to review your results."
+                      : "Please wait while Reading, Writing, and Speaking responses are scored…"}
+                </p>
+              </div>
+            </div>
+
+            {actionError ? (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => void handleCompleteMock()}
+                  className={[
+                    "inline-flex items-center gap-1.5 rounded-[3px] bg-red-700 px-4 py-2",
+                    "text-xs font-semibold text-white hover:bg-red-800",
+                  ].join(" ")}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Retry
+                </button>
+              </div>
+            ) : null}
+
+            {completeDone ? (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => router.push(`/mock/${sessionId}/report`)}
+                  className={[
+                    "rounded-[3px] bg-[var(--exam-accent)] px-4 py-2 text-sm font-semibold",
+                    "text-white hover:opacity-95",
+                  ].join(" ")}
+                >
+                  View score report
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
-
-        <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--text-secondary)]">
-          {bullets.map((b, i) => (
-            <li key={i}>{b}</li>
-          ))}
-        </ul>
-
-        <div className="flex justify-end pt-2">
-          <button
-            type="button"
-            onClick={onContinue}
-            className={[
-              "inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5",
-              "text-sm font-semibold text-white hover:opacity-95",
-            ].join(" ")}
-          >
-            <span>{ctaLabel}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface ConfirmAdvanceDialogProps {
-  title: string;
-  message: string;
-  busy: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}
-
-function ConfirmAdvanceDialog({
-  title,
-  message,
-  busy,
-  onCancel,
-  onConfirm,
-}: ConfirmAdvanceDialogProps) {
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="mock-confirm-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
-    >
-      <div
-        className={[
-          "w-full max-w-md space-y-4 rounded-xl border border-[var(--border-subtle)]",
-          "bg-[var(--bg-surface)] p-6 shadow-xl",
-        ].join(" ")}
-      >
-        <h2 id="mock-confirm-title" className="text-base font-semibold text-[var(--text-primary)]">
-          {title}
-        </h2>
-        <p className="text-sm text-[var(--text-secondary)]">{message}</p>
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onCancel}
-            className={[
-              "rounded-lg border border-[var(--border-subtle)] px-4 py-2 text-xs",
-              "font-semibold text-[var(--text-primary)] hover:bg-slate-100",
-            ].join(" ")}
-          >
-            Return
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onConfirm}
-            className={[
-              "rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white",
-              "hover:opacity-95 disabled:opacity-50",
-            ].join(" ")}
-          >
-            {busy ? "Submitting..." : "Continue"}
-          </button>
-        </div>
-      </div>
-    </div>
+      </ExamShell>
+      {renderModals()}
+    </>
   );
 }

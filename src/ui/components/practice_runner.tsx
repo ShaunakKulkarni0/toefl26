@@ -1,7 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { BookmarkPlus, CheckCircle2, RotateCcw, Sparkles, TrendingUp } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BookmarkPlus,
+  Check,
+  CheckCircle2,
+  Lightbulb,
+  RotateCcw,
+  Sparkles,
+  TrendingUp,
+  X,
+} from "lucide-react";
 import {
   computeNextAdaptiveDifficulty,
   scoreBuildASentence,
@@ -29,6 +38,7 @@ import { DailyLifeRenderer } from "./renderer_daily_life";
 import { InterviewRenderer } from "./renderer_interview";
 import { WriteEmailRenderer } from "./renderer_write_email";
 import { ExamShell, type ExamShellReviewItem } from "./shell_exam";
+import { AnnotatedResponseWidget } from "./widget_annotated_response";
 import { StrategyTipsWidget } from "./widget_strategy_tips";
 import { TutorChatWidget } from "./widget_tutor_chat";
 
@@ -110,6 +120,10 @@ function getSectionLabel(type: TaskType): string {
   return "Speaking";
 }
 
+function isConstructedTask(type: TaskType): boolean {
+  return type === "write_email" || type === "academic_discussion" || type === "interview";
+}
+
 function serializeUserAnswer(
   item: Item,
   ctw: string[],
@@ -138,7 +152,8 @@ function serializeUserAnswer(
 
 /**
  * Practice Runner executing selected items inside `ExamShell` (`mode="practice"`)
- * with Pause/Resume, StrategyTipsWidget, deferred feedback, TutorChat, and review queue.
+ * with 40px amber practiceStripSlot controls, non-overlapping StrategyTipsWidget drawer,
+ * objective item breakdown, 50%-width right AnnotatedResponseWidget drawer, and TutorChat.
  */
 export function PracticeRunner({
   initialItems,
@@ -157,6 +172,12 @@ export function PracticeRunner({
   const [pausedMs, setPausedMs] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const pauseStartRef = useRef<number | null>(null);
+
+  // Practice strip controls state
+  const [tipsOpen, setTipsOpen] = useState<boolean>(false);
+  const [showPaceHint, setShowPaceHint] = useState<boolean>(true);
+  const [hideQuestionWhileRecording, setHideQuestionWhileRecording] = useState<boolean>(false);
+  const [readingWindowOverrideSec, setReadingWindowOverrideSec] = useState<number | null>(null);
 
   // Adaptive difficulty tracking
   const [adaptiveDifficulty, setAdaptiveDifficulty] = useState<number>(
@@ -181,15 +202,35 @@ export function PracticeRunner({
   const [gradeError, setGradeError] = useState<string | null>(null);
   const [reviewAddedIds, setReviewAddedIds] = useState<Record<string, boolean>>({});
   const [tutorOpen, setTutorOpen] = useState<boolean>(false);
+  const [interviewAudioUrl, setInterviewAudioUrl] = useState<string | undefined>(undefined);
 
   const activeItem = items[currentIdx] ?? null;
   const durationMs = useMemo(() => computeDurationMs(items, config), [items, config]);
+
+  const activeInterviewBlob = useMemo(() => {
+    if (!activeItem || activeItem.type !== "interview") return undefined;
+    const captures = interviewByItem[activeItem.id] ?? [];
+    return captures.find((c) => Boolean(c.blob))?.blob;
+  }, [activeItem, interviewByItem]);
+
+  useEffect(() => {
+    if (!activeInterviewBlob) {
+      setInterviewAudioUrl(undefined);
+      return;
+    }
+    const url = URL.createObjectURL(activeInterviewBlob);
+    setInterviewAudioUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [activeInterviewBlob]);
 
   const reviewItems: ExamShellReviewItem[] = useMemo(
     () =>
       items.map((item, idx) => ({
         index: idx,
         label: `${idx + 1}. ${TASK_LABELS[item.type]} — ${item.topic.subject}`,
+        taskType: TASK_LABELS[item.type],
         answered: Boolean(outcomesByItem[item.id]),
       })),
     [items, outcomesByItem],
@@ -386,6 +427,15 @@ export function PracticeRunner({
     }
   }
 
+  function handleNextOrFinish(): void {
+    setGradeError(null);
+    if (currentIdx < items.length - 1) {
+      setCurrentIdx((i) => Math.min(items.length - 1, i + 1));
+    } else if (!isSetCompleted) {
+      void handleFinishSet();
+    }
+  }
+
   function handleTrySimilar(): void {
     if (!activeItem) return;
     const seenIds = items.map((i) => i.id);
@@ -431,7 +481,7 @@ export function PracticeRunner({
     return (
       <div
         className={[
-          "mx-auto max-w-2xl rounded-xl border border-[var(--border-subtle)]",
+          "mx-auto mt-10 max-w-2xl rounded-[3px] border border-[var(--exam-panel-border)]",
           "bg-[var(--bg-surface)] p-6",
         ].join(" ")}
       >
@@ -439,7 +489,7 @@ export function PracticeRunner({
         <button
           type="button"
           onClick={onExit}
-          className="mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
+          className="mt-4 rounded-[3px] bg-[#1F3A5F] px-4 py-2 text-xs font-semibold text-white"
         >
           Back to Setup
         </button>
@@ -452,11 +502,27 @@ export function PracticeRunner({
     Boolean(activeOutcome) && (config.feedbackMode === "after_item" || isSetCompleted);
   const activeStrategy = strategyMarkdown[activeItem.type];
   const isLastItem = currentIdx === items.length - 1;
+  const isConstructed = isConstructedTask(activeItem.type);
+  const showConstructedDrawer =
+    isConstructed &&
+    (canRevealFeedback ||
+      (config.feedbackMode === "after_item" && (isGrading || Boolean(gradeError))));
 
-  const pillBtnCls = [
-    "inline-flex items-center gap-1.5 rounded-lg border",
-    "border-[var(--border-subtle)] px-3 py-1.5 text-xs font-semibold",
-    "hover:border-[var(--accent)]",
+  const stripBtnCls = [
+    "inline-flex h-7 shrink-0 items-center gap-1 rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] px-2.5 text-xs font-medium",
+    "text-[var(--exam-text)] hover:bg-[var(--exam-subbar-bg)]",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+  ].join(" ");
+  const stripPrimaryBtnCls = [
+    "inline-flex h-7 shrink-0 items-center gap-1 rounded-[3px] bg-[#1F3A5F]",
+    "px-2.5 text-xs font-semibold text-white hover:bg-[#172C49]",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+  ].join(" ");
+  const actionPillCls = [
+    "inline-flex items-center gap-1.5 rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs",
+    "font-semibold text-[var(--text-primary)] hover:border-[#1F3A5F]",
   ].join(" ");
 
   const currentUserAnswer = serializeUserAnswer(
@@ -470,6 +536,121 @@ export function PracticeRunner({
     interviewByItem[activeItem.id] ?? [],
   );
 
+  const sliderSec =
+    readingWindowOverrideSec ?? Math.min(10, Math.max(3, readingWindowConfig.min_s));
+
+  const practiceStripControls = (
+    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+      <button
+        type="button"
+        aria-expanded={tipsOpen}
+        onClick={() => setTipsOpen((prev) => !prev)}
+        className={[
+          stripBtnCls,
+          tipsOpen ? "border-[#1F3A5F] bg-[#EDF3FA] text-[#1F3A5F]" : "",
+        ].join(" ")}
+      >
+        <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Tips</span>
+      </button>
+
+      {activeItem.type === "build_a_sentence" && (
+        <label
+          className={[
+            "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px]",
+            "border border-[var(--exam-panel-border)] bg-[var(--exam-bg)] px-2.5 text-xs",
+            "font-medium text-[var(--exam-text)]",
+          ].join(" ")}
+        >
+          <input
+            type="checkbox"
+            checked={showPaceHint}
+            onChange={(e) => setShowPaceHint(e.target.checked)}
+            className="h-3.5 w-3.5 accent-[#1F3A5F]"
+          />
+          <span>Pace indicator</span>
+        </label>
+      )}
+
+      {activeItem.type === "interview" && (
+        <>
+          <label
+            className={[
+              "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[3px]",
+              "border border-[var(--exam-panel-border)] bg-[var(--exam-bg)] px-2.5 text-xs",
+              "font-medium text-[var(--exam-text)]",
+            ].join(" ")}
+          >
+            <input
+              type="checkbox"
+              checked={hideQuestionWhileRecording}
+              onChange={(e) => setHideQuestionWhileRecording(e.target.checked)}
+              className="h-3.5 w-3.5 accent-[#1F3A5F]"
+            />
+            <span>Hide question while recording</span>
+          </label>
+
+          <label
+            className={[
+              "inline-flex h-7 shrink-0 items-center gap-2 rounded-[3px] border",
+              "border-[var(--exam-panel-border)] bg-[var(--exam-bg)] px-2.5 text-xs",
+              "font-medium text-[var(--exam-text)]",
+            ].join(" ")}
+          >
+            <span className="whitespace-nowrap">
+              Reading window ({readingWindowOverrideSec !== null ? `${sliderSec}s` : "3–10s"})
+            </span>
+            <input
+              type="range"
+              min={3}
+              max={10}
+              step={1}
+              aria-label="Reading window seconds"
+              value={sliderSec}
+              onChange={(e) => setReadingWindowOverrideSec(Number(e.target.value))}
+              className="w-20 accent-[#1F3A5F]"
+            />
+          </label>
+        </>
+      )}
+
+      {config.feedbackMode === "after_item" ? (
+        <button
+          type="button"
+          onClick={() => void handleSubmitCurrent()}
+          disabled={isGrading || isPaused}
+          className={stripPrimaryBtnCls}
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{isGrading ? "Checking…" : "Check answer"}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void handleFinishSet()}
+          disabled={isGrading || isPaused || isSetCompleted}
+          className={stripPrimaryBtnCls}
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{isSetCompleted ? "Set checked" : isGrading ? "Grading…" : "Check set"}</span>
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={handleNextOrFinish}
+        disabled={isGrading || (isLastItem && isSetCompleted)}
+        className={stripBtnCls}
+      >
+        {isLastItem && !isSetCompleted ? "Finish set" : "Next item"}
+      </button>
+
+      <button type="button" onClick={onExit} className={stripBtnCls}>
+        Exit
+      </button>
+    </div>
+  );
+
   return (
     <ExamShell
       sectionLabel={getSectionLabel(activeItem.type)}
@@ -480,6 +661,7 @@ export function PracticeRunner({
       pausedMs={pausedMs}
       isPaused={isPaused}
       onTogglePause={handleTogglePause}
+      overrideTimerText={config.timing === "untimed" ? "Untimed" : null}
       onTimerExpire={() => {
         if (config.timing !== "untimed") {
           void handleFinishSet();
@@ -487,330 +669,450 @@ export function PracticeRunner({
       }}
       mode="practice"
       canGoBack={currentIdx > 0}
-      canGoNext={true}
-      nextLabel={isLastItem ? "Finish Set" : "Next"}
-      onBack={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-      onNext={() => {
-        if (isLastItem) {
-          void handleFinishSet();
-        } else {
-          setCurrentIdx((i) => Math.min(items.length - 1, i + 1));
-        }
+      canGoNext={!isLastItem || !isSetCompleted}
+      nextLabel={isLastItem && !isSetCompleted ? "Finish Set" : "Next ▶"}
+      onBack={() => {
+        setGradeError(null);
+        setCurrentIdx((i) => Math.max(0, i - 1));
       }}
+      onNext={handleNextOrFinish}
       reviewItems={reviewItems}
-      onJumpToItem={(idx) => setCurrentIdx(idx)}
+      onJumpToItem={(idx) => {
+        setGradeError(null);
+        setCurrentIdx(idx);
+      }}
+      practiceStripSlot={practiceStripControls}
     >
-      <div className="space-y-5">
-        {/* Practice Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={[
-                "rounded-md border border-[var(--border-subtle)]",
-                "bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium",
-              ].join(" ")}
-            >
-              d{activeItem.difficulty} • {activeItem.cefr} • {activeItem.topic.subject}
-            </span>
-            {!activeItem.reviewed && (
-              <span
-                className={[
-                  "rounded-md bg-amber-100 px-2.5 py-1 text-xs",
-                  "font-semibold text-amber-900",
-                ].join(" ")}
-              >
-                Unreviewed
-              </span>
-            )}
-            {config.difficulty === "adaptive" && (
-              <span
-                className={[
-                  "inline-flex items-center gap-1 rounded-md bg-blue-100",
-                  "px-2.5 py-1 text-xs font-semibold text-blue-900",
-                  "dark:bg-blue-950 dark:text-blue-200",
-                ].join(" ")}
-              >
-                <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Adaptive Level: d{adaptiveDifficulty}/5</span>
-              </span>
-            )}
-            {config.timing === "untimed" && (
-              <span
-                className={[
-                  "rounded-md border border-[var(--border-subtle)]",
-                  "px-2.5 py-1 text-xs text-[var(--text-secondary)]",
-                ].join(" ")}
-              >
-                Untimed
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onExit}
-            className={[
-              "rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]",
-              "px-3 py-1.5 text-xs font-semibold hover:border-[var(--accent)]",
-            ].join(" ")}
-          >
-            Exit to Setup
-          </button>
-        </div>
-
-        {/* Collapsible Strategy Tips loaded from strategyMarkdown */}
-        {activeStrategy && (
-          <StrategyTipsWidget
-            title={`Strategy Tips: ${TASK_LABELS[activeItem.type]}`}
-            markdown={activeStrategy}
-          />
-        )}
-
-        {/* Pause Notice */}
-        {isPaused ? (
-          <section
-            className={[
-              "rounded-xl border border-amber-500 bg-amber-50 p-8",
-              "text-center text-amber-950",
-            ].join(" ")}
-          >
-            <p className="text-base font-semibold">Practice Paused</p>
-            <p className="mt-1 text-sm">Timer is paused. Resume when you are ready to continue.</p>
-            <button
-              type="button"
-              onClick={handleTogglePause}
-              className="mt-4 rounded-lg bg-amber-700 px-4 py-2 text-xs font-semibold text-white"
-            >
-              Resume Practice
-            </button>
-          </section>
-        ) : (
-          <section
-            className={[
-              "rounded-xl border border-[var(--border-subtle)]",
-              "bg-[var(--bg-surface)] p-6 shadow-sm",
-            ].join(" ")}
-          >
-            {activeItem.type === "complete_the_words" && (
-              <CompleteTheWordsRenderer
-                item={activeItem as CompleteTheWordsItem}
-                value={getCtwValues(activeItem)}
-                onChange={(next) => setCtwByItem((prev) => ({ ...prev, [activeItem.id]: next }))}
-                showFeedback={canRevealFeedback}
-              />
-            )}
-
-            {activeItem.type === "daily_life" && (
-              <DailyLifeRenderer
-                item={activeItem as DailyLifeItem}
-                answers={getMcqAnswers(activeItem)}
-                onAnswerChange={(qId, choice) =>
-                  setMcqByItem((prev) => ({
-                    ...prev,
-                    [activeItem.id]: { ...(prev[activeItem.id] ?? {}), [qId]: choice },
-                  }))
-                }
-                activeQuestionIndex={mcqQIdxByItem[activeItem.id] ?? 0}
-                onQuestionIndexChange={(qIdx) =>
-                  setMcqQIdxByItem((prev) => ({ ...prev, [activeItem.id]: qIdx }))
-                }
-                showFeedback={canRevealFeedback}
-              />
-            )}
-
-            {activeItem.type === "academic_passage" && (
-              <AcademicPassageRenderer
-                item={activeItem as AcademicPassageItem}
-                answers={getMcqAnswers(activeItem)}
-                onAnswerChange={(qId, choice) =>
-                  setMcqByItem((prev) => ({
-                    ...prev,
-                    [activeItem.id]: { ...(prev[activeItem.id] ?? {}), [qId]: choice },
-                  }))
-                }
-                activeQuestionIndex={mcqQIdxByItem[activeItem.id] ?? 0}
-                onQuestionIndexChange={(qIdx) =>
-                  setMcqQIdxByItem((prev) => ({ ...prev, [activeItem.id]: qIdx }))
-                }
-                showFeedback={canRevealFeedback}
-              />
-            )}
-
-            {activeItem.type === "build_a_sentence" && (
-              <BuildASentenceRenderer
-                item={activeItem as BuildASentenceItem}
-                seed={42}
-                value={getBasValues(activeItem)}
-                onChange={(next) => setBasByItem((prev) => ({ ...prev, [activeItem.id]: next }))}
-                showFeedback={canRevealFeedback}
-                showPaceHint={true}
-              />
-            )}
-
-            {activeItem.type === "write_email" && (
-              <WriteEmailRenderer
-                item={activeItem as WriteEmailItem}
-                value={textByItem[activeItem.id] ?? ""}
-                onChange={(next) => setTextByItem((prev) => ({ ...prev, [activeItem.id]: next }))}
-                mode="practice"
-              />
-            )}
-
-            {activeItem.type === "academic_discussion" && (
-              <AcademicDiscussionRenderer
-                item={activeItem as AcademicDiscussionItem}
-                value={textByItem[activeItem.id] ?? ""}
-                onChange={(next) => setTextByItem((prev) => ({ ...prev, [activeItem.id]: next }))}
-                mode="practice"
-              />
-            )}
-
-            {activeItem.type === "interview" && (
-              <InterviewRenderer
-                key={activeItem.id}
-                item={activeItem as InterviewItem}
-                mode="practice"
-                readingWindowConfig={readingWindowConfig}
-                onRecordingComplete={(questionN, payload) => {
-                  setInterviewByItem((prev) => {
-                    const existing = prev[activeItem.id] ?? [];
-                    const filtered = existing.filter((e) => e.questionN !== questionN);
-                    return {
-                      ...prev,
-                      [activeItem.id]: [
-                        ...filtered,
-                        {
-                          questionN,
-                          durationMs: payload.durationMs,
-                          rmsPeak: payload.rmsPeak,
-                          blob: payload.blob,
-                          transcript: payload.transcript,
-                        },
-                      ],
-                    };
-                  });
-                }}
-              />
-            )}
-
-            {/* Submit / Deferred Notice */}
-            <div
-              className={[
-                "mt-6 flex flex-wrap items-center justify-between gap-3",
-                "border-t border-[var(--border-subtle)] pt-4",
-              ].join(" ")}
-            >
-              {config.feedbackMode === "after_item" ? (
-                <button
-                  type="button"
-                  onClick={() => void handleSubmitCurrent()}
-                  disabled={isGrading}
+      <div className="flex h-full min-h-0 flex-col lg:flex-row">
+        {/* Primary Practice Workspace */}
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="mx-auto max-w-6xl space-y-4">
+            {/* Compact item metadata badges */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
                   className={[
-                    "inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)]",
-                    "px-4 py-2 text-xs font-semibold text-white disabled:opacity-50",
+                    "rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium",
                   ].join(" ")}
                 >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span>{isGrading ? "Grading..." : "Submit Answer"}</span>
-                </button>
-              ) : (
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {isSetCompleted
-                    ? "Set completed — feedback unlocked."
-                    : "Feedback is held until you finish the set."}
-                </p>
-              )}
+                  d{activeItem.difficulty} · {activeItem.cefr} · {activeItem.topic.subject}
+                </span>
+                {!activeItem.reviewed && (
+                  <span
+                    className={[
+                      "rounded-[3px] bg-[#FFF8E6] px-2.5 py-1 text-xs",
+                      "font-semibold text-[#92400E]",
+                    ].join(" ")}
+                  >
+                    Unreviewed
+                  </span>
+                )}
+                {config.difficulty === "adaptive" && (
+                  <span
+                    className={[
+                      "inline-flex items-center gap-1 rounded-[3px] bg-[#EDF3FA]",
+                      "px-2.5 py-1 text-xs font-semibold text-[#1F3A5F]",
+                    ].join(" ")}
+                  >
+                    <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Adaptive: d{adaptiveDifficulty}/5</span>
+                  </span>
+                )}
+                {isSetCompleted && (
+                  <span
+                    className={[
+                      "rounded-[3px] bg-[#E8F5E9] px-2.5 py-1 text-xs",
+                      "font-semibold text-[#1E7B34]",
+                    ].join(" ")}
+                  >
+                    Set completed — feedback unlocked
+                  </span>
+                )}
+              </div>
 
-              {gradeError && (
-                <p role="alert" className="text-xs font-medium text-red-700">
-                  {gradeError}
+              {config.feedbackMode === "after_set" && !isSetCompleted && (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Answers and explanations stay hidden until the set finishes.
                 </p>
               )}
             </div>
-          </section>
-        )}
 
-        {/* Post-submission Feedback & Follow-up Actions (NEVER shown before submission) */}
-        {canRevealFeedback && activeOutcome && (
-          <section
-            aria-label="Item feedback"
-            className={[
-              "space-y-4 rounded-xl border border-[var(--border-subtle)]",
-              "bg-[var(--bg-surface)] p-5 shadow-sm",
-            ].join(" ")}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {activeOutcome.kind === "objective" ? (
-                <p className="text-sm font-semibold">
-                  Result: {activeOutcome.score} / {activeOutcome.maxScore}{" "}
-                  {activeOutcome.correct ? "• Correct" : "• Review needed"}
+            {isPaused ? (
+              <section
+                className={[
+                  "rounded-[3px] border border-amber-500 bg-[#FFF8E6] p-8",
+                  "text-center text-amber-950",
+                ].join(" ")}
+              >
+                <p className="text-base font-semibold">Practice Paused</p>
+                <p className="mt-1 text-sm">
+                  Timer is paused. Resume when you are ready to continue.
                 </p>
-              ) : (
-                <p className="text-sm font-semibold">
-                  Band {activeOutcome.gradeResult.estimated_task_band.toFixed(1)} • Rubric{" "}
-                  {activeOutcome.gradeResult.rubric_score}/5 (
-                  {activeOutcome.gradeResult.confidence} confidence)
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={handleTrySimilar} className={pillBtnCls}>
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Try a similar item</span>
-                </button>
-                <button type="button" onClick={() => setTutorOpen(true)} className={pillBtnCls}>
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                  <span>Explain more</span>
-                </button>
                 <button
                   type="button"
-                  onClick={() => void handleAddToReview(activeItem)}
-                  disabled={Boolean(reviewAddedIds[activeItem.id])}
-                  className={`${pillBtnCls} disabled:opacity-60`}
+                  onClick={handleTogglePause}
+                  className={[
+                    "mt-4 rounded-[3px] bg-[#1F3A5F] px-4 py-2 text-xs",
+                    "font-semibold text-white",
+                  ].join(" ")}
                 >
-                  <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {reviewAddedIds[activeItem.id] ? "Added to review list" : "Add to review list"}
-                  </span>
+                  Resume Timer
                 </button>
-              </div>
-            </div>
+              </section>
+            ) : (
+              <div
+                className={
+                  showConstructedDrawer
+                    ? "flex flex-col gap-5 lg:flex-row lg:items-start"
+                    : "space-y-5"
+                }
+              >
+                {/* Left 50% (when drawer open) or full width task surface */}
+                <div
+                  className={[
+                    showConstructedDrawer ? "w-full lg:w-1/2" : "w-full",
+                    "rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-surface)] p-5",
+                  ].join(" ")}
+                >
+                  {activeItem.type === "complete_the_words" && (
+                    <CompleteTheWordsRenderer
+                      item={activeItem as CompleteTheWordsItem}
+                      value={getCtwValues(activeItem)}
+                      onChange={(next) =>
+                        setCtwByItem((prev) => ({ ...prev, [activeItem.id]: next }))
+                      }
+                      showFeedback={canRevealFeedback}
+                      mode="practice"
+                    />
+                  )}
 
-            {activeOutcome.kind === "graded" && (
-              <div className="space-y-2 text-sm text-[var(--text-secondary)]">
-                {activeOutcome.gradeResult.borderline && (
-                  <p className="text-xs">
-                    Borderline range: {activeOutcome.gradeResult.borderline.lower}–
-                    {activeOutcome.gradeResult.borderline.upper}
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-2 text-xs">
-                  {Object.entries(activeOutcome.gradeResult.dimension_scores).map(([dim, val]) =>
-                    val !== undefined ? (
-                      <span
-                        key={dim}
-                        className={[
-                          "rounded border border-[var(--border-subtle)]",
-                          "bg-[var(--bg-canvas)] px-2 py-0.5",
-                        ].join(" ")}
-                      >
-                        {dim.replace(/_/g, " ")}: <strong>{val}</strong>
-                      </span>
-                    ) : null,
+                  {activeItem.type === "daily_life" && (
+                    <DailyLifeRenderer
+                      item={activeItem as DailyLifeItem}
+                      answers={getMcqAnswers(activeItem)}
+                      onAnswerChange={(qId, choice) =>
+                        setMcqByItem((prev) => ({
+                          ...prev,
+                          [activeItem.id]: { ...(prev[activeItem.id] ?? {}), [qId]: choice },
+                        }))
+                      }
+                      activeQuestionIndex={mcqQIdxByItem[activeItem.id] ?? 0}
+                      onQuestionIndexChange={(qIdx) =>
+                        setMcqQIdxByItem((prev) => ({ ...prev, [activeItem.id]: qIdx }))
+                      }
+                      showFeedback={canRevealFeedback}
+                      mode="practice"
+                    />
+                  )}
+
+                  {activeItem.type === "academic_passage" && (
+                    <AcademicPassageRenderer
+                      item={activeItem as AcademicPassageItem}
+                      answers={getMcqAnswers(activeItem)}
+                      onAnswerChange={(qId, choice) =>
+                        setMcqByItem((prev) => ({
+                          ...prev,
+                          [activeItem.id]: { ...(prev[activeItem.id] ?? {}), [qId]: choice },
+                        }))
+                      }
+                      activeQuestionIndex={mcqQIdxByItem[activeItem.id] ?? 0}
+                      onQuestionIndexChange={(qIdx) =>
+                        setMcqQIdxByItem((prev) => ({ ...prev, [activeItem.id]: qIdx }))
+                      }
+                      showFeedback={canRevealFeedback}
+                      mode="practice"
+                    />
+                  )}
+
+                  {activeItem.type === "build_a_sentence" && (
+                    <BuildASentenceRenderer
+                      item={activeItem as BuildASentenceItem}
+                      seed={42}
+                      value={getBasValues(activeItem)}
+                      onChange={(next) =>
+                        setBasByItem((prev) => ({ ...prev, [activeItem.id]: next }))
+                      }
+                      showFeedback={canRevealFeedback}
+                      showPaceHint={showPaceHint}
+                      mode="practice"
+                    />
+                  )}
+
+                  {activeItem.type === "write_email" && (
+                    <WriteEmailRenderer
+                      item={activeItem as WriteEmailItem}
+                      value={textByItem[activeItem.id] ?? ""}
+                      onChange={(next) =>
+                        setTextByItem((prev) => ({ ...prev, [activeItem.id]: next }))
+                      }
+                      mode="practice"
+                    />
+                  )}
+
+                  {activeItem.type === "academic_discussion" && (
+                    <AcademicDiscussionRenderer
+                      item={activeItem as AcademicDiscussionItem}
+                      value={textByItem[activeItem.id] ?? ""}
+                      onChange={(next) =>
+                        setTextByItem((prev) => ({ ...prev, [activeItem.id]: next }))
+                      }
+                      mode="practice"
+                    />
+                  )}
+
+                  {activeItem.type === "interview" && (
+                    <InterviewRenderer
+                      key={activeItem.id}
+                      item={activeItem as InterviewItem}
+                      mode="practice"
+                      readingWindowConfig={readingWindowConfig}
+                      hideQuestionWhileRecording={hideQuestionWhileRecording}
+                      readingWindowOverrideSec={readingWindowOverrideSec}
+                      onRecordingComplete={(questionN, payload) => {
+                        setInterviewByItem((prev) => {
+                          const existing = prev[activeItem.id] ?? [];
+                          const filtered = existing.filter((e) => e.questionN !== questionN);
+                          return {
+                            ...prev,
+                            [activeItem.id]: [
+                              ...filtered,
+                              {
+                                questionN,
+                                durationMs: payload.durationMs,
+                                rmsPeak: payload.rmsPeak,
+                                blob: payload.blob,
+                                transcript: payload.transcript,
+                              },
+                            ],
+                          };
+                        });
+                      }}
+                    />
+                  )}
+
+                  {gradeError && !isConstructed && (
+                    <p role="alert" className="mt-3 text-xs font-medium text-[#B3261E]">
+                      {gradeError}
+                    </p>
                   )}
                 </div>
-                {activeOutcome.gradeResult.strengths.length > 0 && (
-                  <div className="text-xs">
-                    <p className="font-semibold text-emerald-700">Strengths</p>
-                    <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                      {activeOutcome.gradeResult.strengths.map((s, idx) => (
-                        <li key={idx}>{s}</li>
-                      ))}
-                    </ul>
-                  </div>
+
+                {/* Constructed/Speaking 50%-width right drawer beside learner's response */}
+                {showConstructedDrawer && (
+                  <aside
+                    aria-label="Diagnostic feedback drawer"
+                    className="w-full space-y-3 lg:w-1/2"
+                  >
+                    <div
+                      className={[
+                        "flex flex-wrap items-center justify-between gap-2 rounded-[3px]",
+                        "border border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
+                        "px-4 py-2.5",
+                      ].join(" ")}
+                    >
+                      <span
+                        className={[
+                          "text-xs font-semibold uppercase tracking-wide",
+                          "text-[var(--text-secondary)]",
+                        ].join(" ")}
+                      >
+                        Diagnostic Feedback
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setTutorOpen(true)}
+                          className={actionPillCls}
+                        >
+                          <Sparkles className="h-3.5 w-3.5 text-[#1F3A5F]" aria-hidden="true" />
+                          <span>Explain more</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleAddToReview(activeItem)}
+                          disabled={Boolean(reviewAddedIds[activeItem.id])}
+                          className={`${actionPillCls} disabled:opacity-60`}
+                        >
+                          <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {reviewAddedIds[activeItem.id] ? "Added to review" : "Add to review"}
+                          </span>
+                        </button>
+                        <button type="button" onClick={handleTrySimilar} className={actionPillCls}>
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Try a similar item</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <AnnotatedResponseWidget
+                      taskLabel={TASK_LABELS[activeItem.type]}
+                      responseText={currentUserAnswer}
+                      grade={
+                        canRevealFeedback && activeOutcome?.kind === "graded"
+                          ? activeOutcome.gradeResult
+                          : null
+                      }
+                      status={gradeError ? "failed" : undefined}
+                      errorMessage={gradeError ?? undefined}
+                      onRetry={() => void handleSubmitCurrent()}
+                      audioSrc={activeItem.type === "interview" ? interviewAudioUrl : undefined}
+                    />
+                  </aside>
                 )}
               </div>
             )}
-          </section>
+
+            {/* Objective Feedback below item (NEVER shown before submission) */}
+            {!isPaused && canRevealFeedback && activeOutcome?.kind === "objective" && (
+              <section
+                aria-label="Objective feedback"
+                className={[
+                  "space-y-4 rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--bg-surface)] p-5",
+                ].join(" ")}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    {activeOutcome.correct ? (
+                      <span
+                        className={[
+                          "inline-flex h-6 w-6 items-center justify-center rounded-full",
+                          "bg-[#1E7B34] text-white",
+                        ].join(" ")}
+                        aria-hidden="true"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                    ) : (
+                      <span
+                        className={[
+                          "inline-flex h-6 w-6 items-center justify-center rounded-full",
+                          "bg-[#B3261E] text-white",
+                        ].join(" ")}
+                        aria-hidden="true"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    <p
+                      className={[
+                        "text-sm font-semibold",
+                        activeOutcome.correct ? "text-[#1E7B34]" : "text-[#B3261E]",
+                      ].join(" ")}
+                    >
+                      {activeOutcome.correct ? "Correct" : "Review needed"} · {activeOutcome.score}{" "}
+                      / {activeOutcome.maxScore}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTutorOpen(true)}
+                      className={actionPillCls}
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[#1F3A5F]" aria-hidden="true" />
+                      <span>Explain more</span>
+                    </button>
+                    <button type="button" onClick={handleTrySimilar} className={actionPillCls}>
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Try a similar item</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleAddToReview(activeItem)}
+                      disabled={Boolean(reviewAddedIds[activeItem.id])}
+                      className={`${actionPillCls} disabled:opacity-60`}
+                    >
+                      <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {reviewAddedIds[activeItem.id] ? "Added to review" : "Add to review"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Skill chips */}
+                {activeItem.tags.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">
+                      Skills:
+                    </span>
+                    {activeItem.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className={[
+                          "rounded-[3px] border border-[var(--exam-panel-border)]",
+                          "bg-[var(--bg-canvas)] px-2 py-0.5 text-xs font-medium",
+                          "text-[var(--text-primary)]",
+                        ].join(" ")}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Detailed breakdown per objective task type */}
+                <ObjectiveBreakdown
+                  item={activeItem}
+                  ctwValues={
+                    activeItem.type === "complete_the_words" ? getCtwValues(activeItem) : []
+                  }
+                  mcqAnswers={
+                    activeItem.type === "daily_life" || activeItem.type === "academic_passage"
+                      ? getMcqAnswers(activeItem)
+                      : {}
+                  }
+                  basValues={
+                    activeItem.type === "build_a_sentence" ? getBasValues(activeItem) : []
+                  }
+                />
+              </section>
+            )}
+          </div>
+        </div>
+
+        {/* Non-overlapping StrategyTipsWidget side drawer/panel */}
+        {tipsOpen && (
+          <aside
+            aria-label="Strategy tips"
+            className={[
+              "w-full shrink-0 overflow-y-auto border-t border-[var(--exam-panel-border)]",
+              "bg-[var(--bg-surface)] p-4 lg:w-[340px] lg:border-l lg:border-t-0",
+            ].join(" ")}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span
+                className={[
+                  "text-xs font-semibold uppercase tracking-wide",
+                  "text-[var(--text-secondary)]",
+                ].join(" ")}
+              >
+                Strategy Tips
+              </span>
+              <button
+                type="button"
+                onClick={() => setTipsOpen(false)}
+                className={[
+                  "rounded-[3px] border border-[var(--exam-panel-border)] px-2 py-0.5",
+                  "text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]",
+                ].join(" ")}
+              >
+                Close
+              </button>
+            </div>
+            <StrategyTipsWidget
+              title={TASK_LABELS[activeItem.type]}
+              markdown={
+                activeStrategy ??
+                "Focus on precision, pacing, and verifying your answer against the prompt."
+              }
+            />
+          </aside>
         )}
 
         <TutorChatWidget
@@ -828,4 +1130,180 @@ export function PracticeRunner({
       </div>
     </ExamShell>
   );
+}
+
+function ObjectiveBreakdown({
+  item,
+  ctwValues,
+  mcqAnswers,
+  basValues,
+}: {
+  item: Item;
+  ctwValues: readonly string[];
+  mcqAnswers: Record<string, McqOptionKey | null>;
+  basValues: readonly (string | null)[];
+}) {
+  if (item.type === "complete_the_words") {
+    const ctw = item as CompleteTheWordsItem;
+    const scoreRes = scoreCompleteTheWords(ctw, [...ctwValues]);
+    return (
+      <div className="space-y-2">
+        <p
+          className={[
+            "text-xs font-semibold uppercase tracking-wide",
+            "text-[var(--text-secondary)]",
+          ].join(" ")}
+        >
+          Gap-by-Gap Check
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {scoreRes.perGapCorrect.map((isRight, idx) => {
+            const rawUser = (ctwValues[idx] ?? "").trim();
+            const gapTags = ctw.gap_tags?.[String(idx + 1)] ?? ctw.gap_tags?.[String(idx)] ?? [];
+            return (
+              <div
+                key={idx}
+                className={[
+                  "flex items-center justify-between gap-2 rounded-[3px] border",
+                  "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] px-3 py-2 text-xs",
+                ].join(" ")}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-[var(--text-secondary)]">#{idx + 1}</span>
+                  {gapTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className={[
+                        "rounded-[2px] border border-[var(--exam-panel-border)]",
+                        "bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px]",
+                        "text-[var(--text-secondary)]",
+                      ].join(" ")}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                {isRight ? (
+                  <span className="font-semibold text-[#1E7B34]">✓ {rawUser || "Correct"}</span>
+                ) : (
+                  <span className="font-medium text-[#B3261E] line-through">
+                    ✕ {rawUser || "Blank"}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (item.type === "daily_life" || item.type === "academic_passage") {
+    const mcqItem = item as DailyLifeItem | AcademicPassageItem;
+    return (
+      <div className="space-y-3">
+        {mcqItem.questions.map((q, idx) => {
+          const userChoice = mcqAnswers[q.id] ?? null;
+          const isRight = userChoice === q.answer;
+          const optionEntries = Object.entries(q.options) as Array<[McqOptionKey, string]>;
+          return (
+            <div
+              key={q.id}
+              className={[
+                "space-y-2 rounded-[3px] border border-[var(--exam-panel-border)]",
+                "bg-[var(--bg-canvas)] p-3.5 text-xs",
+              ].join(" ")}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-[var(--text-primary)]">
+                  Q{idx + 1}. {q.stem}
+                </p>
+                <span
+                  className={[
+                    "shrink-0 font-semibold",
+                    isRight ? "text-[#1E7B34]" : "text-[#B3261E]",
+                  ].join(" ")}
+                >
+                  {isRight ? "✓ Correct" : "✕ Incorrect"}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {!isRight && (
+                  <span className="font-medium text-[#B3261E] line-through">
+                    ✕ Your answer:{" "}
+                    {userChoice ? `${userChoice}. ${q.options[userChoice]}` : "None"}
+                  </span>
+                )}
+                <span className="font-semibold text-[#1E7B34]">
+                  ✓ Correct: {q.answer}. {q.options[q.answer]}
+                </span>
+              </div>
+
+              {q.explanation && (
+                <p className="leading-relaxed text-[var(--text-primary)]">{q.explanation}</p>
+              )}
+
+              {q.distractor_rationale && (
+                <details
+                  className={[
+                    "rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-surface)] px-3 py-2",
+                  ].join(" ")}
+                >
+                  <summary className="cursor-pointer font-semibold text-[var(--text-primary)]">
+                    Distractor rationales
+                  </summary>
+                  <ul className="mt-2 space-y-1.5 text-[var(--text-secondary)]">
+                    {optionEntries
+                      .filter(([key]) => key !== q.answer)
+                      .map(([key, optText]) => {
+                        const rationale =
+                          q.distractor_rationale?.[key as keyof typeof q.distractor_rationale];
+                        if (!rationale) return null;
+                        return (
+                          <li key={key}>
+                            <strong className="text-[var(--text-primary)]">
+                              {key} ({optText}):
+                            </strong>{" "}
+                            {rationale}
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </details>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (item.type === "build_a_sentence") {
+    const bas = item as BuildASentenceItem;
+    const userSentence = basValues.map((w) => w ?? "___").join(" ");
+    const targetSentence = bas.answer.join(" ");
+    const isRight = scoreBuildASentence(bas, [...basValues]) === 1;
+    return (
+      <div
+        className={[
+          "space-y-2 rounded-[3px] border border-[var(--exam-panel-border)]",
+          "bg-[var(--bg-canvas)] p-3.5 text-xs",
+        ].join(" ")}
+      >
+        {!isRight && (
+          <p className="font-medium text-[#B3261E] line-through">
+            ✕ Your sentence: {userSentence}
+          </p>
+        )}
+        <p className="font-semibold text-[#1E7B34]">✓ Target sentence: {targetSentence}</p>
+        {bas.explanation && (
+          <p className="leading-relaxed text-[var(--text-primary)]">{bas.explanation}</p>
+        )}
+      </div>
+    );
+  }
+
+  return null;
 }

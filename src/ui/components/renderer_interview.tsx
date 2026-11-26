@@ -7,26 +7,34 @@ import {
   Eye,
   EyeOff,
   FileText,
-  Mic,
-  Play,
   RotateCcw,
   Square,
 } from "lucide-react";
 import { computeReadingWindowSec, type InterviewItem } from "@/core";
+import { EXAM_LAYOUT_CONFIG } from "@/ui/exam/layout_config";
 
-/** Props for the Take an Interview speaking task renderer. */
+/** Active step inside the Take an Interview speaking renderer. */
+export type QuestionPhase =
+  "intro" | "reading" | "recording" | "saving" | "review" | "transcript_fallback" | "completed";
+
+/** Props for the Take an Interview speaking task renderer (`UI-UX.md` §6). */
 export interface InterviewRendererProps {
   item: InterviewItem;
   mode: "mock" | "practice";
   readingWindowConfig?: { min_s: number; max_s: number; words_per_second: number };
+  externalIntroHandled?: boolean;
+  hideQuestionWhileRecording?: boolean;
+  readingWindowOverrideSec?: number | null;
+  onPhaseChange?: (info: {
+    phase: QuestionPhase;
+    questionIndex: number;
+    recordingLeftSec: number | null;
+  }) => void;
   onRecordingComplete?: (
     questionN: number,
     payload: { blob?: Blob; transcript?: string; durationMs: number; rmsPeak: number },
   ) => void;
 }
-
-type QuestionPhase =
-  "intro" | "reading" | "recording" | "saving" | "review" | "transcript_fallback" | "completed";
 
 interface QuestionRecordSummary {
   questionN: number;
@@ -47,6 +55,13 @@ function getInitials(name: string): string {
   const first = parts[0]?.charAt(0) ?? "";
   const second = parts.length > 1 ? (parts[parts.length - 1]?.charAt(0) ?? "") : "";
   return (first + second).toUpperCase();
+}
+
+function formatSecondsMmSs(totalSec: number): string {
+  const clamped = Math.max(0, Math.floor(totalSec));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 function getAudioContextConstructor(): typeof AudioContext | null {
@@ -72,25 +87,32 @@ function computeNormalizedRms(analyser: AnalyserNode, buffer: Uint8Array<ArrayBu
 }
 
 /**
- * Speaking Take an Interview renderer stepping through scenario intro and Q1-Q4 with
- * computed reading windows, Web Audio 880 Hz cue beep, MediaRecorder capture, and
- * practice-mode controls including transcript fallback.
+ * Speaking Take an Interview renderer (`UI-UX.md` §6): centered scenario intro,
+ * speech-bubble question card, fixed-size status panel (`reading` draining bar,
+ * 440 Hz / 150 ms Web Audio beep, `recording` indicator + RMS meter, `saving`),
+ * strict mock-mode mic recovery modal, and practice-mode controls.
  */
 export function InterviewRenderer({
   item,
   mode,
   readingWindowConfig = DEFAULT_READING_WINDOW,
+  externalIntroHandled = false,
+  hideQuestionWhileRecording: hideQuestionProp,
+  readingWindowOverrideSec = null,
+  onPhaseChange,
   onRecordingComplete,
 }: InterviewRendererProps) {
-  const [phase, setPhase] = useState<QuestionPhase>("intro");
+  const [phase, setPhase] = useState<QuestionPhase>(externalIntroHandled ? "reading" : "intro");
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [readingLeftSec, setReadingLeftSec] = useState(0);
+  const [readingProgressPct, setReadingProgressPct] = useState(100);
   const [recordingLeftSec, setRecordingLeftSec] = useState(item.response_time_s);
   const [rmsLevel, setRmsLevel] = useState(0);
-  const [hideQuestionWhileRecording, setHideQuestionWhileRecording] = useState(false);
+  const [localHideQuestion, setLocalHideQuestion] = useState(false);
   const [showTranscriptPanel, setShowTranscriptPanel] = useState(false);
   const [transcriptText, setTranscriptText] = useState("");
   const [micError, setMicError] = useState("");
+  const [mockMicModalOpen, setMockMicModalOpen] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
   const [summaries, setSummaries] = useState<Record<number, QuestionRecordSummary>>({});
 
@@ -109,7 +131,12 @@ export function InterviewRenderer({
   const rmsPeakRef = useRef(0);
   const recordingStartedAtRef = useRef(0);
   const playbackUrlRef = useRef<string | null>(null);
-  const lastItemIdRef = useRef(item.id);
+  const lastItemIdRef = useRef<string | null>(null);
+  const onPhaseChangeRef = useRef(onPhaseChange);
+  onPhaseChangeRef.current = onPhaseChange;
+
+  const isHideControlled = hideQuestionProp !== undefined;
+  const hideQuestionWhileRecording = isHideControlled ? hideQuestionProp : localHideQuestion;
 
   const clearAllTimers = useCallback(() => {
     if (readingIntervalRef.current !== null) {
@@ -142,6 +169,7 @@ export function InterviewRenderer({
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       try {
         mediaRecorderRef.current.onstop = null;
+        mediaRecorderRef.current.onerror = null;
         mediaRecorderRef.current.stop();
       } catch {
         // Ignore already-stopped MediaRecorder.
@@ -151,6 +179,7 @@ export function InterviewRenderer({
 
     if (mediaStreamRef.current) {
       for (const track of mediaStreamRef.current.getTracks()) {
+        track.onended = null;
         track.stop();
       }
       mediaStreamRef.current = null;
@@ -191,21 +220,12 @@ export function InterviewRenderer({
   }, [cleanupAll]);
 
   useEffect(() => {
-    if (lastItemIdRef.current !== item.id) {
-      lastItemIdRef.current = item.id;
-      cleanupAll();
-      setPhase("intro");
-      setQuestionIndex(0);
-      setReadingLeftSec(0);
-      setRecordingLeftSec(item.response_time_s);
-      setRmsLevel(0);
-      setMicError("");
-      setTranscriptText("");
-      setShowTranscriptPanel(false);
-      setPlaybackUrl(null);
-      setSummaries({});
-    }
-  }, [cleanupAll, item.id, item.response_time_s]);
+    onPhaseChangeRef.current?.({
+      phase,
+      questionIndex,
+      recordingLeftSec: phase === "recording" ? recordingLeftSec : null,
+    });
+  }, [phase, questionIndex, recordingLeftSec]);
 
   const currentQuestion = item.questions[questionIndex];
 
@@ -223,13 +243,17 @@ export function InterviewRenderer({
       const now = ctx.currentTime;
       const oscillator = ctx.createOscillator();
       const gain = ctx.createGain();
+      const durationSec = Math.max(0.05, EXAM_LAYOUT_CONFIG.interviewBeepMs / 1000);
+      const attackSec = Math.min(0.015, durationSec / 3);
+      const sustainEndSec = Math.max(attackSec, durationSec - 0.02);
 
       oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(880, now);
+      oscillator.frequency.setValueAtTime(EXAM_LAYOUT_CONFIG.interviewBeepHz, now);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.15, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.15, now + attackSec);
+      gain.gain.setValueAtTime(0.15, now + sustainEndSec);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
       oscillator.connect(gain);
       gain.connect(ctx.destination);
@@ -242,7 +266,7 @@ export function InterviewRenderer({
       };
 
       oscillator.start(now);
-      oscillator.stop(now + 0.19);
+      oscillator.stop(now + durationSec + 0.005);
     } catch {
       // Ignore audio cue failures when Web Audio playback is restricted.
     }
@@ -258,16 +282,38 @@ export function InterviewRenderer({
       setTranscriptText("");
       setShowTranscriptPanel(false);
       setMicError("");
+      setMockMicModalOpen(false);
 
       if (nextIndex < item.questions.length) {
         setQuestionIndex(nextIndex);
-        // Caller effect / direct start handles reading phase.
       } else {
         setPhase("completed");
       }
     },
     [item.questions.length, revokePlaybackUrl],
   );
+
+  const handleMicFailure = useCallback(
+    (message: string) => {
+      clearAllTimers();
+      releaseCaptureResources();
+      if (!mountedRef.current) {
+        return;
+      }
+      setRmsLevel(0);
+      setMicError(message);
+      if (mode === "mock") {
+        setMockMicModalOpen(true);
+        setLiveAnnouncement("Microphone connection lost.");
+      } else {
+        setShowTranscriptPanel(true);
+        setPhase("transcript_fallback");
+      }
+    },
+    [clearAllTimers, mode, releaseCaptureResources],
+  );
+
+  const startReadingForQuestionRef = useRef<(qIdx: number) => void>(() => undefined);
 
   const beginRecordingForQuestion = useCallback(
     async (qIdx: number) => {
@@ -281,6 +327,7 @@ export function InterviewRenderer({
       revokePlaybackUrl();
       setPlaybackUrl(null);
       setMicError("");
+      setMockMicModalOpen(false);
       setRmsLevel(0);
       rmsPeakRef.current = 0;
       chunksRef.current = [];
@@ -292,11 +339,9 @@ export function InterviewRenderer({
         typeof MediaRecorder !== "undefined";
 
       if (!recorderSupported) {
-        setMicError(
+        handleMicFailure(
           "Audio recording is unavailable in this browser. Type or paste your transcript below.",
         );
-        setShowTranscriptPanel(true);
-        setPhase("transcript_fallback");
         return;
       }
 
@@ -309,6 +354,14 @@ export function InterviewRenderer({
           return;
         }
         mediaStreamRef.current = stream;
+
+        for (const track of stream.getAudioTracks()) {
+          track.onended = () => {
+            if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+              handleMicFailure("Microphone disconnected during recording.");
+            }
+          };
+        }
 
         const AudioCtx = getAudioContextConstructor();
         if (AudioCtx) {
@@ -343,10 +396,15 @@ export function InterviewRenderer({
           }
         };
 
+        recorder.onerror = () => {
+          handleMicFailure("Microphone recording encountered an unexpected error.");
+        };
+
         recorder.onstop = () => {
           clearAllTimers();
           if (mediaStreamRef.current) {
             for (const track of mediaStreamRef.current.getTracks()) {
+              track.onended = null;
               track.stop();
             }
             mediaStreamRef.current = null;
@@ -363,6 +421,7 @@ export function InterviewRenderer({
           }
 
           setRmsLevel(0);
+          setLiveAnnouncement("Recording stopped.");
           const durationMs = Math.max(0, Date.now() - recordingStartedAtRef.current);
           const rmsPeak = rmsPeakRef.current;
           const blob = new Blob(chunksRef.current, {
@@ -372,11 +431,7 @@ export function InterviewRenderer({
           playbackUrlRef.current = nextUrl;
           setPlaybackUrl(nextUrl);
 
-          const payload = {
-            blob,
-            durationMs,
-            rmsPeak,
-          };
+          const payload = { blob, durationMs, rmsPeak };
           setSummaries((prev) => ({
             ...prev,
             [q.n]: {
@@ -410,6 +465,7 @@ export function InterviewRenderer({
         recordingStartedAtRef.current = Date.now();
         recorder.start();
         setPhase("recording");
+        setLiveAnnouncement(`Recording started. ${item.response_time_s} seconds.`);
 
         const totalMs = item.response_time_s * 1000;
         recordingIntervalRef.current = setInterval(() => {
@@ -426,23 +482,17 @@ export function InterviewRenderer({
           }
         }, totalMs);
       } catch (err) {
-        clearAllTimers();
-        releaseCaptureResources();
-        if (!mountedRef.current) {
-          return;
-        }
         const message =
           err instanceof Error && err.message
             ? err.message
             : "Microphone access was denied or unavailable.";
-        setMicError(message);
-        setShowTranscriptPanel(true);
-        setPhase("transcript_fallback");
+        handleMicFailure(message);
       }
     },
     [
       advanceOrFinish,
       clearAllTimers,
+      handleMicFailure,
       item.questions,
       item.response_time_s,
       mode,
@@ -466,23 +516,29 @@ export function InterviewRenderer({
       setPlaybackUrl(null);
       setQuestionIndex(qIdx);
       setMicError("");
+      setMockMicModalOpen(false);
       setTranscriptText("");
       setShowTranscriptPanel(false);
+      setLiveAnnouncement("");
 
-      const windowSec = computeReadingWindowSec(q.text, readingWindowConfig);
-      const windowMs = Math.max(1000, Math.round(windowSec * 1000));
+      const baseSec =
+        readingWindowOverrideSec !== null && Number.isFinite(readingWindowOverrideSec)
+          ? Math.min(10, Math.max(3, readingWindowOverrideSec))
+          : computeReadingWindowSec(q.text, readingWindowConfig);
+      const windowMs = Math.max(1000, Math.round(baseSec * 1000));
       const startedAt = Date.now();
 
-      setReadingLeftSec(Math.ceil(windowMs / 1000));
+      setReadingProgressPct(100);
       setPhase("reading");
 
       readingIntervalRef.current = setInterval(() => {
         if (!mountedRef.current) {
           return;
         }
-        const remainingMs = Math.max(0, windowMs - (Date.now() - startedAt));
-        setReadingLeftSec(Math.ceil(remainingMs / 1000));
-      }, 200);
+        const elapsedMs = Date.now() - startedAt;
+        const pct = Math.max(0, Math.min(100, ((windowMs - elapsedMs) / windowMs) * 100));
+        setReadingProgressPct(pct);
+      }, 50);
 
       readingTimeoutRef.current = setTimeout(() => {
         if (readingIntervalRef.current !== null) {
@@ -493,6 +549,7 @@ export function InterviewRenderer({
         if (!mountedRef.current) {
           return;
         }
+        setReadingProgressPct(0);
         playCueBeep();
         void beginRecordingForQuestion(qIdx);
       }, windowMs);
@@ -503,15 +560,47 @@ export function InterviewRenderer({
       item.questions,
       playCueBeep,
       readingWindowConfig,
+      readingWindowOverrideSec,
       releaseCaptureResources,
       revokePlaybackUrl,
     ],
   );
 
-  const startReadingForQuestionRef = useRef(startReadingForQuestion);
   startReadingForQuestionRef.current = startReadingForQuestion;
 
+  useEffect(() => {
+    if (lastItemIdRef.current !== item.id) {
+      lastItemIdRef.current = item.id;
+      cleanupAll();
+      setQuestionIndex(0);
+      setReadingProgressPct(100);
+      setRecordingLeftSec(item.response_time_s);
+      setRmsLevel(0);
+      setMicError("");
+      setMockMicModalOpen(false);
+      setLiveAnnouncement("");
+      setTranscriptText("");
+      setShowTranscriptPanel(false);
+      setPlaybackUrl(null);
+      setSummaries({});
+      if (externalIntroHandled) {
+        startReadingForQuestion(0);
+      } else {
+        setPhase("intro");
+      }
+    }
+  }, [cleanupAll, externalIntroHandled, item.id, item.response_time_s, startReadingForQuestion]);
+
+  useEffect(() => {
+    if (externalIntroHandled && phase === "intro") {
+      startReadingForQuestion(0);
+    }
+  }, [externalIntroHandled, phase, startReadingForQuestion]);
+
   function handleStopRecordingEarly() {
+    if (mode !== "practice") {
+      return;
+    }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
       mediaRecorderRef.current.stop();
     }
@@ -524,8 +613,14 @@ export function InterviewRenderer({
     void beginRecordingForQuestion(questionIndex);
   }
 
+  function handleRetryMockMic() {
+    setMockMicModalOpen(false);
+    setMicError("");
+    void beginRecordingForQuestion(questionIndex);
+  }
+
   function handleSaveTranscript() {
-    if (!currentQuestion) {
+    if (mode !== "practice" || !currentQuestion) {
       return;
     }
     const trimmed = transcriptText.trim();
@@ -555,21 +650,13 @@ export function InterviewRenderer({
       durationMs,
       rmsPeak,
     });
-
-    if (mode === "mock") {
-      const nextIdx = questionIndex + 1;
-      if (nextIdx < item.questions.length) {
-        advanceOrFinish(nextIdx);
-        startReadingForQuestion(nextIdx);
-      } else {
-        setPhase("completed");
-      }
-    } else {
-      setPhase("review");
-    }
+    setPhase("review");
   }
 
   function handleNextQuestionInPractice() {
+    if (mode !== "practice") {
+      return;
+    }
     const nextIdx = questionIndex + 1;
     if (nextIdx < item.questions.length) {
       advanceOrFinish(nextIdx);
@@ -583,383 +670,101 @@ export function InterviewRenderer({
   const shouldHideQuestion =
     mode === "practice" && phase === "recording" && hideQuestionWhileRecording;
 
-  const cardCls =
-    "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm";
   const focusRingCls =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 " +
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A5F] " +
     "focus-visible:ring-offset-2";
   const primaryBtnCls = [
-    "inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm",
-    "font-semibold text-white hover:bg-blue-800 dark:bg-blue-600",
-    "dark:hover:bg-blue-500",
+    "inline-flex items-center justify-center gap-2 rounded-[3px] bg-[#1F3A5F] px-5 py-2",
+    "text-sm font-semibold text-white hover:bg-[#172C49]",
+    focusRingCls,
+  ].join(" ");
+  const secondaryBtnCls = [
+    "inline-flex items-center gap-1.5 rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs",
+    "font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]",
     focusRingCls,
   ].join(" ");
 
-  return (
-    <section aria-label="Take an Interview speaking task" className={cardCls}>
-      {/* Header & permanent test notice */}
-      <div
-        className={[
-          "mb-4 flex flex-wrap items-center justify-between gap-2 border-b",
-          "border-[var(--border-subtle)] pb-3",
-        ].join(" ")}
+  if (phase === "intro" && !externalIntroHandled) {
+    return (
+      <section
+        aria-label="Take an Interview introduction"
+        className="flex h-full flex-col items-center justify-center p-6 text-center"
       >
-        <div className="flex items-center gap-3">
+        <div
+          className={[
+            "flex max-w-xl flex-col items-center gap-4 rounded-[3px] border",
+            "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] p-8",
+          ].join(" ")}
+        >
           <div
             aria-hidden="true"
             className={[
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-              "bg-indigo-700 text-xs font-semibold text-white dark:bg-indigo-600",
+              "flex h-24 w-24 items-center justify-center rounded-full bg-[#1F3A5F]",
+              "text-2xl font-semibold text-white",
             ].join(" ")}
           >
             {getInitials(item.interviewer.name)}
           </div>
-          <div>
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+
+          <div className="space-y-0.5">
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
               {item.interviewer.name}
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {phase === "intro"
-                ? "Interview Scenario"
-                : phase === "completed"
-                  ? "Interview Complete"
-                  : `Question ${questionIndex + 1} of ${item.questions.length}`}
+            <p
+              className={[
+                "text-xs font-medium uppercase tracking-wide",
+                "text-[var(--text-secondary)]",
+              ].join(" ")}
+            >
+              Researcher
             </p>
           </div>
-        </div>
 
-        <p
-          className={[
-            "rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs",
-            "font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900",
-            "dark:text-slate-300",
-          ].join(" ")}
-        >
-          On the real test you will only hear the question.
-        </p>
-      </div>
+          <p className="text-[17px] leading-relaxed text-[var(--text-primary)]">{item.scenario}</p>
 
-      {/* Intro phase */}
-      {phase === "intro" && (
-        <div className="space-y-4">
-          <div
-            className={[
-              "rounded-lg border border-[var(--border-subtle)]",
-              "bg-[var(--bg-canvas)] p-4",
-            ].join(" ")}
-          >
-            <p className="text-sm leading-relaxed text-[var(--text-primary)]">{item.scenario}</p>
-          </div>
-          <p className="text-xs text-[var(--text-secondary)]">
-            You will answer {item.questions.length} questions ({item.response_time_s}s per
-            response). A short beep signals when recording starts.
+          <p className="text-sm text-[var(--text-secondary)]">
+            Please answer the interviewer&apos;s questions.
           </p>
+
           <button
             type="button"
             onClick={() => startReadingForQuestion(0)}
             className={primaryBtnCls}
           >
-            <Play className="h-4 w-4" aria-hidden="true" />
-            Begin Interview
+            Continue
           </button>
         </div>
-      )}
+      </section>
+    );
+  }
 
-      {/* Active question phases */}
-      {phase !== "intro" && phase !== "completed" && currentQuestion && (
-        <div className="space-y-4">
-          {/* Practice controls bar */}
-          {mode === "practice" && (
-            <div
-              className={[
-                "flex flex-wrap items-center justify-between gap-2 rounded-lg border",
-                "border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2",
-              ].join(" ")}
-            >
-              <label
-                className={[
-                  "inline-flex cursor-pointer items-center gap-2 text-xs font-medium",
-                  "text-[var(--text-primary)]",
-                ].join(" ")}
-              >
-                <input
-                  type="checkbox"
-                  checked={hideQuestionWhileRecording}
-                  onChange={(e) => setHideQuestionWhileRecording(e.target.checked)}
-                  className={[
-                    "h-4 w-4 rounded border-slate-300 text-blue-600",
-                    "focus-visible:ring-2 focus-visible:ring-blue-600",
-                  ].join(" ")}
-                />
-                {hideQuestionWhileRecording ? (
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                Hide question while recording
-              </label>
-
-              <button
-                type="button"
-                onClick={() => setShowTranscriptPanel((prev) => !prev)}
-                className={[
-                  "inline-flex items-center gap-1.5 rounded-md border",
-                  "border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1",
-                  "text-xs font-medium text-[var(--text-primary)] hover:bg-slate-100",
-                  "dark:hover:bg-slate-800 focus-visible:outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-blue-600",
-                ].join(" ")}
-              >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                Type or paste transcript
-              </button>
-            </div>
-          )}
-
-          {/* Interviewer speech bubble */}
-          <div
-            className={[
-              "rounded-2xl rounded-tl-sm border border-[var(--border-subtle)]",
-              "bg-[var(--bg-canvas)] p-4",
-            ].join(" ")}
-          >
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span
-                className={[
-                  "text-xs font-semibold uppercase tracking-wide",
-                  "text-[var(--text-secondary)]",
-                ].join(" ")}
-              >
-                Question {currentQuestion.n}
-              </span>
-              {phase === "reading" && (
-                <span
-                  aria-live="polite"
-                  className={[
-                    "rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold",
-                    "text-amber-900 dark:bg-amber-950/70 dark:text-amber-200",
-                  ].join(" ")}
-                >
-                  Reading… {readingLeftSec}s
-                </span>
-              )}
-              {phase === "recording" && (
-                <span
-                  aria-live="polite"
-                  className={[
-                    "rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold",
-                    "text-rose-800 dark:bg-rose-950/70 dark:text-rose-200",
-                  ].join(" ")}
-                >
-                  Recording: {recordingLeftSec}s
-                </span>
-              )}
-              {phase === "saving" && (
-                <span
-                  role="status"
-                  className={[
-                    "rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold",
-                    "text-blue-900 dark:bg-blue-950/70 dark:text-blue-200",
-                  ].join(" ")}
-                >
-                  Saving...
-                </span>
-              )}
-            </div>
-
-            {shouldHideQuestion ? (
-              <p className="text-sm italic text-[var(--text-secondary)]">
-                Question hidden while recording.
-              </p>
-            ) : (
-              <p className="text-base leading-relaxed text-[var(--text-primary)]">
-                {currentQuestion.text}
-              </p>
-            )}
-          </div>
-
-          {/* Recording meter & controls */}
-          {phase === "recording" && (
-            <div className="space-y-3 rounded-lg border border-[var(--border-subtle)] p-4">
-              <div
-                className={[
-                  "flex items-center justify-between text-xs",
-                  "text-[var(--text-secondary)]",
-                ].join(" ")}
-              >
-                <span
-                  className={[
-                    "inline-flex items-center gap-1.5 font-medium text-rose-700",
-                    "dark:text-rose-300",
-                  ].join(" ")}
-                >
-                  <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                  Microphone active
-                </span>
-                <span>{meterPercent}%</span>
-              </div>
-              <div
-                role="meter"
-                aria-label="Interview microphone input level"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={meterPercent}
-                className="h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
-              >
-                <div
-                  className={[
-                    "h-full bg-emerald-600 transition-[width] duration-75",
-                    "motion-reduce:transition-none dark:bg-emerald-500",
-                  ].join(" ")}
-                  style={{ width: `${meterPercent}%` }}
-                />
-              </div>
-
-              {mode === "practice" && (
-                <button
-                  type="button"
-                  onClick={handleStopRecordingEarly}
-                  className={[
-                    "inline-flex items-center gap-1.5 rounded-lg bg-rose-700 px-3.5 py-1.5",
-                    "text-xs font-semibold text-white hover:bg-rose-800 dark:bg-rose-600",
-                    "dark:hover:bg-rose-500 focus-visible:outline-none",
-                    "focus-visible:ring-2 focus-visible:ring-rose-600",
-                    "focus-visible:ring-offset-2",
-                  ].join(" ")}
-                >
-                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                  Stop &amp; Save
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Mic error / fallback banner */}
-          {micError && (
-            <div
-              role="alert"
-              className={[
-                "flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50",
-                "p-3 text-xs text-amber-950 dark:border-amber-800",
-                "dark:bg-amber-950/50 dark:text-amber-100",
-              ].join(" ")}
-            >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{micError}</span>
-            </div>
-          )}
-
-          {/* Playback & Re-record in Practice review */}
-          {phase === "review" && mode === "practice" && (
-            <div className="space-y-3 rounded-lg border border-[var(--border-subtle)] p-4">
-              {playbackUrl && (
-                <audio
-                  controls
-                  src={playbackUrl}
-                  aria-label={`Recorded response for question ${currentQuestion.n}`}
-                  className="w-full"
-                />
-              )}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleReRecord}
-                  className={[
-                    "inline-flex items-center gap-1.5 rounded-lg border",
-                    "border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold",
-                    "text-[var(--text-primary)] hover:bg-slate-100",
-                    "dark:hover:bg-slate-800",
-                    focusRingCls,
-                  ].join(" ")}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Re-record
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextQuestionInPractice}
-                  className={[
-                    "rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white",
-                    "hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500",
-                    focusRingCls,
-                  ].join(" ")}
-                >
-                  {questionIndex + 1 < item.questions.length
-                    ? "Next Question"
-                    : "Finish Interview"}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Transcript fallback panel */}
-          {(phase === "transcript_fallback" || (mode === "practice" && showTranscriptPanel)) && (
-            <div
-              className={[
-                "space-y-2.5 rounded-lg border border-[var(--border-subtle)]",
-                "bg-[var(--bg-canvas)] p-4",
-              ].join(" ")}
-            >
-              <label
-                htmlFor={`interview-transcript-${item.id}-${currentQuestion.n}`}
-                className="block text-xs font-semibold text-[var(--text-primary)]"
-              >
-                Type or paste transcript (Question {currentQuestion.n})
-              </label>
-              <textarea
-                id={`interview-transcript-${item.id}-${currentQuestion.n}`}
-                value={transcriptText}
-                onChange={(e) => setTranscriptText(e.target.value)}
-                rows={4}
-                placeholder="Type or paste your spoken response transcript here..."
-                className={[
-                  "w-full rounded-lg border border-[var(--border-subtle)]",
-                  "bg-[var(--bg-surface)] p-3 text-sm text-[var(--text-primary)]",
-                  "placeholder:text-[var(--text-secondary)] focus-visible:outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-blue-600",
-                ].join(" ")}
-              />
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={transcriptText.trim().length === 0}
-                  onClick={handleSaveTranscript}
-                  className={[
-                    "rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white",
-                    "hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50",
-                    "dark:bg-blue-600 dark:hover:bg-blue-500",
-                    focusRingCls,
-                  ].join(" ")}
-                >
-                  Save Transcript
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Completed phase */}
-      {phase === "completed" && (
-        <div role="status" className="space-y-3">
-          <div
-            className={[
-              "flex items-center gap-2 text-sm font-semibold text-emerald-700",
-              "dark:text-emerald-300",
-            ].join(" ")}
-          >
+  if (phase === "completed") {
+    return (
+      <section
+        aria-label="Take an Interview summary"
+        className="flex h-full flex-col justify-between p-6"
+      >
+        <div
+          role="status"
+          className={[
+            "mx-auto w-full max-w-2xl space-y-4 rounded-[3px] border",
+            "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] p-6",
+          ].join(" ")}
+        >
+          <div className="flex items-center gap-2 text-base font-semibold text-[#1B5E20]">
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
             <span>Interview complete. All {item.questions.length} responses recorded.</span>
           </div>
-          <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+          <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
             {item.questions.map((q) => {
               const summary = summaries[q.n];
               return (
                 <li
                   key={q.n}
                   className={[
-                    "flex items-center justify-between rounded-md border",
-                    "border-[var(--border-subtle)] px-3 py-2",
+                    "flex items-center justify-between rounded-[3px] border",
+                    "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] px-3.5 py-2",
                   ].join(" ")}
                 >
                   <span className="font-medium text-[var(--text-primary)]">Question {q.n}</span>
@@ -974,6 +779,380 @@ export function InterviewRenderer({
               );
             })}
           </ul>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-label="Take an Interview speaking task"
+      className="flex h-full flex-col justify-between p-6"
+    >
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
+
+      {/* Upper-left interviewer card + question speech-bubble card */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div
+            className={[
+              "inline-flex items-center gap-3 rounded-[3px] border",
+              "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3.5 py-2",
+            ].join(" ")}
+          >
+            <div
+              aria-hidden="true"
+              className={[
+                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+                "bg-[#1F3A5F] text-xs font-semibold text-white",
+              ].join(" ")}
+            >
+              {getInitials(item.interviewer.name)}
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                {item.interviewer.name}
+              </p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Question {questionIndex + 1} of {item.questions.length}
+              </p>
+            </div>
+          </div>
+
+          {mode === "practice" && !isHideControlled && (
+            <label
+              className={[
+                "inline-flex cursor-pointer items-center gap-2 rounded-[3px] border",
+                "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3 py-1.5",
+                "text-xs font-medium text-[var(--text-primary)]",
+              ].join(" ")}
+            >
+              <input
+                type="checkbox"
+                checked={localHideQuestion}
+                onChange={(e) => setLocalHideQuestion(e.target.checked)}
+                className="h-3.5 w-3.5 rounded-[2px] border-[var(--exam-panel-border)]"
+              />
+              {localHideQuestion ? (
+                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Hide question while recording
+            </label>
+          )}
+        </div>
+
+        {currentQuestion && (
+          <div
+            className={[
+              "max-w-3xl rounded-[3px] border border-[var(--exam-panel-border)]",
+              "bg-[var(--bg-surface)] p-4",
+            ].join(" ")}
+          >
+            <p
+              className={[
+                "mb-1 text-xs font-semibold uppercase tracking-wide",
+                "text-[var(--text-secondary)]",
+              ].join(" ")}
+            >
+              Question {currentQuestion.n}
+            </p>
+            {shouldHideQuestion ? (
+              <p className="text-sm italic text-[var(--text-secondary)]">
+                Question hidden while recording.
+              </p>
+            ) : (
+              <p className="text-base leading-relaxed text-[var(--text-primary)]">
+                {currentQuestion.text}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Centered fixed-size status panel (zero layout shift between states) */}
+      <div className="my-4 flex flex-col items-center justify-center gap-4">
+        <div
+          className={[
+            "flex h-[140px] w-[340px] flex-col justify-between rounded-[3px] border",
+            "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] p-4",
+          ].join(" ")}
+        >
+          {phase === "reading" && (
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
+                  Read the question
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  Recording begins automatically after the tone.
+                </p>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Reading window"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(readingProgressPct)}
+                className={[
+                  "h-2 w-full overflow-hidden rounded-[3px] border",
+                  "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)]",
+                ].join(" ")}
+              >
+                <div
+                  className="h-full bg-[#1F3A5F] transition-[width] duration-75"
+                  style={{ width: `${readingProgressPct}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {phase === "recording" && (
+            <div className="flex h-full flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#C62828]">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#C62828]" />
+                  RECORDING
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+                  {EXAM_LAYOUT_CONFIG.interviewResponseLabel} {formatSecondsMmSs(recordingLeftSec)}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                <div
+                  className={[
+                    "flex items-center justify-between text-xs",
+                    "text-[var(--text-secondary)]",
+                  ].join(" ")}
+                >
+                  <span>Input level</span>
+                  <span className="tabular-nums">{meterPercent}%</span>
+                </div>
+                <div
+                  role="meter"
+                  aria-label="Interview microphone input level"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={meterPercent}
+                  className={[
+                    "h-2.5 w-full overflow-hidden rounded-[3px] border",
+                    "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)]",
+                  ].join(" ")}
+                >
+                  <div
+                    className={[
+                      "h-full bg-[#1F3A5F] transition-[width] duration-75",
+                      "motion-reduce:transition-none",
+                    ].join(" ")}
+                    style={{ width: `${meterPercent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {phase === "saving" && (
+            <div role="status" className="flex h-full items-center justify-center">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">Saving response…</p>
+            </div>
+          )}
+
+          {phase === "review" && (
+            <div className="flex h-full flex-col justify-center gap-1 text-center">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">Response saved</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Play back below, re-record, or continue to the next question.
+              </p>
+            </div>
+          )}
+
+          {phase === "transcript_fallback" && (
+            <div className="flex h-full flex-col justify-center gap-1 text-center">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
+                Transcript fallback active
+              </p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Enter your response transcript below to continue.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Practice-only controls (never rendered in mock mode) */}
+        {mode === "practice" && (
+          <div className="w-full max-w-xl space-y-3">
+            {phase === "recording" && (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleStopRecordingEarly}
+                  className={[
+                    "inline-flex items-center gap-1.5 rounded-[3px] bg-[#C62828] px-4 py-1.5",
+                    "text-xs font-semibold text-white hover:bg-[#A61E1E]",
+                    focusRingCls,
+                  ].join(" ")}
+                >
+                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                  Stop &amp; Save
+                </button>
+              </div>
+            )}
+
+            {phase === "review" && (
+              <div
+                className={[
+                  "space-y-3 rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--bg-surface)] p-3.5",
+                ].join(" ")}
+              >
+                {playbackUrl && (
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">Play back</p>
+                    <audio
+                      controls
+                      src={playbackUrl}
+                      aria-label={`Recorded response for question ${currentQuestion?.n ?? 1}`}
+                      className="w-full"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={handleReRecord} className={secondaryBtnCls}>
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Re-record
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextQuestionInPractice}
+                    className={primaryBtnCls}
+                  >
+                    {questionIndex + 1 < item.questions.length
+                      ? "Next Question"
+                      : "Finish Interview"}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {micError && (
+              <div
+                role="alert"
+                className={[
+                  "flex items-start gap-2 rounded-[3px] border",
+                  "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] p-3 text-xs",
+                  "text-[var(--text-primary)]",
+                ].join(" ")}
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B3261E]" />
+                <span>{micError}</span>
+              </div>
+            )}
+
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowTranscriptPanel((prev) => !prev)}
+                className={secondaryBtnCls}
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                Type a transcript instead
+              </button>
+            </div>
+
+            {(phase === "transcript_fallback" || showTranscriptPanel) && currentQuestion && (
+              <div
+                className={[
+                  "space-y-2.5 rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--bg-surface)] p-3.5",
+                ].join(" ")}
+              >
+                <label
+                  htmlFor={`interview-transcript-${item.id}-${currentQuestion.n}`}
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
+                >
+                  Type a transcript instead (Question {currentQuestion.n})
+                </label>
+                <textarea
+                  id={`interview-transcript-${item.id}-${currentQuestion.n}`}
+                  value={transcriptText}
+                  onChange={(e) => setTranscriptText(e.target.value)}
+                  rows={3}
+                  placeholder="Type or paste your spoken response transcript here..."
+                  className={[
+                    "w-full rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-canvas)] p-2.5 text-sm text-[var(--text-primary)]",
+                    "placeholder:text-[var(--text-secondary)]",
+                    focusRingCls,
+                  ].join(" ")}
+                />
+                <button
+                  type="button"
+                  disabled={transcriptText.trim().length === 0}
+                  onClick={handleSaveTranscript}
+                  className={[
+                    primaryBtnCls,
+                    "disabled:cursor-not-allowed disabled:opacity-50",
+                  ].join(" ")}
+                >
+                  Save Transcript
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom-left muted institutional notice */}
+      <div>
+        <p className="text-[13px] text-[var(--text-secondary)]">
+          On the real test you will only hear the question.
+        </p>
+      </div>
+
+      {/* Mock-mode mid-section mic failure modal */}
+      {mode === "mock" && mockMicModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mock-mic-failure-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div
+            className={[
+              "w-full max-w-md space-y-4 rounded-[3px] border",
+              "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] p-6",
+            ].join(" ")}
+          >
+            <div className="flex items-start gap-3">
+              <AlertTriangle
+                className="mt-0.5 h-5 w-5 shrink-0 text-[#B3261E]"
+                aria-hidden="true"
+              />
+              <div className="space-y-1">
+                <h3
+                  id="mock-mic-failure-title"
+                  className="text-base font-semibold text-[var(--text-primary)]"
+                >
+                  We can&apos;t detect your microphone.
+                </h3>
+                {micError && <p className="text-xs text-[var(--text-secondary)]">{micError}</p>}
+                <p className="text-sm text-[var(--text-secondary)]">
+                  The test is paused. Check your microphone connection and select Try again to
+                  resume Question {questionIndex + 1}.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button type="button" onClick={handleRetryMockMic} className={primaryBtnCls}>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Try again
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>

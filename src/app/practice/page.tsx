@@ -20,9 +20,9 @@ interface PracticeBootstrapPayload {
 }
 
 const DEFAULT_READING_WINDOW = {
-  min_s: 10,
-  max_s: 25,
-  words_per_second: 3.5,
+  min_s: 4,
+  max_s: 10,
+  words_per_second: 3,
 };
 
 function PracticePageInner() {
@@ -41,6 +41,8 @@ function PracticePageInner() {
     config: PracticeConfig;
   } | null>(null);
 
+  const [reloadTick, setReloadTick] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     async function bootstrap() {
@@ -55,13 +57,22 @@ function PracticePageInner() {
         if (cancelled) return;
         if (Array.isArray(data)) {
           setItems(data);
+          setStrategies({});
+          setReadingWindowConfig(DEFAULT_READING_WINDOW);
+          setRecentlySeenIds([]);
+          setWeakTags([]);
+          setSessionId(undefined);
         } else {
           setItems(data.items ?? []);
-          if (data.strategies) setStrategies(data.strategies);
-          if (data.readingWindowConfig) setReadingWindowConfig(data.readingWindowConfig);
-          if (data.recentlySeenIds) setRecentlySeenIds(data.recentlySeenIds);
-          if (data.weakTags) setWeakTags(data.weakTags);
-          if (data.sessionId) setSessionId(data.sessionId);
+          setStrategies(data.strategies ?? {});
+          setReadingWindowConfig(
+            data.readingWindowConfig
+              ? { ...DEFAULT_READING_WINDOW, ...data.readingWindowConfig }
+              : DEFAULT_READING_WINDOW,
+          );
+          setRecentlySeenIds(data.recentlySeenIds ?? []);
+          setWeakTags(data.weakTags ?? []);
+          setSessionId(data.sessionId);
         }
       } catch (err) {
         if (!cancelled) {
@@ -75,7 +86,7 @@ function PracticePageInner() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadTick]);
 
   const initialQuery = {
     type: searchParams.get("type") ?? undefined,
@@ -96,10 +107,21 @@ function PracticePageInner() {
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
-        <p role="alert" className="text-sm font-medium text-red-700">
+      <main className="mx-auto max-w-4xl space-y-3 px-4 py-10">
+        <p role="alert" className="text-sm font-medium text-[#B3261E]">
           {loadError}
         </p>
+        <button
+          type="button"
+          onClick={() => setReloadTick((prev) => prev + 1)}
+          className={[
+            "rounded-[3px] border border-[var(--exam-panel-border)]",
+            "bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold",
+            "text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]",
+          ].join(" ")}
+        >
+          Retry
+        </button>
       </main>
     );
   }

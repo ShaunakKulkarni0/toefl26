@@ -7,9 +7,10 @@ import {
   useState,
   type ChangeEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
 import { parseCtwText, type CompleteTheWordsItem } from "@/core";
+import { EXAM_LAYOUT_CONFIG } from "@/ui/exam/layout_config";
 
 /** Props for the Complete the Words C-test paragraph renderer. */
 export interface CompleteTheWordsRendererProps {
@@ -18,6 +19,8 @@ export interface CompleteTheWordsRendererProps {
   onChange: (next: string[]) => void;
   readOnly?: boolean;
   showFeedback?: boolean;
+  mode?: "mock" | "practice";
+  showDirections?: boolean;
 }
 
 /** Extract fixed-length letter array for a gap, treating non-letters as empty slots. */
@@ -48,6 +51,12 @@ function serializeGapChars(chars: readonly string[]): string {
     .join("");
 }
 
+/** Format user-reconstructed word with underscores for unfilled positions. */
+function formatReconstructedWord(visible: string, chars: readonly string[]): string {
+  const suffix = chars.map((ch) => (ch.length > 0 ? ch : "_")).join("");
+  return `${visible}${suffix}`;
+}
+
 /** Interactive C-test paragraph renderer with per-letter inline boxes and keyboard flow. */
 export function CompleteTheWordsRenderer({
   item,
@@ -55,9 +64,13 @@ export function CompleteTheWordsRenderer({
   onChange,
   readOnly = false,
   showFeedback = false,
+  mode = "practice",
+  showDirections = true,
 }: CompleteTheWordsRendererProps) {
   const parsed = useMemo(() => parseCtwText(item.text), [item.text]);
   const totalGaps = parsed.gaps.length;
+  const effectiveFeedback = mode !== "mock" && showFeedback;
+  const gapStyle = EXAM_LAYOUT_CONFIG.ctwGapStyle;
 
   const inputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
   const [focusedPos, setFocusedPos] = useState<{ gapIdx: number; charIdx: number } | null>(null);
@@ -123,6 +136,19 @@ export function CompleteTheWordsRenderer({
     [onChange, totalGaps, value],
   );
 
+  const handleGapClick = useCallback(
+    (e: MouseEvent<HTMLSpanElement>, gapIdx: number, missingLength: number) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.tagName === "INPUT") {
+        return;
+      }
+      const chars = getGapChars(value[gapIdx], missingLength);
+      const firstEmpty = chars.findIndex((ch) => ch.length === 0);
+      focusBox(gapIdx, firstEmpty !== -1 ? firstEmpty : 0);
+    },
+    [focusBox, value],
+  );
+
   const handleKeyDown = useCallback(
     (
       e: KeyboardEvent<HTMLInputElement>,
@@ -166,12 +192,24 @@ export function CompleteTheWordsRenderer({
         if (currentChar.length > 0) {
           chars[charIdx] = "";
           updateGapChars(gapIdx, chars);
-        } else {
-          focusPrevious(gapIdx, charIdx);
+          return;
+        }
+        if (charIdx > 0) {
+          chars[charIdx - 1] = "";
+          updateGapChars(gapIdx, chars);
+          focusBox(gapIdx, charIdx - 1);
+          return;
+        }
+        const prevGap = parsed.gaps[gapIdx - 1];
+        if (prevGap && prevGap.missingLength > 0) {
+          const prevChars = getGapChars(value[gapIdx - 1], prevGap.missingLength);
+          prevChars[prevGap.missingLength - 1] = "";
+          updateGapChars(gapIdx - 1, prevChars);
+          focusBox(gapIdx - 1, prevGap.missingLength - 1);
         }
       }
     },
-    [focusNext, focusPrevious, readOnly, updateGapChars, value],
+    [focusBox, focusNext, focusPrevious, parsed.gaps, readOnly, updateGapChars, value],
   );
 
   const handleInputChange = useCallback(
@@ -200,7 +238,6 @@ export function CompleteTheWordsRenderer({
         return;
       }
 
-      // Support paste or multi-char mobile composition across remaining boxes in this gap.
       let writePos = charIdx;
       for (const ch of letters) {
         if (writePos >= missingLength) {
@@ -217,91 +254,97 @@ export function CompleteTheWordsRenderer({
   );
 
   const gapEvaluations = useMemo(() => {
-    if (!showFeedback) {
+    if (!effectiveFeedback) {
       return [];
     }
     return parsed.gaps.map((gap) => {
       const suffix = (value[gap.index] ?? "").trim();
       const reconstructed = (gap.visible + suffix).toLowerCase();
-      const isCorrect = gap.acceptedAnswers.some(
-        (accepted) => accepted.toLowerCase() === reconstructed,
-      );
-      return isCorrect;
+      return gap.acceptedAnswers.some((accepted) => accepted.toLowerCase() === reconstructed);
     });
-  }, [parsed.gaps, showFeedback, value]);
+  }, [effectiveFeedback, parsed.gaps, value]);
 
   const correctCount = gapEvaluations.filter(Boolean).length;
 
   return (
     <section
       aria-label="Complete the Words task"
-      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm sm:p-6"
+      className="flex h-full min-h-0 flex-col bg-[var(--bg-surface)] text-[var(--text-primary)]"
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-            Complete the Words
-          </p>
-          {item.title ? (
-            <h2 className="mt-0.5 text-lg font-semibold text-[var(--text-primary)]">
-              {item.title}
-            </h2>
-          ) : null}
-        </div>
-        {showFeedback ? (
-          <div
-            role="status"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-slate-50 px-3 py-1 text-xs font-semibold text-[var(--text-primary)] dark:bg-slate-800/70"
-          >
-            <span>
-              Score: {correctCount} / {totalGaps}
-            </span>
-          </div>
-        ) : (
-          <p className="text-xs text-[var(--text-secondary)]">
-            Fill in the missing letters ({totalGaps} gaps). Use Tab to move between gaps.
-          </p>
-        )}
-      </div>
-
-      <div className="text-base leading-[2.35] text-[var(--text-primary)] sm:text-[1.0625rem]">
-        {parsed.segments.map((segment, segIdx) => {
-          if (segment.kind === "text") {
-            return <span key={`text-${segIdx}`}>{segment.text}</span>;
+      {showDirections !== false ? (
+        <div
+          className={
+            "shrink-0 border-b border-[var(--exam-panel-border,var(--border-subtle))] " +
+            "px-6 py-3 text-[15px] text-[var(--exam-text-muted,var(--text-secondary))]"
           }
+        >
+          Fill in the missing letters in the paragraph.
+        </div>
+      ) : null}
 
-          const chars = getGapChars(value[segment.index], segment.missingLength);
-          const isCorrect = showFeedback ? (gapEvaluations[segment.index] ?? false) : null;
-          const groupLabel =
-            `gap ${segment.index + 1} of ${totalGaps}, ` +
-            `${segment.missingLength} letters missing`;
+      <div className="mx-auto h-full w-full max-w-[760px] overflow-y-auto px-6 py-6">
+        {item.title ? (
+          <h2 className="mb-4 text-lg font-bold text-[var(--text-primary)]">{item.title}</h2>
+        ) : null}
 
-          const boxToneClass =
-            isCorrect === true
-              ? "border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-400 dark:bg-emerald-950/40 dark:text-emerald-100"
-              : isCorrect === false
-                ? "border-rose-600 bg-rose-50 text-rose-950 dark:border-rose-400 dark:bg-rose-950/40 dark:text-rose-100"
-                : "border-slate-400 bg-[var(--bg-surface)] text-[var(--text-primary)] dark:border-slate-600";
+        <div className="text-[18px] leading-[2.0] text-[var(--text-primary)]">
+          {parsed.segments.map((segment, segIdx) => {
+            if (segment.kind === "text") {
+              return <span key={`text-${segIdx}`}>{segment.text}</span>;
+            }
 
-          return (
-            <span
-              key={`gap-${segment.index}`}
-              role="group"
-              aria-label={groupLabel}
-              className="mx-0.5 inline-flex flex-wrap items-baseline gap-1 align-baseline"
-            >
-              <span className="inline-flex flex-nowrap items-baseline">
-                <span className="font-medium tracking-wide text-[var(--text-primary)]">
+            const chars = getGapChars(value[segment.index], segment.missingLength);
+            const isCorrect = effectiveFeedback ? (gapEvaluations[segment.index] ?? false) : null;
+            const isFocusedGap = focusedPos?.gapIdx === segment.index;
+
+            const groupLabel =
+              `Gap ${segment.index + 1}: starts with '${segment.visible}', ` +
+              `${segment.missingLength} letters missing`;
+
+            const baseGapStyle =
+              gapStyle === "underscores"
+                ? "border-0 border-b-2 bg-transparent rounded-none"
+                : "border border-[var(--exam-panel-border,var(--border-subtle))] " +
+                  "border-b-2 rounded-[2px] bg-[var(--bg-surface)]";
+
+            const toneClass =
+              isCorrect === true
+                ? "border-[#1E7B34] border-b-[#1E7B34] bg-[#1E7B34]/5 text-[#1E7B34]"
+                : isCorrect === false
+                  ? "border-[#B3261E] border-b-[#B3261E] bg-[#B3261E]/5 text-[#B3261E]"
+                  : "border-b-[var(--text-primary)] text-[var(--text-primary)]";
+
+            return (
+              <span
+                key={`gap-${segment.index}`}
+                role="group"
+                aria-label={groupLabel}
+                onClick={(e) => handleGapClick(e, segment.index, segment.missingLength)}
+                className={
+                  "mx-0.5 inline-flex cursor-text items-baseline whitespace-nowrap " +
+                  "border-b pb-0.5 transition-colors " +
+                  (isFocusedGap
+                    ? "border-b-[var(--exam-accent,var(--accent))]/70"
+                    : "border-b-transparent")
+                }
+              >
+                <span
+                  className={
+                    isCorrect === false
+                      ? "font-medium text-[#B3261E]"
+                      : "font-medium text-[var(--text-primary)]"
+                  }
+                >
                   {segment.visible}
                 </span>
-                <span className="ml-0.5 inline-flex flex-nowrap items-center gap-0.5">
+                <span className="ml-0.5 inline-flex flex-nowrap items-center gap-[2px]">
                   {chars.map((char, charIdx) => {
-                    const isFocusedGap = focusedPos?.gapIdx === segment.index;
+                    const isFocusedBox = isFocusedGap && focusedPos?.charIdx === charIdx;
                     const isTabStop = isFocusedGap
                       ? focusedPos.charIdx === charIdx
                       : charIdx === 0;
                     const inputLabel =
-                      `gap ${segment.index + 1} of ${totalGaps}, ` +
+                      `Gap ${segment.index + 1} of ${totalGaps}, ` +
                       `letter ${charIdx + 1} of ${segment.missingLength}`;
 
                     return (
@@ -335,37 +378,90 @@ export function CompleteTheWordsRenderer({
                         onChange={(e) =>
                           handleInputChange(e, segment.index, charIdx, segment.missingLength)
                         }
-                        className={`h-8 w-6 rounded border text-center font-mono text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)] motion-reduce:transition-none sm:w-7 ${boxToneClass}`}
+                        className={
+                          "h-[1.35em] w-[0.9em] p-0 text-center font-mono text-[0.95em] " +
+                          "font-medium leading-none " +
+                          `${baseGapStyle} ${toneClass} ` +
+                          (isFocusedBox
+                            ? "outline-2 outline-offset-0 " +
+                              "outline-[var(--exam-accent,var(--accent))]"
+                            : "outline-none focus:outline-2 focus:outline-offset-0 " +
+                              "focus:outline-[var(--exam-accent,var(--accent))]")
+                        }
                       />
                     );
                   })}
                 </span>
               </span>
+            );
+          })}
+        </div>
 
-              {showFeedback ? (
-                <span
-                  className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium leading-tight ${
-                    isCorrect
-                      ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200"
-                      : "bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200"
-                  }`}
-                >
-                  {isCorrect ? (
-                    <>
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Correct</span>
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Expected: {segment.word}</span>
-                    </>
-                  )}
-                </span>
-              ) : null}
-            </span>
-          );
-        })}
+        {effectiveFeedback ? (
+          <div
+            role="status"
+            className={
+              "mt-6 rounded-[4px] border " +
+              "border-[var(--exam-panel-border,var(--border-subtle))] " +
+              "bg-slate-50 p-4 dark:bg-slate-900/50"
+            }
+          >
+            <div
+              className={
+                "mb-3 flex items-center justify-between border-b " +
+                "border-[var(--exam-panel-border,var(--border-subtle))] pb-2"
+              }
+            >
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                Review Corrections
+              </span>
+              <span
+                className={
+                  "text-xs font-semibold " + "text-[var(--exam-text-muted,var(--text-secondary))]"
+                }
+              >
+                Score: {correctCount} / {totalGaps}
+              </span>
+            </div>
+
+            <ul className="grid gap-2 text-sm sm:grid-cols-2">
+              {parsed.gaps.map((gap) => {
+                const isCorrect = gapEvaluations[gap.index] ?? false;
+                const chars = getGapChars(value[gap.index], gap.missingLength);
+                const reconstructed = formatReconstructedWord(gap.visible, chars);
+
+                return (
+                  <li
+                    key={gap.index}
+                    className={
+                      "flex items-center justify-between gap-2 rounded-[4px] border px-3 " +
+                      "py-1.5 text-xs " +
+                      (isCorrect
+                        ? "border-[#1E7B34]/40 bg-[#1E7B34]/5"
+                        : "border-[#B3261E]/40 bg-[#B3261E]/5")
+                    }
+                  >
+                    <span
+                      className={
+                        "font-semibold " + "text-[var(--exam-text-muted,var(--text-secondary))]"
+                      }
+                    >
+                      Gap {gap.index + 1}
+                    </span>
+                    {isCorrect ? (
+                      <span className="font-mono font-semibold text-[#1E7B34]">{gap.word}</span>
+                    ) : (
+                      <span className="flex items-center gap-2 font-mono">
+                        <span className="text-[#B3261E] line-through">{reconstructed}</span>
+                        <span className="font-semibold text-[#1E7B34]">{gap.word}</span>
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
       </div>
     </section>
   );

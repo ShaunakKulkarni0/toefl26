@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ClipboardPaste, Redo2, Scissors, Undo2 } from "lucide-react";
 import type { AcademicDiscussionItem } from "@/core";
 
 /** Props for the Write for an Academic Discussion task renderer. */
@@ -37,8 +36,8 @@ function countWords(text: string): number {
 }
 
 /**
- * Academic Discussion renderer displaying the course header, professor prompt, two
- * contrasting student posts, and a spellcheck-disabled editor with Cut/Paste/Undo/Redo.
+ * Academic Discussion renderer displaying full-width directions, a flat institutional
+ * forum board, and a spellcheck-disabled editor with Cut/Paste/Undo/Redo.
  */
 export function AcademicDiscussionRenderer({
   item,
@@ -73,6 +72,12 @@ export function AcademicDiscussionRenderer({
       return { stack: [...sliced, value], index: sliced.length };
     });
   }, [item.id, value]);
+
+  useEffect(() => {
+    if (!readOnly) {
+      textareaRef.current?.focus();
+    }
+  }, [item.id, readOnly]);
 
   const canUndo = !readOnly && history.index > 0;
   const canRedo = !readOnly && history.index < history.stack.length - 1;
@@ -209,230 +214,207 @@ export function AcademicDiscussionRenderer({
     }
   }
 
-  const threadPanelCls = [
-    "space-y-4 rounded-xl border border-[var(--border-subtle)]",
-    "bg-[var(--bg-surface)] p-5 shadow-sm lg:col-span-6",
-  ].join(" ");
-  const composerCls = [
-    "flex flex-col rounded-xl border border-[var(--border-subtle)]",
-    "bg-[var(--bg-surface)] shadow-sm lg:col-span-6",
-  ].join(" ");
   const toolbarBtnCls = [
-    "inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)]",
-    "bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]",
-    "hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50",
-    "dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2",
-    "focus-visible:ring-blue-600 focus-visible:ring-offset-1",
+    "inline-flex h-8 items-center justify-center rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3",
+    "text-xs font-medium text-[var(--text-primary)] hover:bg-slate-100",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
   ].join(" ");
+
   const textareaCls = [
-    "h-full min-h-72 w-full resize-y rounded-lg border border-[var(--border-subtle)]",
-    "bg-[var(--bg-canvas)] p-3.5 text-sm leading-relaxed text-[var(--text-primary)]",
-    "placeholder:text-[var(--text-secondary)] focus-visible:outline-none",
-    "focus-visible:ring-2 focus-visible:ring-blue-600",
+    "flex-1 min-h-[240px] lg:min-h-0 w-full resize-none border-0",
+    "bg-[var(--bg-surface)] p-5 text-[16px] leading-[1.5]",
+    "text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]",
+    "focus-visible:outline-none",
   ].join(" ");
 
   return (
     <section
       aria-label="Write for an Academic Discussion task"
-      className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+      className="flex h-full min-h-0 flex-col bg-[var(--bg-surface)]"
     >
-      {/* Discussion thread panel */}
-      <aside className={threadPanelCls}>
-        <div className="border-b border-[var(--border-subtle)] pb-3">
-          <p
-            className={[
-              "text-xs font-semibold uppercase tracking-wide",
-              "text-[var(--text-secondary)]",
-            ].join(" ")}
-          >
-            Course Discussion
-          </p>
-          <h2 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
-            {item.course}
-          </h2>
-        </div>
+      {/* Full-width directions banner */}
+      <div
+        className={[
+          "shrink-0 border-b border-[var(--exam-panel-border)]",
+          "bg-[var(--exam-subbar-bg)] px-6 py-2.5 text-[15px] leading-[1.5]",
+          "text-[var(--text-primary)]",
+        ].join(" ")}
+      >
+        Your professor is teaching a class on {item.course}. Write a post responding to the
+        professor&apos;s question. In your response, you should: express and support your opinion;
+        make a contribution to the discussion in your own words. An effective response will contain
+        at least {item.min_words} words.
+      </div>
 
-        {/* Professor prompt */}
-        <article
-          aria-label={`Professor ${item.professor.name} prompt`}
+      {/* 50/50 split pane */}
+      <div
+        className={[
+          "grid flex-1 min-h-0 grid-cols-1 overflow-y-auto",
+          "lg:grid-cols-2 lg:overflow-hidden",
+        ].join(" ")}
+      >
+        {/* Left forum board */}
+        <aside
           className={[
-            "rounded-lg border border-blue-200 bg-blue-50/60 p-4",
-            "dark:border-blue-900 dark:bg-blue-950/30",
+            "border-b border-[var(--exam-panel-border)] p-6",
+            "lg:h-full lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r",
           ].join(" ")}
         >
-          <div className="mb-2 flex items-center gap-2.5">
-            <div
-              aria-hidden="true"
-              className={[
-                "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-                "bg-blue-700 text-xs font-semibold text-white dark:bg-blue-600",
-              ].join(" ")}
-            >
-              {getInitials(item.professor.name)}
-            </div>
-            <div>
+          {/* Professor post */}
+          <article aria-label={`Professor ${item.professor.name} prompt`} className="pb-5">
+            <div className="mb-3 flex items-center gap-3">
+              <div
+                aria-hidden="true"
+                className={[
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                  "bg-[#1F3A5F] text-xs font-semibold text-white",
+                ].join(" ")}
+              >
+                {getInitials(item.professor.name)}
+              </div>
               <div className="text-sm font-semibold text-[var(--text-primary)]">
                 {item.professor.name}
               </div>
-              <div className="text-xs text-[var(--text-secondary)]">Professor</div>
+            </div>
+            <p className="text-[17px] leading-[1.6] text-[var(--text-primary)]">
+              {item.professor.post}
+            </p>
+          </article>
+
+          {/* 1px divider between professor prompt and student posts */}
+          <div className="border-t border-[var(--exam-panel-border)] pt-5 space-y-5">
+            {item.students.map((student, idx) => (
+              <article
+                key={`${student.name}-${idx}`}
+                aria-label={`Student ${student.name} post`}
+                className={idx > 0 ? "border-t border-[var(--exam-panel-border)] pt-5" : ""}
+              >
+                <div className="mb-2.5 flex items-center gap-3">
+                  <div
+                    aria-hidden="true"
+                    className={[
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                      "bg-slate-700 text-xs font-semibold text-white",
+                    ].join(" ")}
+                  >
+                    {getInitials(student.name)}
+                  </div>
+                  <div className="text-sm font-semibold text-[var(--text-primary)]">
+                    {student.name}
+                  </div>
+                </div>
+                <p className="text-[16px] leading-[1.6] text-[var(--text-primary)]">
+                  {student.post}
+                </p>
+              </article>
+            ))}
+          </div>
+        </aside>
+
+        {/* Right response editor */}
+        <div className="flex flex-col h-full min-h-0 bg-[var(--bg-surface)]">
+          <div
+            role="toolbar"
+            aria-label="Text editing actions"
+            className={[
+              "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b",
+              "border-[var(--exam-panel-border)] bg-[var(--exam-subbar-bg)] px-4 py-2",
+            ].join(" ")}
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCut}
+                disabled={readOnly}
+                className={toolbarBtnCls}
+              >
+                Cut
+              </button>
+              <button
+                type="button"
+                onClick={handlePaste}
+                disabled={readOnly}
+                className={toolbarBtnCls}
+              >
+                Paste
+              </button>
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={!canUndo}
+                className={toolbarBtnCls}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={!canRedo}
+                className={toolbarBtnCls}
+              >
+                Redo
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+              {showWordCount && (
+                <span className="text-[var(--text-primary)]">Word Count: {wordCount}</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowWordCount((prev) => !prev)}
+                className={toolbarBtnCls}
+              >
+                {showWordCount ? "Hide Word Count" : "Show Word Count"}
+              </button>
             </div>
           </div>
-          <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-            {item.professor.post}
-          </p>
-        </article>
 
-        {/* Two classmate posts */}
-        <div className="space-y-3">
-          {item.students.map((student, idx) => (
-            <article
-              key={`${student.name}-${idx}`}
-              aria-label={`Student ${student.name} post`}
+          <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
+            <label htmlFor={`academic-discussion-editor-${item.id}`} className="sr-only">
+              Academic discussion response
+            </label>
+            <textarea
+              id={`academic-discussion-editor-${item.id}`}
+              ref={textareaRef}
+              value={value}
+              onChange={(e) => commitEdit(e.target.value)}
+              onKeyDown={handleEditorKeyDown}
+              readOnly={readOnly}
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
+              autoComplete="off"
+              data-gramm="false"
+              data-gramm_editor="false"
+              data-enable-grammarly="false"
+              className={textareaCls}
+            />
+          </div>
+
+          {mode === "practice" && (
+            <div
               className={[
-                "rounded-lg border border-[var(--border-subtle)]",
-                "bg-[var(--bg-canvas)] p-3.5",
+                "flex shrink-0 flex-wrap items-center justify-between gap-2 border-t",
+                "border-[var(--exam-panel-border)] bg-[var(--exam-subbar-bg)]",
+                "px-5 py-2 text-xs text-[var(--text-secondary)]",
               ].join(" ")}
             >
-              <div className="mb-1.5 flex items-center gap-2.5">
-                <div
-                  aria-hidden="true"
-                  className={[
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                    "bg-slate-700 text-xs font-semibold text-white dark:bg-slate-600",
-                  ].join(" ")}
-                >
-                  {getInitials(student.name)}
-                </div>
-                <div className="text-sm font-semibold text-[var(--text-primary)]">
-                  {student.name}
-                </div>
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--text-primary)]">{student.post}</p>
-            </article>
-          ))}
-        </div>
-
-        <p
-          className={[
-            "rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
-            "px-3.5 py-2.5 text-xs font-medium text-[var(--text-secondary)]",
-          ].join(" ")}
-        >
-          Express and support your opinion, contribute in your own words, and write at least{" "}
-          {item.min_words} words.
-        </p>
-      </aside>
-
-      {/* Response composer */}
-      <div className={composerCls}>
-        <div
-          role="toolbar"
-          aria-label="Text editing actions"
-          className={[
-            "flex flex-wrap items-center justify-between gap-2 border-b",
-            "border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5",
-          ].join(" ")}
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleCut}
-              disabled={readOnly}
-              className={toolbarBtnCls}
-            >
-              <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
-              Cut
-            </button>
-            <button
-              type="button"
-              onClick={handlePaste}
-              disabled={readOnly}
-              className={toolbarBtnCls}
-            >
-              <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-              Paste
-            </button>
-            <button
-              type="button"
-              onClick={handleUndo}
-              disabled={!canUndo}
-              className={toolbarBtnCls}
-            >
-              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Undo
-            </button>
-            <button
-              type="button"
-              onClick={handleRedo}
-              disabled={!canRedo}
-              className={toolbarBtnCls}
-            >
-              <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Redo
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-            {showWordCount && (
-              <span
-                className={
-                  meetsMinimum
-                    ? "inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300"
-                    : "text-[var(--text-secondary)]"
-                }
-              >
-                {meetsMinimum && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                Word count: {wordCount} / {item.min_words} min
+              <span>
+                {meetsMinimum
+                  ? `Minimum ${item.min_words} words reached.`
+                  : `${item.min_words - wordCount} more words recommended.`}
               </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowWordCount((prev) => !prev)}
-              className={toolbarBtnCls}
-            >
-              {showWordCount ? "Hide Word Count" : "Show Word Count"}
-            </button>
-          </div>
-        </div>
-
-        <div className="flex-1 p-4">
-          <label htmlFor={`academic-discussion-editor-${item.id}`} className="sr-only">
-            Academic discussion response
-          </label>
-          <textarea
-            id={`academic-discussion-editor-${item.id}`}
-            ref={textareaRef}
-            value={value}
-            onChange={(e) => commitEdit(e.target.value)}
-            onKeyDown={handleEditorKeyDown}
-            readOnly={readOnly}
-            rows={14}
-            placeholder="Write your discussion contribution here..."
-            spellCheck={false}
-            autoCorrect="off"
-            autoCapitalize="off"
-            autoComplete="off"
-            data-gramm="false"
-            data-gramm_editor="false"
-            data-enable-grammarly="false"
-            className={textareaCls}
-          />
-        </div>
-
-        <div
-          className={[
-            "flex flex-wrap items-center justify-between gap-2 border-t",
-            "border-[var(--border-subtle)] px-5 py-3 text-xs text-[var(--text-secondary)]",
-          ].join(" ")}
-        >
-          <span>
-            {mode === "practice"
-              ? meetsMinimum
-                ? `Minimum ${item.min_words} words reached.`
-                : `${item.min_words - wordCount} more words recommended.`
-              : `Recommended minimum: ${item.min_words} words`}
-          </span>
-          <span aria-live="polite">{toolbarNotice}</span>
+              <span aria-live="polite">{toolbarNotice}</span>
+            </div>
+          )}
+          {mode === "mock" && (
+            <div aria-live="polite" className="sr-only">
+              {toolbarNotice}
+            </div>
+          )}
         </div>
       </div>
     </section>

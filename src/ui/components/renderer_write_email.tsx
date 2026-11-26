@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ClipboardPaste, Redo2, Scissors, Undo2 } from "lucide-react";
 import type { WriteEmailItem } from "@/core";
 
 /** Props for the Write an Email task renderer. */
@@ -74,6 +73,12 @@ export function WriteEmailRenderer({
       return { stack: [...sliced, value], index: sliced.length };
     });
   }, [item.id, value]);
+
+  useEffect(() => {
+    if (!readOnly) {
+      textareaRef.current?.focus();
+    }
+  }, [item.id, readOnly]);
 
   const canUndo = !readOnly && history.index > 0;
   const canRedo = !readOnly && history.index < history.stack.length - 1;
@@ -210,167 +215,188 @@ export function WriteEmailRenderer({
     }
   }
 
-  const panelCls =
-    "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm " +
-    "lg:col-span-5";
-  const composerCls =
-    "flex flex-col rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] " +
-    "shadow-sm lg:col-span-7";
   const toolbarBtnCls = [
-    "inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)]",
-    "bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]",
-    "hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50",
-    "dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2",
-    "focus-visible:ring-blue-600 focus-visible:ring-offset-1",
+    "inline-flex h-8 items-center justify-center rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-3",
+    "text-xs font-medium text-[var(--text-primary)] hover:bg-slate-100",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
   ].join(" ");
+
   const textareaCls = [
-    "h-full min-h-64 w-full resize-y rounded-lg border border-[var(--border-subtle)]",
-    "bg-[var(--bg-canvas)] p-3.5 text-sm leading-relaxed text-[var(--text-primary)]",
-    "placeholder:text-[var(--text-secondary)] focus-visible:outline-none",
-    "focus-visible:ring-2 focus-visible:ring-blue-600",
+    "flex-1 min-h-[240px] lg:min-h-0 w-full resize-none border-0",
+    "bg-[var(--bg-surface)] p-5 text-[16px] leading-[1.5]",
+    "text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]",
+    "focus-visible:outline-none",
   ].join(" ");
 
   return (
-    <section aria-label="Write an Email task" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Prompt panel */}
-      <aside className={panelCls}>
-        <h2 className="mb-3 text-base font-semibold text-[var(--text-primary)]">Email Prompt</h2>
-        <p className="mb-4 text-sm leading-relaxed text-[var(--text-primary)]">{item.situation}</p>
-        <p className="mb-2 text-sm font-medium text-[var(--text-primary)]">
-          Write an email to {item.recipient}. In your email, do the following:
-        </p>
-        <ul className="mb-4 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-primary)]">
-          {item.goals.map((goal, idx) => (
-            <li key={idx}>{goal}</li>
-          ))}
-        </ul>
-        <p className="text-sm font-medium text-[var(--text-secondary)]">
-          Write as much as you can and in complete sentences.
-        </p>
-      </aside>
+    <section
+      aria-label="Write an Email task"
+      className="flex h-full min-h-0 flex-col bg-[var(--bg-surface)]"
+    >
+      {/* Directions banner */}
+      <div
+        className={[
+          "shrink-0 border-b border-[var(--exam-panel-border)]",
+          "bg-[var(--exam-subbar-bg)] px-6 py-2.5 text-[15px] font-medium",
+          "text-[var(--text-primary)]",
+        ].join(" ")}
+      >
+        Write as much as you can and in complete sentences.
+      </div>
 
-      {/* Email composer */}
-      <div className={composerCls}>
-        {/* Read-only To / Subject headers */}
-        <div className="space-y-2 border-b border-[var(--border-subtle)] px-5 py-4 text-sm">
-          <div className="flex items-baseline gap-2">
-            <span className="w-16 shrink-0 font-semibold text-[var(--text-secondary)]">To:</span>
-            <span className="font-medium text-[var(--text-primary)]">{item.to}</span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="w-16 shrink-0 font-semibold text-[var(--text-secondary)]">
-              Subject:
-            </span>
-            <span className="font-medium text-[var(--text-primary)]">{item.subject}</span>
-          </div>
-        </div>
-
-        {/* Editing toolbar */}
-        <div
-          role="toolbar"
-          aria-label="Text editing actions"
+      {/* 45/55 split pane */}
+      <div
+        className={[
+          "grid flex-1 min-h-0 grid-cols-1 overflow-y-auto",
+          "lg:grid-cols-[45fr_55fr] lg:overflow-hidden",
+        ].join(" ")}
+      >
+        {/* Left prompt panel */}
+        <aside
           className={[
-            "flex flex-wrap items-center justify-between gap-2 border-b",
-            "border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5",
+            "border-b border-[var(--exam-panel-border)] p-6",
+            "text-[16px] leading-[1.6] text-[var(--text-primary)]",
+            "lg:h-full lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r",
           ].join(" ")}
         >
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleCut}
-              disabled={readOnly}
-              className={toolbarBtnCls}
-            >
-              <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
-              Cut
-            </button>
-            <button
-              type="button"
-              onClick={handlePaste}
-              disabled={readOnly}
-              className={toolbarBtnCls}
-            >
-              <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-              Paste
-            </button>
-            <button
-              type="button"
-              onClick={handleUndo}
-              disabled={!canUndo}
-              className={toolbarBtnCls}
-            >
-              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Undo
-            </button>
-            <button
-              type="button"
-              onClick={handleRedo}
-              disabled={!canRedo}
-              className={toolbarBtnCls}
-            >
-              <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Redo
-            </button>
-          </div>
+          <p className="mb-4">{item.situation}</p>
+          <p className="mb-3 font-medium">
+            Write an email to {item.recipient}. In your email, do the following:
+          </p>
+          <ul className="list-disc space-y-2 pl-6">
+            {item.goals.map((goal, idx) => (
+              <li key={idx}>{goal}</li>
+            ))}
+          </ul>
+        </aside>
 
+        {/* Right response panel */}
+        <div className="flex flex-col h-full min-h-0 bg-[var(--bg-surface)]">
+          {/* Top flat toolbar */}
           <div
+            role="toolbar"
+            aria-label="Text editing actions"
             className={[
-              "flex flex-wrap items-center gap-3 text-xs font-medium",
-              "text-[var(--text-secondary)]",
+              "flex shrink-0 flex-wrap items-center justify-between gap-2 border-b",
+              "border-[var(--exam-panel-border)] bg-[var(--exam-subbar-bg)] px-4 py-2",
             ].join(" ")}
           >
-            {showWordCount && <span>Word count: {wordCount}</span>}
-            {mode === "practice" && <span>Sentences: {sentenceCount}</span>}
-            <button
-              type="button"
-              onClick={() => setShowWordCount((prev) => !prev)}
-              className={toolbarBtnCls}
-            >
-              {showWordCount ? "Hide Word Count" : "Show Word Count"}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCut}
+                disabled={readOnly}
+                className={toolbarBtnCls}
+              >
+                Cut
+              </button>
+              <button
+                type="button"
+                onClick={handlePaste}
+                disabled={readOnly}
+                className={toolbarBtnCls}
+              >
+                Paste
+              </button>
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={!canUndo}
+                className={toolbarBtnCls}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={!canRedo}
+                className={toolbarBtnCls}
+              >
+                Redo
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+              {showWordCount && (
+                <span className="text-[var(--text-primary)]">Word Count: {wordCount}</span>
+              )}
+              {mode === "practice" && (
+                <span className="text-[var(--text-secondary)]">Sentences: {sentenceCount}</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowWordCount((prev) => !prev)}
+                className={toolbarBtnCls}
+              >
+                {showWordCount ? "Hide Word Count" : "Show Word Count"}
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Plain-text textarea */}
-        <div className="flex-1 p-4">
-          <label htmlFor={`write-email-editor-${item.id}`} className="sr-only">
-            Email response
-          </label>
-          <textarea
-            id={`write-email-editor-${item.id}`}
-            ref={textareaRef}
-            value={value}
-            onChange={(e) => commitEdit(e.target.value)}
-            onKeyDown={handleEditorKeyDown}
-            readOnly={readOnly}
-            rows={12}
-            placeholder="Write your email here..."
-            spellCheck={false}
-            autoCorrect="off"
-            autoCapitalize="off"
-            autoComplete="off"
-            data-gramm="false"
-            data-gramm_editor="false"
-            data-enable-grammarly="false"
-            className={textareaCls}
-          />
-        </div>
+          {/* Read-only To / Subject headers */}
+          <div
+            tabIndex={-1}
+            className={[
+              "shrink-0 border-b border-[var(--exam-panel-border)]",
+              "bg-[var(--bg-surface)] px-5 py-2.5 text-[15px]",
+            ].join(" ")}
+          >
+            <div className="flex items-baseline gap-2 py-0.5">
+              <span className="w-16 shrink-0 font-medium text-[var(--text-secondary)]">To:</span>
+              <span className="text-[var(--text-primary)]">{item.to}</span>
+            </div>
+            <div className="flex items-baseline gap-2 py-0.5">
+              <span className="w-16 shrink-0 font-medium text-[var(--text-secondary)]">
+                Subject:
+              </span>
+              <span className="text-[var(--text-primary)]">{item.subject}</span>
+            </div>
+          </div>
 
-        {/* Footer guidance & status */}
-        <div
-          className={[
-            "flex flex-wrap items-center justify-between gap-2 border-t",
-            "border-[var(--border-subtle)] px-5 py-3 text-xs text-[var(--text-secondary)]",
-          ].join(" ")}
-        >
-          {mode === "practice" ? (
-            <span className="font-medium text-blue-700 dark:text-blue-300">
-              Target: 120-150 words, 7-12 sentences
-            </span>
-          ) : (
-            <span>Plain-text editor (spellcheck disabled)</span>
+          {/* Plain-text textarea filling remaining height */}
+          <div className="flex flex-1 min-h-0 flex-col overflow-y-auto">
+            <label htmlFor={`write-email-editor-${item.id}`} className="sr-only">
+              Email response
+            </label>
+            <textarea
+              id={`write-email-editor-${item.id}`}
+              ref={textareaRef}
+              value={value}
+              onChange={(e) => commitEdit(e.target.value)}
+              onKeyDown={handleEditorKeyDown}
+              readOnly={readOnly}
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
+              autoComplete="off"
+              data-gramm="false"
+              data-gramm_editor="false"
+              data-enable-grammarly="false"
+              className={textareaCls}
+            />
+          </div>
+
+          {mode === "practice" && (
+            <div
+              className={[
+                "flex shrink-0 flex-wrap items-center justify-between gap-2 border-t",
+                "border-[var(--exam-panel-border)] bg-[var(--exam-subbar-bg)]",
+                "px-5 py-2 text-xs text-[var(--text-secondary)]",
+              ].join(" ")}
+            >
+              <span className="font-medium text-blue-700">
+                Target: 120-150 words, 7-12 sentences
+              </span>
+              <span aria-live="polite">{toolbarNotice}</span>
+            </div>
           )}
-          <span aria-live="polite">{toolbarNotice}</span>
+          {mode === "mock" && (
+            <div aria-live="polite" className="sr-only">
+              {toolbarNotice}
+            </div>
+          )}
         </div>
       </div>
     </section>

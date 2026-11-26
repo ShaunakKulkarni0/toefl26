@@ -25,7 +25,16 @@ const practiceItemsSchema = z.object({
     ])
     .optional(),
   count: z.number().int().min(1).max(30).default(5),
-  difficulty: z.enum(["mixed", "adaptive"]).default("mixed"),
+  difficulty: z
+    .union([
+      z.literal(1),
+      z.literal(2),
+      z.literal(3),
+      z.literal(4),
+      z.literal(5),
+      z.enum(["mixed", "adaptive"]),
+    ])
+    .default("mixed"),
   adaptiveDifficulty: z.number().min(1).max(5).optional(),
   focusTag: z.string().optional(),
   topicSubject: z.string().optional(),
@@ -33,6 +42,29 @@ const practiceItemsSchema = z.object({
   focusWeakTags: z.boolean().default(true),
   seed: z.number().int().optional(),
 });
+
+export async function GET(): Promise<NextResponse> {
+  try {
+    const repo = getRepository();
+    const { index, strategies } = loadServerContent();
+    const settings = repo.getSettings();
+    const recentlySeenIds = repo.getRecentlySeenItemIds(14);
+    const allResponses = repo.listAllResponses();
+    const objRecords = buildObjectiveAttemptRecords(allResponses, index);
+    const tagStats = computeTagStats(objRecords, getTargetPaceByType(index));
+    const weakTags = tagStats.filter((t) => t.smoothedAccuracy < 0.75).map((t) => t.tag);
+
+    return NextResponse.json({
+      items: listAllItems(index),
+      strategies,
+      readingWindowConfig: settings.interviewReadingWindow,
+      recentlySeenIds,
+      weakTags,
+    });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
