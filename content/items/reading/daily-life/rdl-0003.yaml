@@ -1,0 +1,65 @@
+id: rdl-0003
+type: daily_life
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: daily_life
+  subject: dining
+tags: [detail, negative_factual, trap_surface_match]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: menu
+  render:
+    title: "Cedar Street Café — Weekday Lunch Specials"
+    subtitle: "Served 11:30 AM – 2:30 PM"
+    sections:
+      - heading: "Sandwiches & Bowls"
+        items:
+          - name: "Roasted Herb Chicken Wrap"
+            detail: "Spinach, pickled onion, lemon yogurt sauce"
+            price: "$11.50"
+          - name: "Smoked Tofu Grain Bowl"
+            detail: "Quinoa, roasted squash, sesame dressing (vegan)"
+            price: "$12.00"
+          - name: "Tomato Basil Soup & Sourdough"
+            detail: "Includes side green salad"
+            price: "$10.50"
+    footer: "All specials include a complimentary cup of iced tea. Gluten-free bread available for $1.50."
+  word_count: 58
+questions:
+  - id: q1
+    subtype: detail
+    stem: "How much extra does it cost to request gluten-free bread?"
+    options:
+      A: "$1.00"
+      B: "$10.50"
+      C: "$1.50"
+      D: "It is complimentary."
+    answer: C
+    explanation: "The footer states that gluten-free bread is available for $1.50."
+    distractor_rationale:
+      A: "The menu lists $1.50, not $1.00."
+      B: "$10.50 is the price of the tomato basil soup meal."
+      D: "Iced tea is complimentary, not gluten-free bread."
+    tags: [detail]
+  - id: q2
+    subtype: negative_factual
+    stem: "All of the following are included with or offered on the lunch menu EXCEPT"
+    options:
+      A: "A vegan grain bowl option"
+      B: "A side salad with the soup special"
+      C: "Complimentary iced tea with every special"
+      D: "Weekend brunch service until 2:30 PM"
+    answer: D
+    explanation: "The menu specifically covers weekday lunch specials from 11:30 AM to 2:30 PM, not weekend brunch."
+    distractor_rationale:
+      A: "The Smoked Tofu Grain Bowl is explicitly labeled vegan."
+      B: "Tomato Basil Soup & Sourdough includes a side green salad."
+      C: "The footer states all specials include complimentary iced tea."
+    tags: [negative_factual]

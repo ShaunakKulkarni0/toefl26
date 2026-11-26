@@ -1,0 +1,43 @@
+id: bas-0002
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: daily_life
+  subject: apartment_rental
+tags: [bas_indirect_speech]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Liam"
+  line: "What did the building manager say about the heating repair?"
+speaker_b:
+  name: "You"
+template:
+  - "He told me"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "arrive"
+  - "will"
+  - "that"
+  - "tomorrow"
+  - "the technician"
+  - "would"
+answer:
+  - "that"
+  - "the technician"
+  - "would"
+  - "arrive"
+  - "tomorrow"
+alternate_answers: []
+distractors:
+  - "will"
+explanation: "In indirect speech introduced by a past reporting verb ('told'), 'will' backshifts to 'would'; 'will' is the unshifted distractor."

@@ -1,0 +1,39 @@
+id: mock-01
+kind: fixed
+title: "Full Mock 1"
+blueprint: default
+sections:
+  reading:
+    router:
+      - ctw-0001
+      - ctw-0002
+      - rdl-0001
+      - rdl-0002
+      - rap-0001
+    stage2_lower:
+      - ctw-0003
+      - rdl-0003
+      - rdl-0004
+      - rap-0002
+    stage2_upper:
+      - ctw-0004
+      - rdl-0005
+      - rdl-0006
+      - rap-0003
+    unscored: []
+  writing:
+    build_a_sentence:
+      - bas-0001
+      - bas-0002
+      - bas-0003
+      - bas-0004
+      - bas-0005
+      - bas-0006
+      - bas-0007
+      - bas-0008
+      - bas-0009
+      - bas-0010
+    email: eml-0001
+    academic_discussion: acd-0001
+  speaking:
+    interview: int-0001

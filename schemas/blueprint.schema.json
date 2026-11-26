@@ -1,0 +1,414 @@
+{
+  "$ref": "#/definitions/BlueprintConfig",
+  "definitions": {
+    "BlueprintConfig": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_order": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "reading",
+              "listening",
+              "writing",
+              "speaking"
+            ],
+            "description": "TOEFL iBT test section identifier (listening is reserved and excluded in v1)."
+          },
+          "minItems": 1
+        },
+        "reading": {
+          "type": "object",
+          "properties": {
+            "navigation": {
+              "type": "object",
+              "properties": {
+                "within_module": {
+                  "type": "string",
+                  "enum": [
+                    "free",
+                    "linear"
+                  ]
+                },
+                "across_modules": {
+                  "type": "string",
+                  "enum": [
+                    "forward_only"
+                  ]
+                }
+              },
+              "required": [
+                "within_module",
+                "across_modules"
+              ],
+              "additionalProperties": false
+            },
+            "modules": {
+              "type": "object",
+              "properties": {
+                "router": {
+                  "type": "object",
+                  "properties": {
+                    "time_limit_s": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "composition": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "complete_the_words",
+                              "daily_life",
+                              "academic_passage"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "short",
+                                "long",
+                                "text_chain"
+                              ]
+                            }
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "time_limit_s",
+                    "composition"
+                  ],
+                  "additionalProperties": false
+                },
+                "stage2": {
+                  "type": "object",
+                  "properties": {
+                    "time_limit_s": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "composition": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "complete_the_words",
+                              "daily_life",
+                              "academic_passage"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "short",
+                                "long",
+                                "text_chain"
+                              ]
+                            }
+                          },
+                          "questions": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "time_limit_s",
+                    "composition"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "router",
+                "stage2"
+              ],
+              "additionalProperties": false
+            },
+            "task_order_within_module": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "complete_the_words",
+                  "daily_life",
+                  "academic_passage",
+                  "build_a_sentence",
+                  "write_email",
+                  "academic_discussion",
+                  "interview"
+                ],
+                "description": "Task type discriminator for a TOEFL26 content item."
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "navigation",
+            "modules",
+            "task_order_within_module"
+          ],
+          "additionalProperties": false
+        },
+        "writing": {
+          "type": "object",
+          "properties": {
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "build_a_sentence",
+                      "write_email",
+                      "academic_discussion"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "time_limit_s": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "type",
+                  "count",
+                  "time_limit_s"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "additionalProperties": false
+        },
+        "speaking": {
+          "type": "object",
+          "properties": {
+            "mic_check": {
+              "type": "boolean"
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "interview"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "questions": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "response_time_s": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "prep_time_s": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reading_window": {
+                    "type": "object",
+                    "properties": {
+                      "min_s": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "max_s": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "words_per_second": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "min_s",
+                      "max_s",
+                      "words_per_second"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "type",
+                  "count",
+                  "questions",
+                  "response_time_s",
+                  "prep_time_s",
+                  "reading_window"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "mic_check",
+            "tasks"
+          ],
+          "additionalProperties": false
+        },
+        "practice_defaults": {
+          "type": "object",
+          "properties": {
+            "complete_the_words_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "daily_life_short_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "daily_life_long_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "daily_life_text_chain_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "academic_passage_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "build_a_sentence_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "write_email_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "academic_discussion_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "interview_per_question_s": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "email_target_words": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                }
+              ]
+            },
+            "email_target_sentences": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                }
+              ]
+            }
+          },
+          "required": [
+            "complete_the_words_s",
+            "daily_life_short_s",
+            "daily_life_long_s",
+            "daily_life_text_chain_s",
+            "academic_passage_s",
+            "build_a_sentence_s",
+            "write_email_s",
+            "academic_discussion_s",
+            "interview_per_question_s",
+            "email_target_words",
+            "email_target_sentences"
+          ],
+          "additionalProperties": false
+        },
+        "breaks": {
+          "type": "array",
+          "items": {}
+        }
+      },
+      "required": [
+        "id",
+        "section_order",
+        "reading",
+        "writing",
+        "speaking",
+        "practice_defaults",
+        "breaks"
+      ],
+      "additionalProperties": false,
+      "description": "2026 TOEFL iBT timing and module composition configuration."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

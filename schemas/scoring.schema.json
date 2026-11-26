@@ -1,0 +1,184 @@
+{
+  "$ref": "#/definitions/ScoringConfig",
+  "definitions": {
+    "ScoringConfig": {
+      "type": "object",
+      "properties": {
+        "rounding": {
+          "type": "string",
+          "const": "nearest_half"
+        },
+        "routing": {
+          "type": "object",
+          "properties": {
+            "reading": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "const": "router_percent_correct"
+                },
+                "upper_threshold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "metric",
+                "upper_threshold"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "reading"
+          ],
+          "additionalProperties": false
+        },
+        "band_tables": {
+          "type": "object",
+          "properties": {
+            "reading": {
+              "type": "object",
+              "properties": {
+                "upper": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "minItems": 1
+                },
+                "lower": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "upper",
+                "lower"
+              ],
+              "additionalProperties": false
+            },
+            "writing": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "speaking_interview_only": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "reading",
+            "writing",
+            "speaking_interview_only"
+          ],
+          "additionalProperties": false
+        },
+        "task_level_bands": {
+          "type": "object",
+          "properties": {
+            "rubric_5": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ]
+              }
+            }
+          },
+          "required": [
+            "rubric_5"
+          ],
+          "additionalProperties": false
+        },
+        "overall": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "const": "mean_of_available_sections"
+            },
+            "label_when_partial": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "method",
+            "label_when_partial"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "rounding",
+        "routing",
+        "band_tables",
+        "task_level_bands",
+        "overall"
+      ],
+      "additionalProperties": false,
+      "description": "Approximate raw-to-band conversion tables and routing thresholds."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

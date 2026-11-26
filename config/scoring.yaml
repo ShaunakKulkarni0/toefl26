@@ -1,0 +1,59 @@
+rounding: nearest_half
+routing:
+  reading:
+    metric: router_percent_correct
+    upper_threshold: 0.70
+band_tables:
+  reading:
+    upper:
+      - [0.95, 6.0]
+      - [0.90, 5.5]
+      - [0.84, 5.0]
+      - [0.77, 4.5]
+      - [0.70, 4.0]
+      - [0.62, 3.5]
+      - [0.00, 3.0]
+    lower:
+      - [0.90, 4.5]
+      - [0.80, 4.0]
+      - [0.70, 3.5]
+      - [0.58, 3.0]
+      - [0.46, 2.5]
+      - [0.34, 2.0]
+      - [0.22, 1.5]
+      - [0.00, 1.0]
+  writing:
+    - [19, 6.0]
+    - [17, 5.5]
+    - [15, 5.0]
+    - [13, 4.5]
+    - [11, 4.0]
+    - [9, 3.5]
+    - [7, 3.0]
+    - [5, 2.5]
+    - [3, 2.0]
+    - [1, 1.5]
+    - [0, 1.0]
+  speaking_interview_only:
+    - [19, 6.0]
+    - [17, 5.5]
+    - [15, 5.0]
+    - [13, 4.5]
+    - [11, 4.0]
+    - [9, 3.5]
+    - [7, 3.0]
+    - [5, 2.5]
+    - [3, 2.0]
+    - [1, 1.5]
+    - [0, 1.0]
+task_level_bands:
+  rubric_5:
+    "5": 6.0
+    "4": 5.0
+    "3": 4.0
+    "2": 3.0
+    "1": 2.0
+    "0": 1.0
+overall:
+  method: mean_of_available_sections
+  label_when_partial: "Estimated overall (Reading, Writing, Speaking-interview only; Listening not assessed)"

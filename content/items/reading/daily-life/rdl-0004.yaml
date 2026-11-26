@@ -1,0 +1,78 @@
+id: rdl-0004
+type: daily_life
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: library_orientation
+tags: [purpose, detail, audience]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: email
+  render:
+    from: "Northbridge Library Training <training@northbridge.edu>"
+    to: "Incoming Graduate Students"
+    subject: "Citation Workshop Registration & Room Info"
+    date: "September 2"
+    body: >
+      Welcome to Northbridge University! Our library is hosting two introductory workshops
+      next week on managing academic citations with open-source reference tools. Sessions
+      will cover importing PDFs, organizing bibliography folders, and formatting footnotes.
+    bullets:
+      - "Session A: Tuesday, September 9, 2:00–3:15 PM (Room 110)"
+      - "Session B: Thursday, September 11, 10:30–11:45 AM (Room 110)"
+      - "Please bring a charged laptop; loaner tablets will not be available."
+    footer: "Register online by Friday at 5:00 PM. Walk-in seats cannot be guaranteed."
+  word_count: 85
+questions:
+  - id: q1
+    subtype: audience
+    stem: "Who is the intended audience for this email?"
+    options:
+      A: "New graduate students"
+      B: "Library software developers"
+      C: "Undergraduate writing tutors"
+      D: "Faculty thesis advisors"
+    answer: A
+    explanation: "The email is addressed to Incoming Graduate Students and welcomes them to the university."
+    distractor_rationale:
+      B: "The workshop teaches how to use reference tools, not build software."
+      C: "Tutors are not mentioned."
+      D: "Faculty advisors are not the recipients."
+    tags: [audience]
+  - id: q2
+    subtype: detail
+    stem: "What are participants asked to bring to the workshop?"
+    options:
+      A: "Printed bibliography drafts"
+      B: "A student loaner tablet"
+      C: "A charged laptop"
+      D: "A signed advisor form"
+    answer: C
+    explanation: "The third bullet instructs attendees to bring a charged laptop because loaner tablets are unavailable."
+    distractor_rationale:
+      A: "Printed drafts are not requested."
+      B: "The email states loaner tablets will not be available."
+      D: "No advisor form is mentioned."
+    tags: [detail]
+  - id: q3
+    subtype: negative_factual
+    stem: "According to the email, all of the following are true EXCEPT"
+    options:
+      A: "Both sessions take place in Room 110."
+      B: "Attendees will learn how to import PDFs."
+      C: "Registration closes on Friday at 5:00 PM."
+      D: "Walk-in attendees are guaranteed a seat."
+    answer: D
+    explanation: "The footer warns that walk-in seats cannot be guaranteed."
+    distractor_rationale:
+      A: "Both Session A and Session B list Room 110."
+      B: "Importing PDFs is explicitly listed among workshop topics."
+      C: "Online registration deadline is Friday at 5:00 PM."
+    tags: [negative_factual]

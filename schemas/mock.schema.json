@@ -1,0 +1,255 @@
+{
+  "$ref": "#/definitions/MockDefinition",
+  "definitions": {
+    "MockDefinition": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique mock identifier matching the filename."
+            },
+            "kind": {
+              "type": "string",
+              "const": "fixed",
+              "description": "Discriminator for a fixed mock test."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Human-readable mock title shown in Mock Picker."
+            },
+            "blueprint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Blueprint ID from config/blueprint.yaml."
+            },
+            "sections": {
+              "type": "object",
+              "properties": {
+                "reading": {
+                  "type": "object",
+                  "properties": {
+                    "router": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1,
+                      "description": "Stage 1 router item IDs."
+                    },
+                    "stage2_lower": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1,
+                      "description": "Stage 2 lower-branch item IDs."
+                    },
+                    "stage2_upper": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1,
+                      "description": "Stage 2 upper-branch item IDs."
+                    },
+                    "unscored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "default": [],
+                      "description": "Optional subset of Reading IDs treated as unscored pretest items."
+                    }
+                  },
+                  "required": [
+                    "router",
+                    "stage2_lower",
+                    "stage2_upper"
+                  ],
+                  "additionalProperties": false
+                },
+                "writing": {
+                  "type": "object",
+                  "properties": {
+                    "build_a_sentence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1,
+                      "description": "Ordered Build a Sentence item IDs."
+                    },
+                    "email": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Write an Email item ID."
+                    },
+                    "academic_discussion": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Academic Discussion item ID."
+                    }
+                  },
+                  "required": [
+                    "build_a_sentence",
+                    "email",
+                    "academic_discussion"
+                  ],
+                  "additionalProperties": false
+                },
+                "speaking": {
+                  "type": "object",
+                  "properties": {
+                    "interview": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Take an Interview item ID."
+                    }
+                  },
+                  "required": [
+                    "interview"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "reading",
+                "writing",
+                "speaking"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "title",
+            "blueprint",
+            "sections"
+          ],
+          "additionalProperties": false,
+          "description": "Fixed mock test specification referencing explicit reviewed item IDs."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Unique mock identifier matching the filename."
+            },
+            "kind": {
+              "type": "string",
+              "const": "auto",
+              "description": "Discriminator for an auto-assembled mock test."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Human-readable mock title shown in Mock Picker."
+            },
+            "blueprint": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Blueprint ID from config/blueprint.yaml."
+            },
+            "seed": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null for a fresh random seed per run, or an integer for reproducible assembly."
+            },
+            "constraints": {
+              "type": "object",
+              "properties": {
+                "avoid_recently_seen_days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Prefer items not seen within the last N days."
+                },
+                "topic_diversity": {
+                  "type": "boolean",
+                  "description": "Avoid selecting two items with the same topic subject in one section."
+                },
+                "difficulty_targets": {
+                  "type": "object",
+                  "properties": {
+                    "router": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+                      },
+                      "minItems": 1
+                    },
+                    "stage2_lower": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+                      },
+                      "minItems": 1
+                    },
+                    "stage2_upper": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "router",
+                    "stage2_lower",
+                    "stage2_upper"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Allowed difficulty levels per Reading module."
+                }
+              },
+              "required": [
+                "avoid_recently_seen_days",
+                "topic_diversity",
+                "difficulty_targets"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "title",
+            "blueprint",
+            "seed",
+            "constraints"
+          ],
+          "additionalProperties": false,
+          "description": "Auto-assembled mock configuration with seeded constraint relaxation."
+        }
+      ],
+      "description": "Mock test definition loaded from content/mocks/*.yaml."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

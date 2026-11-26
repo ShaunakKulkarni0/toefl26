@@ -1,0 +1,77 @@
+id: rdl-0006
+type: daily_life
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: campus
+  subject: research_grants
+tags: [detail, inference, negative_factual, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: email
+  render:
+    from: "Office of Undergraduate Research <our@harbor.edu>"
+    to: "Summer Fellowship Finalists"
+    subject: "Updated Budget & Compliance Deadline"
+    date: "April 14"
+    body: >
+      Congratulations on advancing to the final stage of the Summer Fellowship selection.
+      Please review two revisions to last month's guidelines before uploading your packet.
+      First, the equipment allowance has been capped at $600 rather than $900, though
+      travel stipends remain unchanged. Second, human-subjects ethics pre-approval is no
+      longer required at the proposal stage; instead, awardees must submit clearance by
+      May 20 prior to receiving funds. Finally, note that the portal closes on April 24
+      at 4:00 PM sharp—not midnight as printed on the older flyer.
+  word_count: 103
+questions:
+  - id: q1
+    subtype: detail
+    stem: "When is the final deadline to submit the fellowship application packet?"
+    options:
+      A: "April 14 at 4:00 PM"
+      B: "April 24 at 4:00 PM"
+      C: "April 24 at midnight"
+      D: "May 20 at 4:00 PM"
+    answer: B
+    explanation: "The email clarifies that the portal closes on April 24 at 4:00 PM sharp, overriding the older flyer's midnight deadline."
+    distractor_rationale:
+      A: "April 14 is the date the email was sent."
+      C: "Midnight was the outdated time printed on the older flyer."
+      D: "May 20 is the post-award deadline for ethics clearance."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: inference
+    stem: "What can be inferred about the previous fellowship guidelines?"
+    options:
+      A: "They did not offer any travel stipends."
+      B: "They required ethics clearance before final proposal submission."
+      C: "They allowed a $600 equipment cap for laboratory projects only."
+      D: "They excluded undergraduate applicants from human-subjects research."
+    answer: B
+    explanation: "Saying ethics pre-approval is 'no longer required at the proposal stage' implies it previously was required then."
+    distractor_rationale:
+      A: "Travel stipends 'remain unchanged,' meaning they already existed."
+      C: "The previous equipment cap was $900, now reduced to $600."
+      D: "Human-subjects projects are permitted with clearance before funds are released."
+    tags: [inference]
+  - id: q3
+    subtype: negative_factual
+    stem: "Which of the following was NOT changed in the revised guidelines?"
+    options:
+      A: "The maximum equipment allowance"
+      B: "The timing of ethics pre-approval"
+      C: "The amount available for travel stipends"
+      D: "The closing hour of the application portal"
+    answer: C
+    explanation: "The email explicitly states that 'travel stipends remain unchanged,' whereas the other three items were revised."
+    distractor_rationale:
+      A: "The equipment allowance dropped from $900 to $600."
+      B: "Ethics clearance moved from the proposal stage to May 20 for awardees."
+      D: "The portal closing hour moved from midnight to 4:00 PM."
+    tags: [negative_factual]

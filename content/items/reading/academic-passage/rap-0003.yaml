@@ -1,0 +1,113 @@
+id: rap-0003
+type: academic_passage
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: behavioral_economics
+tags:
+  [
+    main_idea,
+    inference,
+    rhetorical_purpose,
+    vocabulary_in_context,
+    negative_factual,
+    trap_near_miss,
+  ]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Ambiguity Aversion and Choice Deferral"
+passage: |
+  Classical expected-utility models presuppose that rational agents evaluate uncertain prospects solely by weighting potential outcomes against known probabilities. Yet empirical research in behavioral economics consistently documents ambiguity aversion: a marked preference for gambles with precisely specified odds over those with indeterminate probability distributions, even when the two options share an identical mathematical expectation. When investors confront opaque fee structures or unfamiliar asset classes, this discomfort with unquantified uncertainty frequently manifests as outright deferral rather than calibrated risk pricing.
+
+  Crucially, ambiguity aversion intensifies when decision-makers anticipate post-hoc scrutiny from peers or institutional supervisors. Experimental studies reveal that participants choosing for themselves tolerate moderate vagueness if the potential upside appears compelling, whereas fiduciaries accountable to clients disproportionately gravitate toward conventional benchmarks. By selecting familiar, defensible instruments—even those yielding inferior net returns—decision-makers shield themselves from blame should an unconventional strategy underperform, transforming personal career risk into systematic portfolio conservatism.
+
+  Recognizing that excessive deliberation can paralyze household saving, policymakers have increasingly redesigned retirement architectures around opt-out defaults rather than purely informational disclosures. Simply furnishing employees with exhaustive brochures comparing dozens of funds often amplifies cognitive overload and prolongs inertia. Conversely, automatic enrollment into a diversified target-date fund harnesses status-quo bias constructively, though critics caution that poorly calibrated default contribution rates can anchor savers at suboptimal thresholds long after initial inertia subsides.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which of the following best summarizes the passage?"
+    highlight: null
+    options:
+      A: "Expected-utility theory accurately predicts how institutional fiduciaries outperform individual investors over long horizons."
+      B: "Exhaustive retirement disclosures eliminate status-quo bias by clarifying the probability distributions of unfamiliar funds."
+      C: "Discomfort with unquantified uncertainty drives choice deferral and conservative benchmarking, prompting policymakers to use defaults that carry anchoring risks."
+      D: "Ambiguity aversion arises primarily because individual savers refuse to accept moderate vagueness even when potential gains are high."
+    answer: C
+    explanation: "The passage traces ambiguity aversion and deferral (paragraph 1), its amplification under fiduciary scrutiny (paragraph 2), and how opt-out retirement defaults harness inertia while risking suboptimal contribution anchoring (paragraph 3)."
+    distractor_rationale:
+      A: "Near-miss: paragraph 1 contrasts empirical ambiguity aversion against classical expected-utility models, and paragraph 2 notes fiduciaries accept inferior net returns."
+      B: "Near-miss: paragraph 3 argues exhaustive disclosures amplify overload and prolong inertia rather than eliminating status-quo bias."
+      D: "Near-miss: paragraph 2 states individuals choosing for themselves actually tolerate moderate vagueness when upside is compelling, unlike accountable fiduciaries."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: inference
+    stem: "What does paragraph 3 imply about giving employees comprehensive brochures comparing dozens of retirement funds?"
+    highlight: null
+    options:
+      A: "Providing extensive comparative information across many choices can worsen decision paralysis."
+      B: "Detailed disclosures reliably anchor workers at higher contribution thresholds than defaults do."
+      C: "Employees prefer brochures over automatic enrollment whenever target-date funds carry fees."
+      D: "Brochures completely eliminate cognitive overload if accompanied by opt-out enrollment."
+    answer: A
+    explanation: "Paragraph 3 notes that furnishing exhaustive brochures comparing dozens of funds 'often amplifies cognitive overload and prolongs inertia,' implying more data can deepen paralysis."
+    distractor_rationale:
+      B: "Near-miss: anchoring at contribution thresholds is attributed to poorly calibrated opt-out defaults, not brochures."
+      C: "Employee preference between brochures and automatic enrollment is never claimed."
+      D: "Near-miss: brochures are contrasted against automatic enrollment rather than described as neutralizing overload when paired with it."
+    tags: [inference, trap_near_miss]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "deferral" in paragraph 1 is closest in meaning to'
+    highlight:
+      start_phrase: "outright deferral rather than"
+      end_phrase: "calibrated risk pricing."
+    options:
+      A: "delegation"
+      B: "speculation"
+      C: "compliance"
+      D: "postponement"
+    answer: D
+    explanation: "In behavioral decision research, 'outright deferral' means putting off or delaying a choice when faced with unquantified uncertainty—closest to 'postponement.'"
+    distractor_rationale:
+      A: "Near-miss: delegation refers to assigning a task to an agent (discussed via fiduciaries in paragraph 2), not delaying a choice."
+      B: "Speculation implies active risk-taking, whereas investors avoid pricing the unfamiliar risk."
+      C: "Compliance refers to following rules, which does not fit the contrast with calibrated risk pricing."
+    tags: [vocabulary_in_context, trap_near_miss]
+  - id: q4
+    subtype: rhetorical_purpose
+    stem: "Why does the author contrast people choosing for themselves with accountable fiduciaries in paragraph 2?"
+    highlight:
+      start_phrase: "transforming personal career risk"
+      end_phrase: "systematic portfolio conservatism."
+    options:
+      A: "To argue that fiduciaries calculate mathematical expectations more accurately than laypeople"
+      B: "To suggest that client supervision prevents fiduciaries from investing in conventional benchmarks"
+      C: "To show that fear of external blame intensifies ambiguity-driven caution even at lower net returns"
+      D: "To demonstrate that personal investors never experience ambiguity aversion when fees are opaque"
+    answer: C
+    explanation: "The contrast shows that anticipation of post-hoc scrutiny pushes fiduciaries toward familiar, defensible benchmarks—even with lower net returns—to shield themselves from blame."
+    distractor_rationale:
+      A: "Near-miss: the difference stems from blame avoidance and career risk, not superior mathematical calculation."
+      B: "Near-miss: client supervision pushes fiduciaries toward conventional benchmarks, not away from them."
+      D: "Near-miss: paragraph 1 states investors generally defer when facing opaque fees; paragraph 2 shows self-choosers only tolerate moderate vagueness when upside is compelling."
+    tags: [rhetorical_purpose, trap_near_miss]
+  - id: q5
+    subtype: negative_factual
+    stem: "According to paragraph 1, all of the following characterize ambiguity aversion EXCEPT"
+    highlight: null
+    options:
+      A: "Favoring gambles whose odds are explicitly defined over ones with indeterminate distributions"
+      B: "Rejecting known-probability gambles whenever an unfamiliar asset has a higher mathematical expectation"
+      C: "Exhibiting reluctance toward unquantified uncertainty even when expected values match"
+      D: "Responding to opaque fee structures by delaying decisions instead of pricing risk"
+    answer: B
+    explanation: "Paragraph 1 compares options with an identical mathematical expectation and states agents prefer known odds; it never claims they reject known odds for unfamiliar assets with higher expectations."
+    distractor_rationale:
+      A: "Paragraph 1 defines ambiguity aversion as a marked preference for precisely specified odds over indeterminate distributions."
+      C: "Paragraph 1 notes this preference holds even when both options share an identical mathematical expectation."
+      D: "Paragraph 1 states discomfort with opaque fees frequently manifests as outright deferral rather than calibrated risk pricing."
+    tags: [negative_factual, trap_near_miss]

@@ -1,0 +1,53 @@
+{
+  "name": "toefl26",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first 2026 TOEFL iBT preparation tool",
+  "scripts": {
+    "dev": "tsx scripts/script_validate_content.ts --prestart && next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "content:validate": "tsx scripts/script_validate_content.ts",
+    "content:autogap": "tsx scripts/script_autogap.ts",
+    "content:new": "tsx scripts/script_new_item.ts",
+    "schemas:export": "tsx scripts/script_export_schemas.ts",
+    "mock:assemble": "tsx scripts/script_assemble_mock.ts",
+    "grader:calibrate": "tsx scripts/script_calibrate_grader.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^0.14.0",
+    "better-sqlite3": "^11.8.1",
+    "drizzle-orm": "^0.41.0",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2",
+    "zod-to-json-schema": "^3.24.5"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "drizzle-kit": "^0.30.5",
+    "eslint": "^9.21.0",
+    "eslint-config-next": "^15.2.0",
+    "postcss": "^8.5.0",
+    "prettier": "^3.5.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.7"
+  }
+}

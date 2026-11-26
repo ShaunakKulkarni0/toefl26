@@ -1,0 +1,44 @@
+id: bas-0003
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: laboratory_safety
+tags: [bas_passive]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Nora"
+  line: "Who inspects the chemistry lab ventilation hoods before each semester?"
+speaker_b:
+  name: "You"
+template:
+  - "They"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "every August."
+chunks:
+  - "checked"
+  - "by campus safety officers"
+  - "are"
+  - "checking"
+  - "routinely"
+answer:
+  - "are"
+  - "routinely"
+  - "checked"
+  - "by campus safety officers"
+alternate_answers:
+  - - "are"
+    - "checked"
+    - "routinely"
+    - "by campus safety officers"
+distractors:
+  - "checking"
+explanation: "Passive voice uses 'be' + past participle ('are routinely checked by...'); the present participle 'checking' creates an ungrammatical active reading for the inanimate subject."

@@ -1,0 +1,29 @@
+id: ctw-0001
+type: complete_the_words
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: marine_biology
+tags: [ctw_morphology, ctw_content_word, ctw_function_word, ctw_coreference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Coral reefs cover less than one percent of the ocean floor, yet they sustain roughly a
+  quarter of all known marine species. These [[fragile]] ecosystems [[rely]] on [[this]]
+  symbiotic [[partnership]] between [[tiny]] colonial [[animals]] and [[photosynthetic]]
+  microalgae [[that]] reside [[within]] their [[living]] tissues. Through sunlight, the algae
+  produce sugars that nourish their hosts, while the surrounding calcium carbonate structures
+  shelter juvenile fish from open-water predators and powerful ocean currents.
+gap_tags:
+  0: [ctw_content_word]
+  1: [ctw_collocation]
+  2: [ctw_article_determiner]
+  3: [ctw_morphology]
+  6: [ctw_morphology]
+  7: [ctw_relative_pronoun]
+  8: [ctw_preposition]

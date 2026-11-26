@@ -1,0 +1,105 @@
+id: rap-0001
+type: academic_passage
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: urban_studies
+tags: [main_idea, inference, rhetorical_purpose, vocabulary_in_context, negative_factual]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Adaptive Reuse of Postindustrial Warehouses"
+passage: |
+  Across many former manufacturing cities, municipal planners increasingly favor adaptive reuse—repurposing vacant industrial warehouses for residential, cultural, or small-batch commercial use—over wholesale demolition. Constructed with thick masonry walls and wide timber beams, nineteenth- and early twentieth-century warehouses feature expansive, column-free floor plates that accommodate studio workshops, neighborhood markets, and community clinics with minimal structural alteration. Retaining these existing shells also preserves the embodied energy invested in quarrying, firing, and transporting original building materials, substantially lowering lifecycle carbon emissions compared with new steel-and-glass construction.
+
+  Beyond environmental savings, converted industrial districts often anchor local economic revitalization by attracting creative enterprises and specialty fabricators. Lower initial lease rates in unrenovated buildings historically allowed fledgling design collectives and independent food producers to experiment without prohibitive overhead. However, once a neighborhood acquires cultural cachet, property assessments climb rapidly. Without protective zoning covenants, original tenants are frequently displaced by upscale retail chains, eroding the very diversity that initially drew foot traffic to the corridor.
+
+  To counterbalance these speculative pressures, several municipalities have paired historic preservation tax credits with community land trusts and inclusionary commercial leases. Under such frameworks, city agencies transfer underused public parcels or subsidize seismic retrofits on the condition that building owners reserve a fixed share of square footage at capped rents for artisans and nonprofit services. Early evaluations suggest that blending architectural conservation with affordability mandates sustains both neighborhood character and long-term civic revenue.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best expresses the main idea of the passage?"
+    highlight: null
+    options:
+      A: "Demolishing aging brick warehouses is usually more economical than upgrading them for modern safety codes."
+      B: "Converting historic warehouses offers environmental and economic benefits, though policy safeguards are needed to prevent tenant displacement."
+      C: "Historic preservation tax credits have largely failed to attract independent food producers back to former industrial corridors."
+      D: "New steel-and-glass construction produces lower lifecycle carbon emissions than retrofitting nineteenth-century masonry buildings."
+    answer: B
+    explanation: "The passage explains the ecological and local-economy advantages of adaptive reuse (paragraphs 1–2) and describes municipal affordability policies designed to curb displacement (paragraph 3)."
+    distractor_rationale:
+      A: "Paragraph 1 states planners favor adaptive reuse over wholesale demolition because existing shells require minimal alteration and save embodied energy."
+      C: "Near-miss: paragraph 3 presents tax credits paired with land trusts as a successful emerging safeguard, not a failure."
+      D: "Near-miss: the comparison is inverted—retaining existing shells substantially lowers lifecycle carbon emissions compared with new steel-and-glass construction."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: negative_factual
+    stem: "According to paragraph 3, which of the following is NOT part of the municipal strategies used to counter speculative pressures?"
+    highlight: null
+    options:
+      A: "Historic preservation tax credits"
+      B: "Community land trusts"
+      C: "Subsidized seismic retrofits tied to capped-rent space"
+      D: "Mandatory demolition of unrenovated commercial blocks"
+    answer: D
+    explanation: "Paragraph 3 lists tax credits, community land trusts, public parcel transfers, and subsidized seismic retrofits paired with capped-rent leases—not demolition."
+    distractor_rationale:
+      A: "Historic preservation tax credits are explicitly mentioned in the first sentence of paragraph 3."
+      B: "Community land trusts are explicitly listed alongside tax credits and inclusionary leases."
+      C: "City agencies subsidize seismic retrofits on the condition that owners reserve capped-rent square footage."
+    tags: [negative_factual]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "expansive" in paragraph 1 is closest in meaning to'
+    highlight:
+      start_phrase: "expansive, column-free floor plates"
+      end_phrase: "minimal structural alteration."
+    options:
+      A: "spacious"
+      B: "costly"
+      C: "fragile"
+      D: "temporary"
+    answer: A
+    explanation: "Because the floor plates are wide and column-free enough to host workshops, markets, and clinics, 'expansive' means spacious or extensive in area."
+    distractor_rationale:
+      B: "Near-miss: 'costly' confuses 'expansive' with 'expensive' and contradicts paragraph 2's mention of lower initial lease rates."
+      C: "Paragraph 1 describes the warehouses as having thick masonry walls and wide timber beams, not fragile structures."
+      D: "Nothing in paragraph 1 suggests the floor plates are temporary."
+    tags: [vocabulary_in_context, trap_surface_match]
+  - id: q4
+    subtype: rhetorical_purpose
+    stem: 'Why does the author mention "upscale retail chains" in paragraph 2?'
+    highlight:
+      start_phrase: "Without protective zoning covenants"
+      end_phrase: "foot traffic to the corridor."
+    options:
+      A: "To prove that small specialty fabricators rarely succeed in historic districts"
+      B: "To recommend that cities replace independent food producers with national brands"
+      C: "To illustrate how rising property values can crowd out the original small tenants"
+      D: "To show that unrenovated warehouses require fewer zoning covenants than modern malls"
+    answer: C
+    explanation: "The author cites upscale retail chains to show the displacement that occurs after revitalization drives up property assessments without protective covenants."
+    distractor_rationale:
+      A: "Near-miss: specialty fabricators and collectives did succeed initially; they are pushed out by rising assessments, not lack of viability."
+      B: "The author characterizes this replacement as eroding neighborhood diversity, not as a goal."
+      D: "Modern malls are never mentioned or compared with warehouses."
+    tags: [rhetorical_purpose, trap_near_miss]
+  - id: q5
+    subtype: inference
+    stem: "What can be inferred from paragraph 3 about affordability mandates in adaptive reuse projects?"
+    highlight: null
+    options:
+      A: "They prevent city agencies from transferring public parcels to private developers."
+      B: "They help preserve a mix of artisans and nonprofits while supporting municipal tax revenue."
+      C: "They eliminate the need for seismic upgrades in nineteenth-century masonry warehouses."
+      D: "They restrict capped-rent square footage exclusively to residential apartments."
+    answer: B
+    explanation: "Paragraph 3 states that blending architectural conservation with affordability mandates sustains both neighborhood character and long-term civic revenue, following the discussion of reserving space for artisans and nonprofits."
+    distractor_rationale:
+      A: "Near-miss: city agencies actively transfer underused public parcels under these frameworks, rather than being prevented from doing so."
+      C: "Seismic retrofits are still performed and subsidized by city agencies, not eliminated."
+      D: "Near-miss: paragraph 3 specifies capped rents are reserved for artisans and nonprofit services, not exclusively residential apartments."
+    tags: [inference, trap_near_miss]

@@ -1,0 +1,58 @@
+id: rdl-0001
+type: daily_life
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: athletics
+tags: [purpose, detail, trap_surface_match]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: notice
+  render:
+    title: "Westgate Fitness Center: Pool Maintenance"
+    subtitle: "Campus Recreation Services"
+    body: >
+      The indoor lap pool will close at 6:00 PM this Friday for routine filter replacement
+      and will reopen at 8:00 AM on Monday. Weight rooms and indoor courts remain open on
+      their normal weekend schedule. Members with locker rentals do not need to empty lockers
+      during the closure.
+    footer: "Questions? Contact recdesk@westgate.edu"
+  word_count: 55
+questions:
+  - id: q1
+    subtype: purpose
+    stem: "What is the main purpose of this notice?"
+    options:
+      A: "To announce a temporary pool closure for maintenance"
+      B: "To advertise new weekend hours for the weight rooms"
+      C: "To remind members to clear out rented lockers"
+      D: "To cancel all recreation programs until Monday"
+    answer: A
+    explanation: "The notice informs members that the indoor lap pool will close Friday evening through Monday morning for filter replacement."
+    distractor_rationale:
+      B: "Weight rooms keep their normal weekend schedule; hours are not changing."
+      C: "The notice explicitly states members do not need to empty lockers."
+      D: "Only the pool closes; weight rooms and indoor courts remain open."
+    tags: [purpose]
+  - id: q2
+    subtype: detail
+    stem: "Which facility will be unavailable on Saturday?"
+    options:
+      A: "The weight rooms"
+      B: "The indoor courts"
+      C: "The indoor lap pool"
+      D: "The member locker rooms"
+    answer: C
+    explanation: "The lap pool closes Friday at 6:00 PM and reopens Monday at 8:00 AM, so it is closed on Saturday."
+    distractor_rationale:
+      A: "Weight rooms stay open on their normal weekend schedule."
+      B: "Indoor courts stay open on their normal weekend schedule."
+      D: "Lockers remain accessible; members do not need to empty them."
+    tags: [detail]

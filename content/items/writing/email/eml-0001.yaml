@@ -1,0 +1,45 @@
+id: eml-0001
+type: write_email
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: library_services
+tags: [email_reporting_problem]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  Over the past three evenings while preparing for midterm exams, you have been unable to
+  complete your coursework in the Main Library's third-floor reserve wing. Both high-speed
+  book scanners frequently freeze mid-scan without saving files, and two essential course
+  reserve textbooks listed as "Available" in the online catalog are missing from the shelf,
+  with no staff member stationed at the evening desk to assist. Write a formal email to the
+  Library Access Services Manager reporting these problems.
+category: reporting_problem
+relationship: institution
+recipient: "Library Access Services Manager"
+to: "access-services@oakridge.edu"
+subject: "Equipment Failures and Missing Course Reserves in Third-Floor Wing"
+goals:
+  - "Describe the specific scanner malfunctions and missing reserve textbook issues you encountered over the past three evenings."
+  - "Explain how these disruptions and the unstaffed evening desk are affecting your midterm exam preparation."
+  - "Request an estimated repair timeline and propose a practical short-term workaround so students can access the readings."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect a formal institutional register addressed politely to the Access Services Manager
+  (e.g., "Dear Library Access Services Manager," and a courteous closing with student
+  identification or contact details). Full-credit responses must clearly cover all three
+  communicative goals: (1) concrete details of both problems—freezing scanners on the third
+  floor that fail to save files, and two reserve textbooks marked "Available" that are
+  physically missing while the evening desk is unstaffed; (2) explicit impact on upcoming
+  midterm preparation; and (3) constructive action requests (repair/shelf-audit timeline plus
+  a practical interim solution such as temporary digital scans, access to backup scanners on
+  another floor, or extended loan desks). Penalize casual slang, contractions-heavy
+  conversational tone, hostile accusations, or omitting either the scanner issue or the
+  missing reserve books. Target length is roughly 120-150 words in 7-12 clear, well-linked
+  sentences.

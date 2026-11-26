@@ -1,0 +1,225 @@
+{
+  "$ref": "#/definitions/WriteEmailItem",
+  "definitions": {
+    "WriteEmailItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(ctw|rdl|rap|bas|eml|acd|int)-\\d{4}$",
+          "description": "Globally unique item ID matching <prefix>-<4-digit> and its filename."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonic integer content version stored alongside historical attempts."
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+        },
+        "cefr": {
+          "type": "string",
+          "enum": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ],
+          "description": "CEFR proficiency level (A1 through C2)."
+        },
+        "topic": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "campus",
+                "daily_life"
+              ],
+              "description": "Situational domain: academic, campus, or daily_life."
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Specific subject slug in snake_case, e.g. marine_biology or housing."
+            }
+          },
+          "required": [
+            "domain",
+            "subject"
+          ],
+          "additionalProperties": false,
+          "description": "Topic classification used for diversity constraints and diagnostics."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Item-level skill tags from Appendix A."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "original",
+            "llm_generated",
+            "adapted_from_own_material"
+          ],
+          "description": "Provenance of the item; must never contain ETS material."
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Must be true before an item can enter Mock mode or standard practice."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Author identifier, e.g. human or model name."
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Creation date in YYYY-MM-DD ISO format."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional internal author notes, never shown to learners."
+        },
+        "type": {
+          "type": "string",
+          "const": "write_email",
+          "description": "Discriminator for Write an Email prompts."
+        },
+        "situation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Scenario context paragraph shown to the learner."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "reporting_problem",
+            "request",
+            "scheduling",
+            "invitation",
+            "apology",
+            "recommendation",
+            "follow_up",
+            "thanking"
+          ],
+          "description": "Communicative category of the email prompt."
+        },
+        "relationship": {
+          "type": "string",
+          "enum": [
+            "professor",
+            "coworker",
+            "friend",
+            "landlord",
+            "institution",
+            "neighbour",
+            "other"
+          ],
+          "description": "Relationship to recipient driving register checks."
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Recipient label shown in instructions."
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Read-only email To header."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Read-only email Subject header."
+        },
+        "goals": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "description": "Exactly three bulleted communicative goals the email must accomplish."
+        },
+        "register": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "semi_formal",
+            "informal"
+          ],
+          "description": "Expected social register for grading."
+        },
+        "time_limit_s": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Task timer in seconds (default 420 = 7 minutes)."
+        },
+        "model_answers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Optional reference model responses shown only after submission."
+        },
+        "grading_notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Item-specific scoring guidance passed to the AI rater."
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "difficulty",
+        "cefr",
+        "topic",
+        "tags",
+        "source",
+        "reviewed",
+        "author",
+        "created",
+        "type",
+        "situation",
+        "category",
+        "relationship",
+        "recipient",
+        "to",
+        "subject",
+        "goals",
+        "register",
+        "time_limit_s",
+        "model_answers",
+        "grading_notes"
+      ],
+      "additionalProperties": false,
+      "description": "Writing Write an Email prompt."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

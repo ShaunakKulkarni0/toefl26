@@ -1,0 +1,43 @@
+id: bas-0001
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: registration
+tags: [bas_embedded_question]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Maya"
+  line: "Did the registrar post the updated spring exam schedule yet?"
+speaker_b:
+  name: "You"
+template:
+  - "Do you know"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "?"
+chunks:
+  - "post"
+  - "did"
+  - "the registrar"
+  - "when"
+  - "it"
+  - "will"
+answer:
+  - "when"
+  - "the registrar"
+  - "will"
+  - "post"
+  - "it"
+alternate_answers: []
+distractors:
+  - "did"
+explanation: "Embedded questions keep declarative subject-verb order ('when the registrar will post it') rather than inverting an auxiliary like 'did' before the subject."

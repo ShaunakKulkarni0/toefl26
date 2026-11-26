@@ -1,0 +1,56 @@
+id: acd-0001
+type: academic_discussion
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: urban_planning
+tags: [acd_policy]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Urban Planning"
+professor:
+  name: "Dr. Alvarez"
+  post: >
+    This week we are examining how mid-sized cities allocate scarce street space in historic
+    downtown corridors. Several municipalities have recently converted central arterial
+    streets into permanent car-free pedestrian plazas, while others prefer keeping limited
+    vehicle lanes open alongside congestion pricing and strict speed caps. From a civic
+    planning perspective, should mid-sized cities pursue permanent downtown pedestrianization,
+    or is a priced mixed-use street model a more practical policy? Explain your reasoning.
+students:
+  - name: "Hannah"
+    post: >
+      Permanent car-free plazas are worth the initial adjustment because they transform
+      congested corridors into vibrant civic gathering spaces. In cities that closed central
+      blocks to private cars, local cafés and independent shops saw higher foot traffic,
+      cleaner street-level air, and far fewer pedestrian-vehicle collisions. When people feel
+      safe lingering outdoors, downtown districts become economic engines rather than noisy
+      pass-throughs.
+  - name: "Marcus"
+    post: >
+      Eliminating vehicles entirely can unintentionally isolate older residents with limited
+      mobility and complicate deliveries for small ground-floor businesses. A congestion-priced
+      mixed-use street keeps emergency access, paratransit shuttles, and timed freight vans
+      flowing while still discouraging unnecessary solo commuting. Moreover, revenue from peak
+      access fees can directly fund wider sidewalks and frequent neighborhood bus service.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Car-free plazas increase retail foot traffic, improve street-level air quality, and reduce pedestrian collisions (Hannah)."
+  - "Complete vehicle bans can reduce accessibility for older or mobility-limited residents and hinder small-business freight deliveries (Marcus)."
+  - "Congestion pricing preserves emergency and transit access while generating revenue for sidewalk and bus upgrades (Marcus)."
+grading_notes: >
+  Reward responses (minimum 100 words) that engage directly with Dr. Alvarez's policy
+  trade-off and extend the discussion beyond Hannah's and Marcus's existing points. Strong
+  novel contributions might examine seasonal climate impacts on outdoor foot traffic,
+  phased weekend or evening-only pedestrian pilots, dynamic curb-management zones for
+  off-peak freight, regional rail/park-and-ride prerequisites so commuters have real
+  alternatives, or equity exemptions for low-income shift workers under congestion pricing.
+  Flag responses that merely paraphrase Hannah's foot-traffic/air-quality points or
+  Marcus's mobility/delivery/revenue arguments without adding original reasoning, evidence,
+  or synthesis. Expect C1 academic register, clear paragraph/sentence cohesion, and
+  explicit engagement with the prompt question.

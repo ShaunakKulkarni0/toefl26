@@ -1,0 +1,410 @@
+{
+  "$ref": "#/definitions/GradeResult",
+  "definitions": {
+    "GradeResult": {
+      "type": "object",
+      "properties": {
+        "rubric_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Holistic 0-5 ETS-style rubric score."
+        },
+        "estimated_task_band": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Estimated 1-6 band computed in core from rubric_score."
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "borderline": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "lower": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "upper": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              },
+              "required": [
+                "lower",
+                "upper"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dimension_scores": {
+          "type": "object",
+          "properties": {
+            "task_fulfilment": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "elaboration": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "organisation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "social_conventions": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "engagement_with_discussion": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "coherence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "sentence_variety": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "lexical_sophistication": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "collocation_accuracy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "new_contribution": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "grammar_accuracy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "vocabulary_range_precision": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "fluency_pace": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "pronunciation_intelligibility": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "description": "Task-specific diagnostic sub-scores (0-5); explanatory only."
+        },
+        "task_checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "requirement": {
+                "type": "string",
+                "minLength": 1
+              },
+              "met": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "partly",
+                  "no"
+                ]
+              },
+              "evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requirement",
+              "met",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "text_stats": {
+          "type": "object",
+          "properties": {
+            "words": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sentences": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "words",
+            "sentences"
+          ],
+          "additionalProperties": false
+        },
+        "structure_check": {
+          "type": "object",
+          "properties": {
+            "greeting": {
+              "type": "boolean"
+            },
+            "purpose_statement": {
+              "type": "boolean"
+            },
+            "request": {
+              "type": "boolean"
+            },
+            "closing": {
+              "type": "boolean"
+            },
+            "register_matches_recipient": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "partly",
+                "no"
+              ]
+            }
+          },
+          "required": [
+            "greeting",
+            "purpose_statement",
+            "request",
+            "closing",
+            "register_matches_recipient"
+          ],
+          "additionalProperties": false
+        },
+        "contribution_check": {
+          "type": "object",
+          "properties": {
+            "opinion": {
+              "type": "boolean"
+            },
+            "reasoning": {
+              "type": "boolean"
+            },
+            "example": {
+              "type": "boolean"
+            },
+            "novelty": {
+              "type": "string",
+              "enum": [
+                "new",
+                "extends_classmate",
+                "repeats_classmate"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "opinion",
+            "reasoning",
+            "example",
+            "novelty",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "article",
+                  "preposition",
+                  "verb_tense",
+                  "verb_form",
+                  "subject_verb_agreement",
+                  "countability",
+                  "word_form",
+                  "word_choice",
+                  "collocation",
+                  "idiom",
+                  "register",
+                  "spelling",
+                  "punctuation",
+                  "sentence_boundary",
+                  "word_order",
+                  "reference_pronoun",
+                  "cohesion_linker",
+                  "redundancy_wordiness",
+                  "task_coverage",
+                  "development",
+                  "engagement",
+                  "repetition_of_classmate",
+                  "social_convention",
+                  "template_overuse",
+                  "sentence_variety",
+                  "fluency_pausing",
+                  "pronunciation_segmental",
+                  "pronunciation_prosody",
+                  "filler_overuse"
+                ],
+                "description": "Diagnostic error category from Appendix A."
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Exact substring from learner response."
+              },
+              "problem": {
+                "type": "string",
+                "minLength": 1,
+                "description": "One-sentence explanation of the issue."
+              },
+              "correction": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Corrected phrasing."
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "minor",
+                  "moderate",
+                  "major"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "quote",
+              "problem",
+              "correction",
+              "severity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 3
+        },
+        "priorities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "model_answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delivery": {
+          "type": "object",
+          "properties": {
+            "transcript": {
+              "type": "string"
+            },
+            "words": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "words_per_minute": {
+              "type": "number",
+              "minimum": 0
+            },
+            "filler_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "long_pauses": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pronunciation_notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "transcript",
+            "words",
+            "words_per_minute",
+            "filler_count",
+            "long_pauses",
+            "pronunciation_notes"
+          ],
+          "additionalProperties": false
+        },
+        "rater_notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "rubric_score",
+        "estimated_task_band",
+        "confidence",
+        "borderline",
+        "dimension_scores",
+        "task_checklist",
+        "errors",
+        "strengths",
+        "priorities",
+        "model_answer",
+        "rater_notes"
+      ],
+      "additionalProperties": false,
+      "description": "Structured grading result for Write an Email, Academic Discussion, and Interview."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

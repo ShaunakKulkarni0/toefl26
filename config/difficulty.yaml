@@ -1,0 +1,69 @@
+levels:
+  "1":
+    cefr: B1
+    reading_text: "High-frequency vocabulary, short simple sentences, FK grade ~7-8"
+    questions_items: "Explicit detail, near-verbatim keys, clearly wrong distractors"
+    writing_speaking: "Concrete everyday situations, one-step requests, direct personal prompts"
+  "2":
+    cefr: B2
+    reading_text: "Moderate academic or campus vocabulary, compound/complex sentences, FK grade ~8-10"
+    questions_items: "Paraphrased details, straightforward inference, familiar contexts"
+    writing_speaking: "Familiar topics, 2-3 straightforward communicative goals"
+  "3":
+    cefr: C1
+    reading_text: "Academic register, nominalisation, FK grade ~10-12 (C1-)"
+    questions_items: "Inference, vocabulary in less common senses, updated-information checks"
+    writing_speaking: "Situations requiring tact (polite refusal, mild complaint) and clear justification"
+  "4":
+    cefr: C1
+    reading_text: "Dense academic prose, hedging, FK grade ~12-14"
+    questions_items: "Multi-sentence inference, rhetorical purpose, plausible true-but-irrelevant distractors"
+    writing_speaking: "Competing goals, formal institutional register, abstract discussion prompts"
+  "5":
+    cefr: C2
+    reading_text: "Abstract argument, concessive structures, low-frequency lexis, FK grade 14+"
+    questions_items: "Subtle distinctions, near-miss distractors (one wrong detail), morphological traps"
+    writing_speaking: "Delicate register (criticising a superior), weighing trade-offs, hypothetical reasoning"
+task_overrides:
+  complete_the_words:
+    "1": "Everyday academic topic, concrete nouns, regular morphology"
+    "2": "Standard textbook prose, common collocations and regular inflections"
+    "3": "Co-referential topic noun renaming, derivational affixes"
+    "4": "Dense hedging, mixed function words and abstract academic lexis"
+    "5": "Morphologically tricky words (-ance/-ence, doubled consonants, irregular forms) and coreference"
+  daily_life:
+    "1": "Direct notices/signs with explicit times and locations"
+    "2": "Straightforward campus emails or menus with paraphrased details"
+    "3": "Multi-part notices/chats; at least 50% at >=3 include updated information or plan changes"
+    "4": "Policy excerpts or multi-turn chats with implicit intent and update traps"
+    "5": "Dense fine-print policies or fast-changing threads with subtle exceptions"
+  academic_passage:
+    "1": "Concrete descriptive exposition with explicit main idea and detail items"
+    "2": "Cause-effect exposition with paraphrased detail and basic inference"
+    "3": "Multi-perspective explanation with rhetorical purpose and reference questions"
+    "4": "Hedged scholarly argument with near-miss distractors altering one detail"
+    "5": "Abstract analytical prose with subtle quantifier/causal reversal near-miss distractors"
+  build_a_sentence:
+    "1": "Simple clauses, basic question formation, direct SVO replies"
+    "2": "Comparatives, gerund/infinitive complements, standard modals"
+    "3": "Embedded questions, passive voice, prepositional verbs, adverb placement"
+    "4": "Reduced relative clauses, indirect speech, modal perfects, conditionals"
+    "5": "Inversion after negative adverbials, cleft sentences, mixed/inverted conditionals (1-2 distractors)"
+  write_email:
+    "1": "Simple informal or routine request with concrete goals"
+    "2": "Standard scheduling or information request to a coworker or campus desk"
+    "3": "Polite refusal or mild complaint requiring tactful framing"
+    "4": "Institutional complaint or exception request balancing firmness and courtesy"
+    "5": "Delicate register (e.g., questioning a superior's decision) with competing constraints"
+  academic_discussion:
+    "1": "Concrete everyday policy question with clear binary trade-offs"
+    "2": "Familiar campus or education policy debate with straightforward examples"
+    "3": "Multi-factor societal or technology debate requiring novel reasoning"
+    "4": "Abstract urban, economic, or ethical dilemma requiring engagement with peers"
+    "5": "Complex policy trade-offs where obvious points are already taken by classmates"
+  interview:
+    "1": "Everyday personal routine topic with concrete Q1-Q4 progression"
+    "2": "Familiar campus/work experience topic with clear opinion prompt"
+    "3": "Community or media habits requiring justified opinion and comparison"
+    "4": "Public policy or institutional prioritisation requiring trade-off reasoning"
+    "5": "Abstract societal evaluation and counterfactual prediction under 45s time pressure"

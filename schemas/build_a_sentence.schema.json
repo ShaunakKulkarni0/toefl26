@@ -1,0 +1,216 @@
+{
+  "$ref": "#/definitions/BuildASentenceItem",
+  "definitions": {
+    "BuildASentenceItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(ctw|rdl|rap|bas|eml|acd|int)-\\d{4}$",
+          "description": "Globally unique item ID matching <prefix>-<4-digit> and its filename."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonic integer content version stored alongside historical attempts."
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+        },
+        "cefr": {
+          "type": "string",
+          "enum": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ],
+          "description": "CEFR proficiency level (A1 through C2)."
+        },
+        "topic": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "campus",
+                "daily_life"
+              ],
+              "description": "Situational domain: academic, campus, or daily_life."
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Specific subject slug in snake_case, e.g. marine_biology or housing."
+            }
+          },
+          "required": [
+            "domain",
+            "subject"
+          ],
+          "additionalProperties": false,
+          "description": "Topic classification used for diversity constraints and diagnostics."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Item-level skill tags from Appendix A."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "original",
+            "llm_generated",
+            "adapted_from_own_material"
+          ],
+          "description": "Provenance of the item; must never contain ETS material."
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Must be true before an item can enter Mock mode or standard practice."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Author identifier, e.g. human or model name."
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Creation date in YYYY-MM-DD ISO format."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional internal author notes, never shown to learners."
+        },
+        "type": {
+          "type": "string",
+          "const": "build_a_sentence",
+          "description": "Discriminator for Build a Sentence items."
+        },
+        "speaker_a": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Speaker A display name."
+            },
+            "line": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Speaker A prompt line (<= 15 words)."
+            }
+          },
+          "required": [
+            "name",
+            "line"
+          ],
+          "additionalProperties": false,
+          "description": "Initiating chat turn from Speaker A."
+        },
+        "speaker_b": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Speaker B display name, typically You."
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "description": "Responder metadata for Speaker B."
+        },
+        "template": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Ordered fixed text fragments and \"_\" slot markers composing Speaker B reply."
+        },
+        "chunks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 2,
+          "description": "Word/phrase chunks shown in the bank (answer union distractors)."
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Canonical ordered list of chunks filling each '_' slot."
+        },
+        "alternate_answers": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Optional alternative valid slot orderings using the same answer chunk multiset."
+        },
+        "distractors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Distractor chunks included in `chunks` (1 in exam default, up to 2 at diff 5)."
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concise grammatical explanation of the correct structure and distractor trap."
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "difficulty",
+        "cefr",
+        "topic",
+        "tags",
+        "source",
+        "reviewed",
+        "author",
+        "created",
+        "type",
+        "speaker_a",
+        "speaker_b",
+        "template",
+        "chunks",
+        "answer",
+        "alternate_answers",
+        "distractors",
+        "explanation"
+      ],
+      "additionalProperties": false,
+      "description": "Writing Build a Sentence item."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

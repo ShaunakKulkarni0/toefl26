@@ -1,0 +1,145 @@
+{
+  "$ref": "#/definitions/CompleteTheWordsItem",
+  "definitions": {
+    "CompleteTheWordsItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(ctw|rdl|rap|bas|eml|acd|int)-\\d{4}$",
+          "description": "Globally unique item ID matching <prefix>-<4-digit> and its filename."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonic integer content version stored alongside historical attempts."
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+        },
+        "cefr": {
+          "type": "string",
+          "enum": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ],
+          "description": "CEFR proficiency level (A1 through C2)."
+        },
+        "topic": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "campus",
+                "daily_life"
+              ],
+              "description": "Situational domain: academic, campus, or daily_life."
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Specific subject slug in snake_case, e.g. marine_biology or housing."
+            }
+          },
+          "required": [
+            "domain",
+            "subject"
+          ],
+          "additionalProperties": false,
+          "description": "Topic classification used for diversity constraints and diagnostics."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Item-level skill tags from Appendix A."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "original",
+            "llm_generated",
+            "adapted_from_own_material"
+          ],
+          "description": "Provenance of the item; must never contain ETS material."
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Must be true before an item can enter Mock mode or standard practice."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Author identifier, e.g. human or model name."
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Creation date in YYYY-MM-DD ISO format."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional internal author notes, never shown to learners."
+        },
+        "type": {
+          "type": "string",
+          "const": "complete_the_words",
+          "description": "Discriminator for Complete the Words reading items."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional title, or null when untitled."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Academic paragraph with 10 gaps marked [[word]] or [[word|alt1|alt2]]; first sentence intact."
+        },
+        "gap_tags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Optional mapping from 0-based gap index (as string) to Appendix A gap tags."
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "difficulty",
+        "cefr",
+        "topic",
+        "tags",
+        "source",
+        "reviewed",
+        "author",
+        "created",
+        "type",
+        "title",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "Reading Complete the Words item with 10 C-test gaps."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

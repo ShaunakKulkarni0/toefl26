@@ -1,0 +1,25 @@
+id: ctw-0003
+type: complete_the_words
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: urban_forestry
+tags: [ctw_content_word, ctw_function_word, ctw_collocation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Street trees play an important role in keeping busy city neighborhoods comfortable during
+  hot summer afternoons. Their [[broad]] leaves [[block]] harsh [[sunlight]] before [[it]]
+  reaches [[dark]] pavement [[and]] brick [[walls]], which [[helps]] keep [[nearby]] sidewalks
+  [[much]] cooler for pedestrians. In addition, deep root systems absorb heavy rainwater
+  after storms, reducing the volume of runoff that enters aging municipal storm drains.
+gap_tags:
+  1: [ctw_collocation]
+  3: [ctw_coreference]
+  5: [ctw_conjunction_linker]
+  7: [ctw_inflection]

@@ -1,0 +1,103 @@
+id: rap-0002
+type: academic_passage
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: botany
+tags: [main_idea, detail, inference, vocabulary_in_context, negative_factual]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Mycorrhizal Networks and Forest Nutrient Exchange"
+passage: |
+  Beneath the floor of a temperate forest lies an intricate web of microscopic fungal filaments known as a mycorrhizal network. Rather than acting as parasites, most forest fungi form mutually beneficial partnerships with the roots of living trees. Because fungal threads are far thinner than tree roots, they can penetrate tiny soil pores to extract water and essential minerals, especially phosphorus and nitrogen, that roots alone cannot reach efficiently.
+
+  In return for supplying scarce nutrients, the fungi receive energy-rich sugars that trees produce through photosynthesis in their sunlit leaves. Botanists once assumed this exchange occurred strictly between an individual tree and its immediate fungal partner. However, isotope-tracing experiments have demonstrated that single fungal colonies frequently link the roots of multiple neighboring trees, creating underground conduits through which carbon and chemical compounds travel from one plant to another.
+
+  This underground sharing becomes especially valuable for young seedlings growing in deep shade beneath a dense canopy. Unable to capture enough sunlight to manufacture all the sugar they need, shaded saplings often receive supplemental carbon transferred from mature canopy trees via shared fungal connections. Soil disturbance from heavy logging equipment can sever these delicate filaments, which helps explain why replanted clear-cuts sometimes grow more slowly than intact forest edges.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "What is the main topic of the passage?"
+    highlight: null
+    options:
+      A: "How underground fungal networks link forest trees and transfer nutrients and carbon"
+      B: "Why parasitic fungi destroy the root systems of mature canopy trees"
+      C: "How heavy logging equipment improves mineral absorption in replanted clear-cuts"
+      D: "Why temperate forests receive less sunlight than tropical rainforests"
+    answer: A
+    explanation: "The passage describes how mycorrhizal fungi partner with tree roots, connect multiple neighboring trees, and transfer supplemental carbon to shaded seedlings."
+    distractor_rationale:
+      B: "Paragraph 1 explicitly notes that most forest fungi form mutually beneficial partnerships rather than acting as parasites."
+      C: "Paragraph 3 explains that heavy logging equipment can sever fungal filaments and slow seedling growth."
+      D: "Tropical rainforests are never mentioned in the passage."
+    tags: [main_idea]
+  - id: q2
+    subtype: vocabulary_in_context
+    stem: 'The word "conduits" in paragraph 2 is closest in meaning to'
+    highlight:
+      start_phrase: "creating underground conduits"
+      end_phrase: "one plant to another."
+    options:
+      A: "barriers"
+      B: "nutrients"
+      C: "channels"
+      D: "experiments"
+    answer: C
+    explanation: "In the phrase 'creating underground conduits through which carbon and chemical compounds travel,' conduits refers to channels or pathways for movement."
+    distractor_rationale:
+      A: "Barriers block movement, whereas carbon and compounds travel through these structures."
+      B: "Nutrients are substances being transported, not the pathways connecting the plants."
+      D: "Experiments are the research methods used by botanists, not the fungal links themselves."
+    tags: [vocabulary_in_context]
+  - id: q3
+    subtype: detail
+    stem: "According to paragraph 1, why can fungal filaments gather minerals more effectively than tree roots alone?"
+    highlight: null
+    options:
+      A: "They generate sugars directly inside dark soil layers."
+      B: "They replace the tree's leaves during winter months."
+      C: "They dissolve solid bedrock faster than rainwater."
+      D: "They are narrow enough to reach into tiny soil pores."
+    answer: D
+    explanation: "Paragraph 1 states that fungal threads are far thinner than tree roots, allowing them to penetrate tiny soil pores to extract water, phosphorus, and nitrogen."
+    distractor_rationale:
+      A: "Trees produce sugars in sunlit leaves via photosynthesis, not fungi in the soil."
+      B: "Winter months and leaf replacement are not mentioned."
+      C: "Bedrock dissolution is not discussed in paragraph 1."
+    tags: [detail]
+  - id: q4
+    subtype: negative_factual
+    stem: "According to paragraph 3, all of the following are true about shaded seedlings and fungal networks EXCEPT"
+    highlight: null
+    options:
+      A: "Shaded saplings often cannot photosynthesize all the sugar they need."
+      B: "Mature canopy trees block fungal filaments from reaching young roots."
+      C: "Supplemental carbon can move from mature trees to seedlings underground."
+      D: "Heavy logging machinery can break delicate fungal threads in the soil."
+    answer: B
+    explanation: "Paragraph 3 states that mature canopy trees transfer supplemental carbon to shaded saplings via shared fungal connections rather than blocking them."
+    distractor_rationale:
+      A: "Paragraph 3 notes shaded seedlings cannot capture enough sunlight to make all needed sugar."
+      C: "Supplemental carbon from mature canopy trees travels through shared fungal connections."
+      D: "Paragraph 3 explicitly warns that heavy logging equipment can sever these delicate filaments."
+    tags: [negative_factual]
+  - id: q5
+    subtype: inference
+    stem: "What did the isotope-tracing experiments described in paragraph 2 reveal to botanists?"
+    highlight: null
+    options:
+      A: "A single fungal colony can connect several neighboring trees rather than just one."
+      B: "Individual trees store all their photosynthetic sugars exclusively in their upper leaves."
+      C: "Fungal partners stop supplying phosphorus once a tree reaches canopy height."
+      D: "Chemical compounds only move underground during severe droughts."
+    answer: A
+    explanation: "Botanists previously assumed the exchange happened strictly between one tree and its immediate fungal partner, until isotope tracing showed single colonies link multiple neighboring trees."
+    distractor_rationale:
+      B: "Trees transfer sugars downward to fungi and neighboring plants, not strictly storing them in leaves."
+      C: "No halt in phosphorus supply at canopy height is mentioned."
+      D: "Droughts are never mentioned in the passage."
+    tags: [inference]

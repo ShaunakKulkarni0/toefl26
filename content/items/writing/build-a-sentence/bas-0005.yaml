@@ -1,0 +1,40 @@
+id: bas-0005
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: art_history
+tags: [bas_reduced_relative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Elena"
+  line: "Which sculpture in the courtyard was donated by alumni?"
+speaker_b:
+  name: "You"
+template:
+  - "The bronze statue"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "was their gift."
+chunks:
+  - "fountain"
+  - "stood"
+  - "near"
+  - "standing"
+  - "the"
+answer:
+  - "standing"
+  - "near"
+  - "the"
+  - "fountain"
+alternate_answers: []
+distractors:
+  - "stood"
+explanation: "A reduced active relative clause ('that stands near the fountain') uses the present participle 'standing'; using finite past 'stood' creates a double-verb error before 'was'."

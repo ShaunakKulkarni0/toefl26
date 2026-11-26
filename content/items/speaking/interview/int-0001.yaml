@@ -1,0 +1,46 @@
+id: int-0001
+type: interview
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: public_libraries
+tags: [int_personal, int_experience, int_opinion, int_societal]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are participating in a community research interview about how residents use local
+  public libraries and neighborhood learning spaces today. The interviewer will ask you
+  four short questions, one at a time, and you will have 45 seconds to answer each.
+interviewer:
+  name: "Ms. Rivera"
+questions:
+  - n: 1
+    function: personal
+    text: "To begin, how often do you visit a public library or similar quiet study space, and what do you usually go there to do?"
+  - n: 2
+    function: experience
+    text: "Could you describe a memorable time when a public library resource, event, or staff member helped you solve a practical or academic problem?"
+  - n: 3
+    function: opinion
+    text: "Some library boards want to replace part of their physical book shelves with digital media studios and coworking rooms. Do you think that is a good direction? Why or why not?"
+  - n: 4
+    function: societal
+    text: "Looking ahead ten years, how do you think the civic role of public libraries will change for cities and underserved neighborhoods?"
+response_time_s: 45
+grading_notes: >
+  Evaluate four 45-second spontaneous spoken turns across task progression:
+  Q1 (personal): clear description of personal library/study habits with concrete routines
+  rather than generic filler.
+  Q2 (experience): coherent past-tense narrative recounting a specific problem, resource or
+  staff assistance, and outcome.
+  Q3 (opinion): clear stance on balancing physical collections versus digital media/coworking
+  spaces, supported by at least two specific reasons or trade-offs.
+  Q4 (societal): broader civic perspective addressing community access, digital literacy,
+  social equity, or changing urban needs over the next decade.
+  Reward natural prosody, minimal hesitation/fillers, accurate tense shifts (present habit ->
+  past narrative -> conditional/argumentative -> future projection), and C1 lexical precision
+  without memorized template phrases.

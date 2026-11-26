@@ -1,0 +1,221 @@
+{
+  "$ref": "#/definitions/AcademicDiscussionItem",
+  "definitions": {
+    "AcademicDiscussionItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(ctw|rdl|rap|bas|eml|acd|int)-\\d{4}$",
+          "description": "Globally unique item ID matching <prefix>-<4-digit> and its filename."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonic integer content version stored alongside historical attempts."
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+        },
+        "cefr": {
+          "type": "string",
+          "enum": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ],
+          "description": "CEFR proficiency level (A1 through C2)."
+        },
+        "topic": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "campus",
+                "daily_life"
+              ],
+              "description": "Situational domain: academic, campus, or daily_life."
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Specific subject slug in snake_case, e.g. marine_biology or housing."
+            }
+          },
+          "required": [
+            "domain",
+            "subject"
+          ],
+          "additionalProperties": false,
+          "description": "Topic classification used for diversity constraints and diagnostics."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Item-level skill tags from Appendix A."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "original",
+            "llm_generated",
+            "adapted_from_own_material"
+          ],
+          "description": "Provenance of the item; must never contain ETS material."
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Must be true before an item can enter Mock mode or standard practice."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Author identifier, e.g. human or model name."
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Creation date in YYYY-MM-DD ISO format."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional internal author notes, never shown to learners."
+        },
+        "type": {
+          "type": "string",
+          "const": "academic_discussion",
+          "description": "Discriminator for Write for an Academic Discussion prompts."
+        },
+        "course": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Course title header."
+        },
+        "professor": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Professor name."
+            },
+            "post": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Professor prompt ending in a discussion question."
+            }
+          },
+          "required": [
+            "name",
+            "post"
+          ],
+          "additionalProperties": false,
+          "description": "Professor prompt block."
+        },
+        "students": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "post": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name",
+                "post"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "post": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name",
+                "post"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Exactly two classmate posts presenting contrasting viewpoints."
+        },
+        "min_words": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Minimum recommended word count shown to the learner (default 100)."
+        },
+        "time_limit_s": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Task timer in seconds (default 600 = 10 minutes)."
+        },
+        "grading_notes": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Item-specific scoring guidance passed to the AI rater."
+        },
+        "ideas_already_used": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Claims already raised by students, used by grader novelty check."
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "difficulty",
+        "cefr",
+        "topic",
+        "tags",
+        "source",
+        "reviewed",
+        "author",
+        "created",
+        "type",
+        "course",
+        "professor",
+        "students",
+        "min_words",
+        "time_limit_s",
+        "grading_notes",
+        "ideas_already_used"
+      ],
+      "additionalProperties": false,
+      "description": "Writing Academic Discussion prompt."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

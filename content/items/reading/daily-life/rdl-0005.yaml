@@ -1,0 +1,57 @@
+id: rdl-0005
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: transit_policy
+tags: [detail, inference, negative_factual, trap_near_miss]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: policy
+  render:
+    title: "MetroBike Pass: Peak-Hour Overuse Fee"
+    body: >
+      Monthly pass holders enjoy unlimited 45-minute rides on standard bicycles at no extra
+      charge. Rides exceeding 45 minutes incur a $2 fee per additional 15-minute block.
+      Electric-assist bicycles remain available to pass holders at a discounted unlock rate
+      of $1.00 per trip, regardless of duration under 45 minutes.
+    footer: "Docking a bike resets the trip timer immediately."
+  word_count: 58
+questions:
+  - id: q1
+    subtype: inference
+    stem: "How can a monthly pass holder take a 60-minute trip on a standard bike without paying extra fees?"
+    options:
+      A: "By docking the bicycle before 45 minutes and checking out another"
+      B: "By switching to an electric-assist bike halfway through"
+      C: "By paying a flat $1.00 unlock fee at the start"
+      D: "By riding only during off-peak weekend hours"
+    answer: A
+    explanation: "Docking a bike resets the 45-minute timer immediately, avoiding the overtime charge."
+    distractor_rationale:
+      B: "Electric-assist bikes charge a $1.00 unlock rate per trip."
+      C: "The $1.00 unlock fee applies to e-bikes, not standard bikes."
+      D: "Despite the title, no off-peak exemption is stated in the policy."
+    tags: [inference]
+  - id: q2
+    subtype: detail
+    stem: "What does a pass holder pay for a 30-minute ride on an electric-assist bicycle?"
+    options:
+      A: "$0.00"
+      B: "$1.00"
+      C: "$2.00"
+      D: "$3.00"
+    answer: B
+    explanation: "Pass holders pay a discounted $1.00 unlock rate per trip on electric-assist bicycles under 45 minutes."
+    distractor_rationale:
+      A: "Only standard bicycles are free for rides under 45 minutes."
+      C: "$2.00 is the overtime penalty per 15-minute block after 45 minutes."
+      D: "No $3.00 charge applies under 45 minutes."
+    tags: [detail]

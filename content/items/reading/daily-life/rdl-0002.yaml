@@ -1,0 +1,82 @@
+id: rdl-0002
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: volunteer_coordination
+tags: [detail, inference, next_action, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    participants: ["Maya", "Jonas", "Elena"]
+    messages:
+      - from: Maya
+        time: "09:15"
+        text: "Morning everyone! Book sorting starts at 10 AM in Hall B as planned."
+      - from: Jonas
+        time: "09:22"
+        text: "Great, I'll bring the donation boxes. Should we use the side loading door?"
+      - from: Elena
+        time: "09:28"
+        text: "Wait, facilities just called. Hall B's floor wax isn't dry yet, so they moved us to Room 204 upstairs."
+      - from: Maya
+        time: "09:31"
+        text: "Thanks for catching that, Elena! Also push the start back to 10:30 so nobody rushes with the elevator."
+      - from: Jonas
+        time: "09:34"
+        text: "Got it—10:30 in Room 204. I'll leave the heavy boxes in my car until 10:15."
+  word_count: 83
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Where and when will the book sorting actually begin?"
+    options:
+      A: "In Hall B at 10:00 AM"
+      B: "In Room 204 at 10:00 AM"
+      C: "In Hall B at 10:30 AM"
+      D: "In Room 204 at 10:30 AM"
+    answer: D
+    explanation: "Elena updates the location to Room 204, and Maya changes the start time to 10:30 AM."
+    distractor_rationale:
+      A: "Both Hall B and 10:00 AM are outdated details from the first message."
+      B: "Room 204 is right, but Maya pushed the start back to 10:30."
+      C: "10:30 is right, but Hall B is unusable due to wet floor wax."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: inference
+    stem: "Why does Maya delay the start time by thirty minutes?"
+    options:
+      A: "Because the donation boxes will arrive late"
+      B: "To give volunteers extra time to carry items upstairs"
+      C: "Because Elena cannot reach the building until 10:30"
+      D: "To wait for the floor wax in Hall B to finish drying"
+    answer: B
+    explanation: "Moving upstairs to Room 204 requires using the elevator, and Maya delays the start so nobody rushes with it."
+    distractor_rationale:
+      A: "Jonas already has the boxes and is simply keeping them in his car until 10:15."
+      C: "Elena does not mention being late."
+      D: "They switched rooms rather than waiting for Hall B to dry."
+    tags: [inference]
+  - id: q3
+    subtype: next_action
+    stem: "What will Jonas most likely do around 10:15 AM?"
+    options:
+      A: "Unload the donation boxes from his car"
+      B: "Check whether the side loading door is unlocked"
+      C: "Help facilities finish waxing Hall B"
+      D: "Reschedule the sorting event for tomorrow"
+    answer: A
+    explanation: "Jonas says he will leave the heavy boxes in his car until 10:15 before bringing them up for the 10:30 start."
+    distractor_rationale:
+      B: "The side door inquiry applied to Hall B before the room changed."
+      C: "Facilities staff, not Jonas, are handling Hall B."
+      D: "The event is still happening today at 10:30."
+    tags: [next_action]

@@ -1,0 +1,40 @@
+id: bas-0007
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: research_methods
+tags: [bas_inversion]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Dr. Lin"
+  line: "Were the control variables consistent across both experimental trials?"
+speaker_b:
+  name: "You"
+template:
+  - "Not only"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "but the sensors also drifted."
+chunks:
+  - "temperatures"
+  - "did"
+  - "fluctuated"
+  - "fluctuate,"
+  - "the baseline"
+answer:
+  - "did"
+  - "the baseline"
+  - "temperatures"
+  - "fluctuate,"
+alternate_answers: []
+distractors:
+  - "fluctuated"
+explanation: "Fronted negative adverbials such as 'Not only' trigger subject-auxiliary inversion with 'did' + base verb ('did the baseline temperatures fluctuate'); 'fluctuated' cannot follow 'did' or stand uninverted here."

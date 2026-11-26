@@ -1,0 +1,8 @@
+.next/
+node_modules/
+data/
+schemas/
+coverage/
+package-lock.json
+AGENTS.md
+BUILD.md

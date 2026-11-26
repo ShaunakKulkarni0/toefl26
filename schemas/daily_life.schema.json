@@ -1,0 +1,493 @@
+{
+  "$ref": "#/definitions/DailyLifeItem",
+  "definitions": {
+    "DailyLifeItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(ctw|rdl|rap|bas|eml|acd|int)-\\d{4}$",
+          "description": "Globally unique item ID matching <prefix>-<4-digit> and its filename."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonic integer content version stored alongside historical attempts."
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Difficulty level from 1 (B1) to 5 (C2 top of adaptive range)."
+        },
+        "cefr": {
+          "type": "string",
+          "enum": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ],
+          "description": "CEFR proficiency level (A1 through C2)."
+        },
+        "topic": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string",
+              "enum": [
+                "academic",
+                "campus",
+                "daily_life"
+              ],
+              "description": "Situational domain: academic, campus, or daily_life."
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Specific subject slug in snake_case, e.g. marine_biology or housing."
+            }
+          },
+          "required": [
+            "domain",
+            "subject"
+          ],
+          "additionalProperties": false,
+          "description": "Topic classification used for diversity constraints and diagnostics."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Item-level skill tags from Appendix A."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "original",
+            "llm_generated",
+            "adapted_from_own_material"
+          ],
+          "description": "Provenance of the item; must never contain ETS material."
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "Must be true before an item can enter Mock mode or standard practice."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Author identifier, e.g. human or model name."
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Creation date in YYYY-MM-DD ISO format."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional internal author notes, never shown to learners."
+        },
+        "type": {
+          "type": "string",
+          "const": "daily_life",
+          "description": "Discriminator for Read in Daily Life items."
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "short",
+            "long",
+            "text_chain"
+          ],
+          "description": "short (2 Qs), long (3 Qs), or text_chain (3 Qs)."
+        },
+        "time_limit_s": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Default practice timer in seconds (short 90, long 180, text_chain 180)."
+        },
+        "stimulus": {
+          "type": "object",
+          "properties": {
+            "genre": {
+              "type": "string",
+              "enum": [
+                "email",
+                "notice",
+                "sign",
+                "menu",
+                "flyer",
+                "ad",
+                "schedule",
+                "webpage",
+                "social_post",
+                "text_chain",
+                "form",
+                "label",
+                "policy"
+              ],
+              "description": "Visual presentation genre for a Read in Daily Life stimulus."
+            },
+            "render": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "Optional card/document/page heading."
+                },
+                "subtitle": {
+                  "type": "string",
+                  "description": "Optional subheading or organization line."
+                },
+                "from": {
+                  "type": "string",
+                  "description": "Sender line for email/social_post."
+                },
+                "to": {
+                  "type": "string",
+                  "description": "Recipient line for email."
+                },
+                "subject": {
+                  "type": "string",
+                  "description": "Subject line for email/notice."
+                },
+                "date": {
+                  "type": "string",
+                  "description": "Date or posted timestamp."
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Main prose body or paragraphs."
+                },
+                "bullets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Bulleted points, rules, or highlights."
+                },
+                "footer": {
+                  "type": "string",
+                  "description": "Fine print, contact line, or effective date."
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Chat participant names for text_chain."
+                },
+                "messages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Sender display name."
+                      },
+                      "time": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Message timestamp string, e.g. 18:02."
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Message body text."
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "time",
+                      "text"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Single message bubble in a text_chain stimulus."
+                  },
+                  "description": "Ordered chat messages for text_chain."
+                },
+                "headers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Column headers for schedule tables."
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "Table rows for schedule stimuli."
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "heading": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Section heading."
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "detail": {
+                              "type": "string"
+                            },
+                            "price": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "heading",
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Categorized entries for menus or structured directories."
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Key-value fields for forms, receipts, or product labels."
+                }
+              },
+              "additionalProperties": false,
+              "description": "Genre-specific structured content rendered into a realistic stimulus card."
+            },
+            "word_count": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Declared stimulus word count; validator verifies within 10%."
+            }
+          },
+          "required": [
+            "genre",
+            "render",
+            "word_count"
+          ],
+          "additionalProperties": false,
+          "description": "Stimulus card data and declared word count."
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Question ID unique within the item, e.g. q1."
+              },
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "main_idea",
+                  "detail",
+                  "negative_factual",
+                  "vocabulary_in_context",
+                  "reference",
+                  "inference",
+                  "rhetorical_purpose",
+                  "sentence_function",
+                  "paraphrase",
+                  "purpose",
+                  "audience",
+                  "tone_attitude",
+                  "prediction",
+                  "next_action",
+                  "scanning"
+                ],
+                "description": "Reading multiple-choice question subtype from Appendix A."
+              },
+              "stem": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Question prompt shown to the learner."
+              },
+              "highlight": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "start_phrase": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Exact starting phrase appearing verbatim in the passage."
+                      },
+                      "end_phrase": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Exact ending phrase appearing verbatim at or after start_phrase."
+                      }
+                    },
+                    "required": [
+                      "start_phrase",
+                      "end_phrase"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Optional passage span highlighted when this question is active."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional span in the passage/stimulus to highlight for this question."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "A": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Option A text."
+                  },
+                  "B": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Option B text."
+                  },
+                  "C": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Option C text."
+                  },
+                  "D": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Option D text."
+                  }
+                },
+                "required": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "additionalProperties": false,
+                "description": "Four distinct answer choices labelled A through D."
+              },
+              "answer": {
+                "type": "string",
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "description": "Correct option key (A, B, C, or D)."
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Concise 1-3 sentence explanation of why the key is correct."
+              },
+              "distractor_rationale": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "propertyNames": {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ]
+                },
+                "description": "Explanation of why each incorrect option (distractor) is wrong."
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Optional question-level skill and trap tags from Appendix A."
+              }
+            },
+            "required": [
+              "id",
+              "subtype",
+              "stem",
+              "options",
+              "answer",
+              "explanation",
+              "distractor_rationale"
+            ],
+            "additionalProperties": false,
+            "description": "Four-option multiple-choice reading question with full rationales."
+          },
+          "minItems": 2,
+          "maxItems": 3,
+          "description": "2 questions for short variant, 3 questions for long/text_chain."
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "difficulty",
+        "cefr",
+        "topic",
+        "tags",
+        "source",
+        "reviewed",
+        "author",
+        "created",
+        "type",
+        "variant",
+        "time_limit_s",
+        "stimulus",
+        "questions"
+      ],
+      "additionalProperties": false,
+      "description": "Read in Daily Life item set."
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,52 @@
+id: default
+section_order: [reading, writing, speaking]
+reading:
+  navigation:
+    within_module: free
+    across_modules: forward_only
+  modules:
+    router:
+      time_limit_s: 1080
+      composition:
+        - { type: complete_the_words, count: 2 }
+        - { type: daily_life, variants: [short], count: 1 }
+        - { type: daily_life, variants: [long, text_chain], count: 1 }
+        - { type: academic_passage, questions: 5, count: 1 }
+    stage2:
+      time_limit_s: 720
+      composition:
+        - { type: complete_the_words, count: 1 }
+        - { type: daily_life, variants: [short], count: 1 }
+        - { type: daily_life, variants: [long, text_chain], count: 1 }
+        - { type: academic_passage, questions: 5, count: 1 }
+  task_order_within_module: [complete_the_words, daily_life, academic_passage]
+writing:
+  tasks:
+    - { type: build_a_sentence, count: 10, time_limit_s: 350 }
+    - { type: write_email, count: 1, time_limit_s: 420 }
+    - { type: academic_discussion, count: 1, time_limit_s: 600 }
+speaking:
+  mic_check: true
+  tasks:
+    - type: interview
+      count: 1
+      questions: 4
+      response_time_s: 45
+      prep_time_s: 0
+      reading_window:
+        min_s: 4
+        max_s: 10
+        words_per_second: 3
+practice_defaults:
+  complete_the_words_s: 165
+  daily_life_short_s: 90
+  daily_life_long_s: 180
+  daily_life_text_chain_s: 180
+  academic_passage_s: 300
+  build_a_sentence_s: 35
+  write_email_s: 420
+  academic_discussion_s: 600
+  interview_per_question_s: 45
+  email_target_words: [120, 150]
+  email_target_sentences: [7, 12]
+breaks: []

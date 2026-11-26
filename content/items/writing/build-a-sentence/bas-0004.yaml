@@ -1,0 +1,43 @@
+id: bas-0004
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: travel
+tags: [bas_modal_perfect]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Devon"
+  line: "Why is the commuter train platform completely empty right now?"
+speaker_b:
+  name: "You"
+template:
+  - "The express train"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "before"
+  - "departed"
+  - "has"
+  - "we arrived"
+  - "must"
+  - "have"
+answer:
+  - "must"
+  - "have"
+  - "departed"
+  - "before"
+  - "we arrived"
+alternate_answers: []
+distractors:
+  - "has"
+explanation: "Past logical deduction requires a modal followed by the bare infinitive 'have' and a past participle ('must have departed'); 'must has' is ungrammatical."
