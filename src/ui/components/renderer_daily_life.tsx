@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import { ChevronLeft, ChevronRight, Globe } from "lucide-react";
-import type {
-  DailyLifeGenre,
-  DailyLifeItem,
-  DailyLifeRender,
-  McqOptionKey,
-  McqQuestion,
+import {
+  getSkillTagMeta,
+  type DailyLifeGenre,
+  type DailyLifeItem,
+  type DailyLifeRender,
+  type McqOptionKey,
+  type McqQuestion,
 } from "@/core";
 import { EXAM_LAYOUT_CONFIG } from "@/ui/exam/layout_config";
 
@@ -22,6 +23,7 @@ export interface DailyLifeRendererProps {
   showFeedback?: boolean;
   mode?: "mock" | "practice";
   showDirections?: boolean;
+  showStepArrows?: boolean;
 }
 
 const OPTION_KEYS: readonly McqOptionKey[] = ["A", "B", "C", "D"];
@@ -531,6 +533,7 @@ export function DailyLifeRenderer({
   showFeedback = false,
   mode = "practice",
   showDirections = true,
+  showStepArrows = true,
 }: DailyLifeRendererProps) {
   const [internalIndex, setInternalIndex] = useState(0);
   const [mobileStimulusOpen, setMobileStimulusOpen] = useState(true);
@@ -718,19 +721,21 @@ export function DailyLifeRenderer({
                 Question {resolvedIndex + 1} of {item.questions.length}
               </span>
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={resolvedIndex === 0}
-                  onClick={() => handleIndexChange(resolvedIndex - 1)}
-                  aria-label="Previous question"
-                  className={
-                    "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
-                    "border-[var(--exam-panel-border,var(--border-subtle))] " +
-                    "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  }
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {showStepArrows ? (
+                  <button
+                    type="button"
+                    disabled={resolvedIndex === 0}
+                    onClick={() => handleIndexChange(resolvedIndex - 1)}
+                    aria-label="Previous question"
+                    className={
+                      "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
+                      "border-[var(--exam-panel-border,var(--border-subtle))] " +
+                      "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    }
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
                 {item.questions.map((q, idx) => {
                   const isActive = idx === resolvedIndex;
                   const qChoice = answers[q.id] ?? null;
@@ -769,19 +774,21 @@ export function DailyLifeRenderer({
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  disabled={resolvedIndex === maxIdx}
-                  onClick={() => handleIndexChange(resolvedIndex + 1)}
-                  aria-label="Next question"
-                  className={
-                    "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
-                    "border-[var(--exam-panel-border,var(--border-subtle))] " +
-                    "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  }
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {showStepArrows ? (
+                  <button
+                    type="button"
+                    disabled={resolvedIndex === maxIdx}
+                    onClick={() => handleIndexChange(resolvedIndex + 1)}
+                    aria-label="Next question"
+                    className={
+                      "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
+                      "border-[var(--exam-panel-border,var(--border-subtle))] " +
+                      "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    }
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
             </nav>
           ) : null}
@@ -887,19 +894,23 @@ export function DailyLifeRenderer({
 
                 {skillTags.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
-                    {skillTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={
-                          "rounded-[4px] border " +
-                          "border-[var(--exam-panel-border,var(--border-subtle))] " +
-                          "bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium " +
-                          "text-[var(--exam-text-muted,var(--text-secondary))]"
-                        }
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                    {skillTags.map((tag) => {
+                      const meta = getSkillTagMeta(tag);
+                      return (
+                        <span
+                          key={tag}
+                          title={meta.description}
+                          className={
+                            "rounded-[4px] border " +
+                            "border-[var(--exam-panel-border,var(--border-subtle))] " +
+                            "bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium " +
+                            "text-[var(--exam-text-muted,var(--text-secondary))]"
+                          }
+                        >
+                          {meta.label}
+                        </span>
+                      );
+                    })}
                   </div>
                 ) : null}
               </div>

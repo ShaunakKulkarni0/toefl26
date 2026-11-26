@@ -18,12 +18,29 @@ const gradeRequestSchema = z.object({
   itemId: z.string().min(1),
   taskType: z.enum(["write_email", "academic_discussion", "interview"]),
   questionId: z.string().nullable().optional(),
+  questionNumber: z.number().int().min(1).max(4).optional(),
   answer: z.unknown().optional(),
+  responseText: z.string().optional(),
   transcript: z.string().optional(),
-  timeMs: z.number().int().min(0).default(0),
+  timeMs: z.number().int().min(0).optional(),
+  timeUsedMs: z.number().int().min(0).optional(),
+  durationMs: z.number().int().min(0).optional(),
   changes: z.number().int().min(0).default(0),
-  origin: z.enum(["app", "external"]).default("app"),
+  origin: z.enum(["app", "external", "practice"]).default("app"),
 });
+
+function extractTextAnswer(rawAnswer: unknown, fallbackText: string | undefined): string {
+  if (typeof rawAnswer === "string") {
+    return rawAnswer;
+  }
+  if (rawAnswer && typeof rawAnswer === "object" && "text" in rawAnswer) {
+    const candidate = (rawAnswer as { text?: unknown }).text;
+    if (typeof candidate === "string") {
+      return candidate;
+    }
+  }
+  return fallbackText ?? "";
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
@@ -35,6 +52,33 @@ export async function POST(request: Request): Promise<NextResponse> {
     const item = index.itemsById.get(body.itemId);
     if (!item) {
       return jsonError(404, `Item not found: ${body.itemId}`);
+    }
+
+    const resolvedTimeMs = body.timeMs ?? body.timeUsedMs ?? body.durationMs ?? 0;
+    const resolvedQuestionId =
+      body.questionId ?? (body.questionNumber ? `q${body.questionNumber}` : null);
+    const normalizedOrigin: "app" | "external" = body.origin === "external" ? "external" : "app";
+
+    let payloadAnswer: unknown;
+    if (body.taskType === "interview") {
+      const qN =
+        body.questionNumber ??
+        (resolvedQuestionId ? Number(resolvedQuestionId.replace(/^q/, "")) || 1 : 1);
+      const transcript =
+        body.transcript ??
+        body.responseText ??
+        (typeof body.answer === "string" ? body.answer : "");
+      payloadAnswer = {
+        transcript,
+        questionN: qN,
+        durationMs: resolvedTimeMs,
+      };
+    } else {
+      const textAnswer = extractTextAnswer(body.answer, body.responseText);
+      if (textAnswer.trim().length === 0) {
+        return jsonError(400, "Please write a response before grading.");
+      }
+      payloadAnswer = textAnswer;
     }
 
     let sessionId = body.sessionId;
@@ -51,14 +95,6 @@ export async function POST(request: Request): Promise<NextResponse> {
       sessionId = created.id;
     }
 
-    const payloadAnswer =
-      body.taskType === "interview"
-        ? {
-            transcript: body.transcript ?? (typeof body.answer === "string" ? body.answer : ""),
-            questionN: body.questionId ? Number(body.questionId.replace(/^q/, "")) || 1 : 1,
-          }
-        : (body.answer ?? "");
-
     const contentHash = hashStringDeterministic(JSON.stringify(item));
     const response = repo.upsertResponse({
       sessionId,
@@ -66,22 +102,26 @@ export async function POST(request: Request): Promise<NextResponse> {
       itemVersion: item.version ?? 1,
       contentHash,
       taskType: body.taskType,
-      questionId: body.questionId ?? null,
+      questionId: resolvedQuestionId,
       answerJson: JSON.stringify(payloadAnswer),
-      timeMs: body.timeMs,
+      timeMs: resolvedTimeMs,
       changes: body.changes,
-      origin: body.origin,
+      origin: normalizedOrigin,
     });
 
     const gradeRow = await gradeSingleResponse({ repo, index, response });
+    const result = safeJsonParse(gradeRow.resultJson, null);
 
     return NextResponse.json({
       sessionId,
       responseId: response.id,
       gradeId: gradeRow.id,
       status: gradeRow.status,
-      result: safeJsonParse(gradeRow.resultJson, null),
+      result,
       errorMessage: gradeRow.errorMessage,
+      ...(gradeRow.status === "failed"
+        ? { error: gradeRow.errorMessage ?? "Grading failed" }
+        : {}),
     });
   } catch (err) {
     return handleApiError(err);

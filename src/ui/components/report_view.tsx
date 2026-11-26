@@ -13,7 +13,14 @@ import {
   Printer,
   XCircle,
 } from "lucide-react";
-import type { Item, MockPlan, MockScoreReport, PracticeRecommendation, ReadingItem } from "@/core";
+import {
+  getSkillTagMeta,
+  type Item,
+  type MockPlan,
+  type MockScoreReport,
+  type PracticeRecommendation,
+  type ReadingItem,
+} from "@/core";
 import { AnnotatedResponseWidget } from "@/ui/components/widget_annotated_response";
 
 /** Props for the Mock Score Report component. */
@@ -226,7 +233,10 @@ function deriveReadingSubtype(
   const tags = Array.from(tagSet);
   const modLabel = moduleName === "router" ? "Module 1" : "Module 2";
   if (tags.length > 0) {
-    return `${modLabel} · ${tags.slice(0, 2).join(", ")}`;
+    return `${modLabel} · ${tags
+      .slice(0, 2)
+      .map((t) => getSkillTagMeta(t).label)
+      .join(", ")}`;
   }
   return modLabel;
 }
@@ -839,12 +849,19 @@ export function ReportView({ sessionId }: ReportViewProps) {
                                               </span>
                                               {d.tags.length > 0 && (
                                                 <span
+                                                  title={d.tags
+                                                    .map((t) => getSkillTagMeta(t).description)
+                                                    .join(" ")}
                                                   className={[
                                                     "ml-2 text-[10px]",
                                                     "text-[var(--text-secondary)]",
                                                   ].join(" ")}
                                                 >
-                                                  [{d.tags.join(", ")}]
+                                                  [
+                                                  {d.tags
+                                                    .map((t) => getSkillTagMeta(t).label)
+                                                    .join(", ")}
+                                                  ]
                                                 </span>
                                               )}
                                             </div>

@@ -4,7 +4,11 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Item, TaskType } from "@/core";
 import { PracticeRunner } from "@/ui/components/practice_runner";
-import { PracticeSetup, type PracticeConfig } from "@/ui/components/practice_setup";
+import {
+  PracticeSetup,
+  type PracticeConfig,
+  type PracticeProgressSummary,
+} from "@/ui/components/practice_setup";
 
 interface PracticeBootstrapPayload {
   items?: Item[];
@@ -16,6 +20,7 @@ interface PracticeBootstrapPayload {
   };
   recentlySeenIds?: string[];
   weakTags?: string[];
+  progress?: PracticeProgressSummary;
   sessionId?: string;
 }
 
@@ -32,6 +37,7 @@ function PracticePageInner() {
   const [readingWindowConfig, setReadingWindowConfig] = useState(DEFAULT_READING_WINDOW);
   const [recentlySeenIds, setRecentlySeenIds] = useState<string[]>([]);
   const [weakTags, setWeakTags] = useState<string[]>([]);
+  const [progress, setProgress] = useState<PracticeProgressSummary | undefined>(undefined);
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -49,7 +55,7 @@ function PracticePageInner() {
       setLoading(true);
       setLoadError(null);
       try {
-        const res = await fetch("/api/practice/items");
+        const res = await fetch("/api/practice/items", { cache: "no-store" });
         if (!res.ok) {
           throw new Error(`Failed to load practice items (${res.status})`);
         }
@@ -61,6 +67,7 @@ function PracticePageInner() {
           setReadingWindowConfig(DEFAULT_READING_WINDOW);
           setRecentlySeenIds([]);
           setWeakTags([]);
+          setProgress(undefined);
           setSessionId(undefined);
         } else {
           setItems(data.items ?? []);
@@ -72,6 +79,7 @@ function PracticePageInner() {
           );
           setRecentlySeenIds(data.recentlySeenIds ?? []);
           setWeakTags(data.weakTags ?? []);
+          setProgress(data.progress);
           setSessionId(data.sessionId);
         }
       } catch (err) {
@@ -95,19 +103,19 @@ function PracticePageInner() {
     count: searchParams.get("count") ?? undefined,
   };
 
-  if (loading) {
+  if (loading && items.length === 0) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <div className="py-6">
         <p role="status" className="text-sm text-[var(--text-secondary)]">
-          Loading practice item bank...
+          Loading practice hub...
         </p>
-      </main>
+      </div>
     );
   }
 
-  if (loadError) {
+  if (loadError && items.length === 0) {
     return (
-      <main className="mx-auto max-w-4xl space-y-3 px-4 py-10">
+      <div className="space-y-3 py-6">
         <p role="alert" className="text-sm font-medium text-[#B3261E]">
           {loadError}
         </p>
@@ -122,7 +130,7 @@ function PracticePageInner() {
         >
           Retry
         </button>
-      </main>
+      </div>
     );
   }
 
@@ -135,37 +143,39 @@ function PracticePageInner() {
         strategyMarkdown={strategies}
         readingWindowConfig={readingWindowConfig}
         sessionId={sessionId}
-        onExit={() => setActiveRun(null)}
+        onExit={() => {
+          setActiveRun(null);
+          setReloadTick((prev) => prev + 1);
+        }}
       />
     );
   }
 
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] px-4 py-8">
-      <PracticeSetup
-        allItems={items}
-        recentlySeenIds={recentlySeenIds}
-        weakTags={weakTags}
-        initialQuery={initialQuery}
-        onStartPractice={(selectedItems, config) => setActiveRun({ items: selectedItems, config })}
-      />
-    </main>
+    <PracticeSetup
+      allItems={items}
+      recentlySeenIds={recentlySeenIds}
+      weakTags={weakTags}
+      progress={progress}
+      initialQuery={initialQuery}
+      onStartPractice={(selectedItems, config) => setActiveRun({ items: selectedItems, config })}
+    />
   );
 }
 
 /**
  * Practice Mode route (`/practice`) supporting query-param prefill
- * (`?type=...&difficulty=...&tag=...&count=...`), setup, and runner execution.
+ * (`?type=...&difficulty=...&tag=...&count=...`), section-separated setup, and exam-faithful runner.
  */
 export default function PracticePage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-4xl px-4 py-10">
+        <div className="py-6">
           <p role="status" className="text-sm text-[var(--text-secondary)]">
             Loading practice mode...
           </p>
-        </main>
+        </div>
       }
     >
       <PracticePageInner />

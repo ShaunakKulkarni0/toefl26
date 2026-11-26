@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { AcademicPassageItem, HighlightSpan, McqOptionKey, McqQuestion } from "@/core";
+import {
+  getSkillTagMeta,
+  type AcademicPassageItem,
+  type HighlightSpan,
+  type McqOptionKey,
+  type McqQuestion,
+} from "@/core";
 import { EXAM_LAYOUT_CONFIG } from "@/ui/exam/layout_config";
 
 /** Props for the Read an Academic Passage split-pane renderer. */
@@ -16,6 +22,7 @@ export interface AcademicPassageRendererProps {
   showFeedback?: boolean;
   mode?: "mock" | "practice";
   showDirections?: boolean;
+  showStepArrows?: boolean;
 }
 
 interface ParagraphSlice {
@@ -141,6 +148,7 @@ export function AcademicPassageRenderer({
   showFeedback = false,
   mode = "practice",
   showDirections = true,
+  showStepArrows = true,
 }: AcademicPassageRendererProps) {
   const [internalIndex, setInternalIndex] = useState(0);
   const [mobilePassageOpen, setMobilePassageOpen] = useState(true);
@@ -412,19 +420,21 @@ export function AcademicPassageRenderer({
                 Question {resolvedIndex + 1} of {item.questions.length}
               </span>
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={resolvedIndex === 0}
-                  onClick={() => handleIndexChange(resolvedIndex - 1)}
-                  aria-label="Previous question"
-                  className={
-                    "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
-                    "border-[var(--exam-panel-border,var(--border-subtle))] " +
-                    "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  }
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {showStepArrows ? (
+                  <button
+                    type="button"
+                    disabled={resolvedIndex === 0}
+                    onClick={() => handleIndexChange(resolvedIndex - 1)}
+                    aria-label="Previous question"
+                    className={
+                      "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
+                      "border-[var(--exam-panel-border,var(--border-subtle))] " +
+                      "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    }
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
                 {item.questions.map((q, idx) => {
                   const isActive = idx === resolvedIndex;
                   const qChoice = answers[q.id] ?? null;
@@ -463,19 +473,21 @@ export function AcademicPassageRenderer({
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  disabled={resolvedIndex === maxIdx}
-                  onClick={() => handleIndexChange(resolvedIndex + 1)}
-                  aria-label="Next question"
-                  className={
-                    "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
-                    "border-[var(--exam-panel-border,var(--border-subtle))] " +
-                    "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  }
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {showStepArrows ? (
+                  <button
+                    type="button"
+                    disabled={resolvedIndex === maxIdx}
+                    onClick={() => handleIndexChange(resolvedIndex + 1)}
+                    aria-label="Next question"
+                    className={
+                      "inline-flex h-8 w-8 items-center justify-center rounded-[4px] border " +
+                      "border-[var(--exam-panel-border,var(--border-subtle))] " +
+                      "text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    }
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
             </nav>
           ) : null}
@@ -581,19 +593,23 @@ export function AcademicPassageRenderer({
 
                 {skillTags.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
-                    {skillTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={
-                          "rounded-[4px] border " +
-                          "border-[var(--exam-panel-border,var(--border-subtle))] " +
-                          "bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium " +
-                          "text-[var(--exam-text-muted,var(--text-secondary))]"
-                        }
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                    {skillTags.map((tag) => {
+                      const meta = getSkillTagMeta(tag);
+                      return (
+                        <span
+                          key={tag}
+                          title={meta.description}
+                          className={
+                            "rounded-[4px] border " +
+                            "border-[var(--exam-panel-border,var(--border-subtle))] " +
+                            "bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium " +
+                            "text-[var(--exam-text-muted,var(--text-secondary))]"
+                          }
+                        >
+                          {meta.label}
+                        </span>
+                      );
+                    })}
                   </div>
                 ) : null}
               </div>

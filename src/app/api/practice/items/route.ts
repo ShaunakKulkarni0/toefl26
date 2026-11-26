@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { computeTagStats, selectPracticeItems } from "@/core";
+import {
+  TASK_TYPES,
+  computeTagStats,
+  selectPracticeItems,
+  type Item,
+  type TaskType,
+} from "@/core";
 import { loadServerContent } from "@/server/content/content_service";
 import { getRepository } from "@/server/db/db_repository";
+import type { GradeRow, ResponseRow } from "@/server/db/db_schema";
 import {
   buildObjectiveAttemptRecords,
   getTargetPaceByType,
@@ -11,6 +18,132 @@ import {
 } from "../../_shared";
 
 export const runtime = "nodejs";
+
+interface TaskTypeProgressEntry {
+  total: number;
+  solved: number;
+  mastered: number;
+  attempts: number;
+  accuracyPct: number | null;
+}
+
+const OBJECTIVE_TYPE_SET = new Set<string>([
+  "complete_the_words",
+  "daily_life",
+  "academic_passage",
+  "build_a_sentence",
+]);
+
+function buildProgressSummary(
+  allItems: readonly Item[],
+  allResponses: readonly ResponseRow[],
+  allGrades: readonly GradeRow[],
+  dueReviewCount: number,
+) {
+  const latestGradeByResponse = new Map<string, GradeRow>();
+  for (const grade of allGrades) {
+    const prev = latestGradeByResponse.get(grade.responseId);
+    if (!prev || grade.createdAt >= prev.createdAt) {
+      latestGradeByResponse.set(grade.responseId, grade);
+    }
+  }
+
+  const itemById = new Map<string, Item>();
+  for (const item of allItems) {
+    itemById.set(item.id, item);
+  }
+
+  const solvedSet = new Set<string>();
+  const latestMasteryByItem = new Map<string, boolean>();
+  const attemptsByType = new Map<TaskType, { total: number; correct: number }>();
+
+  for (const type of TASK_TYPES) {
+    attemptsByType.set(type, { total: 0, correct: 0 });
+  }
+
+  for (const resp of allResponses) {
+    const item = itemById.get(resp.itemId);
+    if (!item) {
+      continue;
+    }
+
+    const bucket = attemptsByType.get(item.type);
+    if (OBJECTIVE_TYPE_SET.has(item.type)) {
+      solvedSet.add(item.id);
+      const isCorrect = Boolean(resp.correct);
+      latestMasteryByItem.set(item.id, isCorrect);
+      if (bucket) {
+        bucket.total += 1;
+        if (isCorrect) bucket.correct += 1;
+      }
+    } else {
+      const grade = latestGradeByResponse.get(resp.id);
+      if (grade && grade.status === "succeeded") {
+        solvedSet.add(item.id);
+        const isMastered = (grade.rubricScore ?? 0) >= 3.5;
+        latestMasteryByItem.set(item.id, isMastered);
+        if (bucket) {
+          bucket.total += 1;
+          if (isMastered) bucket.correct += 1;
+        }
+      }
+    }
+  }
+
+  const byTaskType = {} as Record<TaskType, TaskTypeProgressEntry>;
+  for (const type of TASK_TYPES) {
+    byTaskType[type] = {
+      total: 0,
+      solved: 0,
+      mastered: 0,
+      attempts: attemptsByType.get(type)?.total ?? 0,
+      accuracyPct: null,
+    };
+  }
+
+  let totalItems = 0;
+  const solvedItemIds: string[] = [];
+  const masteredItemIds: string[] = [];
+
+  for (const item of allItems) {
+    const entry = byTaskType[item.type];
+    const isSolved = solvedSet.has(item.id);
+    const isMastered = latestMasteryByItem.get(item.id) === true;
+
+    if (item.reviewed) {
+      totalItems += 1;
+      entry.total += 1;
+      if (isSolved) entry.solved += 1;
+      if (isMastered) entry.mastered += 1;
+    }
+    if (isSolved) solvedItemIds.push(item.id);
+    if (isMastered) masteredItemIds.push(item.id);
+  }
+
+  for (const type of TASK_TYPES) {
+    const attemptBucket = attemptsByType.get(type);
+    if (attemptBucket && attemptBucket.total > 0) {
+      byTaskType[type].accuracyPct = Math.round(
+        (attemptBucket.correct / attemptBucket.total) * 100,
+      );
+    }
+  }
+
+  const solvedCount = allItems.filter((item) => item.reviewed && solvedSet.has(item.id)).length;
+  const masteredCount = allItems.filter(
+    (item) => item.reviewed && latestMasteryByItem.get(item.id) === true,
+  ).length;
+
+  return {
+    totalItems,
+    solvedCount,
+    masteredCount,
+    solvedItemIds,
+    masteredItemIds,
+    byTaskType,
+    dueReviewCount,
+  };
+}
 
 const practiceItemsSchema = z.object({
   taskType: z
@@ -50,16 +183,22 @@ export async function GET(): Promise<NextResponse> {
     const settings = repo.getSettings();
     const recentlySeenIds = repo.getRecentlySeenItemIds(14);
     const allResponses = repo.listAllResponses();
+    const allGrades = repo.listAllGrades();
+    const dueReviewCount = repo.listDueReviewItems().length;
+    const allItems = listAllItems(index);
+
     const objRecords = buildObjectiveAttemptRecords(allResponses, index);
     const tagStats = computeTagStats(objRecords, getTargetPaceByType(index));
     const weakTags = tagStats.filter((t) => t.smoothedAccuracy < 0.75).map((t) => t.tag);
+    const progress = buildProgressSummary(allItems, allResponses, allGrades, dueReviewCount);
 
     return NextResponse.json({
-      items: listAllItems(index),
+      items: allItems,
       strategies,
       readingWindowConfig: settings.interviewReadingWindow,
       recentlySeenIds,
       weakTags,
+      progress,
     });
   } catch (err) {
     return handleApiError(err);

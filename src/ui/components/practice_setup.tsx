@@ -2,8 +2,20 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ClipboardCheck, Minus, Play, Plus, Sparkles } from "lucide-react";
 import {
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  Mic,
+  Minus,
+  PenLine,
+  Play,
+  Plus,
+  Shuffle,
+  Sparkles,
+} from "lucide-react";
+import {
+  getSkillTagMeta,
   selectPracticeItems,
   type GradeResult,
   type Item,
@@ -19,6 +31,29 @@ export type PracticeTimingMode = "exam" | "custom" | "untimed";
 /** Feedback delivery options supported in Practice Mode (`BUILD.md` §6.1). */
 export type PracticeFeedbackMode = "after_item" | "after_set";
 
+/** Pool filter mode controlling how solved vs unsolved items are selected. */
+export type PracticePoolFilter = "unsolved_first" | "only_unsolved" | "all";
+
+/** Per-task-type solved/accuracy progress computed from SQLite history. */
+export interface TaskTypeProgress {
+  total: number;
+  solved: number;
+  mastered: number;
+  attempts: number;
+  accuracyPct: number | null;
+}
+
+/** Overall learner practice progress summary returned by `GET /api/practice/items`. */
+export interface PracticeProgressSummary {
+  totalItems: number;
+  solvedCount: number;
+  masteredCount: number;
+  solvedItemIds: string[];
+  masteredItemIds: string[];
+  byTaskType: Partial<Record<TaskType, TaskTypeProgress>>;
+  dueReviewCount: number;
+}
+
 /** Configuration produced by `PracticeSetup` and consumed by `PracticeRunner`. */
 export interface PracticeConfig {
   taskType?: TaskType;
@@ -28,6 +63,7 @@ export interface PracticeConfig {
   timing: PracticeTimingMode;
   customMinutes: number;
   feedbackMode: PracticeFeedbackMode;
+  poolFilter?: PracticePoolFilter;
   focusTag?: string;
   focusTags?: string[];
   topicSubject?: string;
@@ -42,11 +78,12 @@ export interface PracticeQueryPrefill {
   count?: string;
 }
 
-/** Props for the Practice Mode setup and External Work Mode screen. */
+/** Props for the Practice Hub setup and External Work grading screen. */
 export interface PracticeSetupProps {
   allItems: readonly Item[];
   recentlySeenIds?: readonly string[];
   weakTags?: readonly string[];
+  progress?: PracticeProgressSummary;
   initialQuery?: PracticeQueryPrefill;
   onStartPractice: (items: Item[], config: PracticeConfig) => void;
 }
@@ -60,10 +97,32 @@ interface TaskTileMeta {
   group: "Reading" | "Writing" | "Speaking";
 }
 
-const TASK_GROUPS: ReadonlyArray<"Reading" | "Writing" | "Speaking"> = [
-  "Reading",
-  "Writing",
-  "Speaking",
+interface SectionSpec {
+  id: "Reading" | "Writing" | "Speaking";
+  subtitle: string;
+  accentBorderCls: string;
+  badgeCls: string;
+}
+
+const SECTION_SPECS: readonly SectionSpec[] = [
+  {
+    id: "Reading",
+    subtitle: "Build speed on missing word endings, everyday texts, and academic passages.",
+    accentBorderCls: "border-t-[3px] border-t-[#1F3A5F]",
+    badgeCls: "bg-[#EDF3FA] text-[#1F3A5F]",
+  },
+  {
+    id: "Writing",
+    subtitle: "Drill sentence syntax, timed situational emails, and seminar discussions.",
+    accentBorderCls: "border-t-[3px] border-t-[#2F6FB2]",
+    badgeCls: "bg-[#EAF2FB] text-[#1E4F8A]",
+  },
+  {
+    id: "Speaking",
+    subtitle: "Practise spontaneous responses to 4 connected interview questions aloud.",
+    accentBorderCls: "border-t-[3px] border-t-[#0F766E]",
+    badgeCls: "bg-[#E6F4F1] text-[#0F766E]",
+  },
 ];
 
 const TASK_TILES: ReadonlyArray<TaskTileMeta> = [
@@ -131,6 +190,16 @@ const DIFFICULTY_OPTIONS: ReadonlyArray<{
   description: string;
 }> = [
   {
+    value: "mixed",
+    shortLabel: "Mixed",
+    description: "Mixed (B1–C2) — balanced span across difficulty levels 1 through 5.",
+  },
+  {
+    value: "adaptive",
+    shortLabel: "Adaptive",
+    description: "Adaptive — starts at Level 3 (B2) and adjusts after each response.",
+  },
+  {
     value: 1,
     shortLabel: "1",
     description: "B1 (Foundational) — everyday vocabulary and direct sentence structures.",
@@ -155,19 +224,10 @@ const DIFFICULTY_OPTIONS: ReadonlyArray<{
     shortLabel: "5",
     description: "C2 (Stretch) — highest-complexity syntax, inference, and precision.",
   },
-  {
-    value: "mixed",
-    shortLabel: "Mixed",
-    description: "Mixed (B1–C2) — balanced span across difficulty levels 1 through 5.",
-  },
-  {
-    value: "adaptive",
-    shortLabel: "Adaptive",
-    description: "Adaptive — starts at Level 3 (B2) and adjusts after each response.",
-  },
 ];
 
 type ExternalTaskType = "write_email" | "academic_discussion" | "interview";
+type HubTab = "drills" | "external";
 
 const EXTERNAL_TASK_OPTIONS: ReadonlyArray<{ value: ExternalTaskType; label: string }> = [
   { value: "write_email", label: "Write an Email" },
@@ -208,6 +268,16 @@ function getTaskMeta(type: TaskType): TaskTileMeta | undefined {
   return TASK_TILES.find((t) => t.value === type);
 }
 
+function getSectionIcon(group: SectionSpec["id"]) {
+  if (group === "Reading") {
+    return <BookOpen className="h-4 w-4 text-[#1F3A5F]" aria-hidden="true" />;
+  }
+  if (group === "Writing") {
+    return <PenLine className="h-4 w-4 text-[#2F6FB2]" aria-hidden="true" />;
+  }
+  return <Mic className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />;
+}
+
 function getExternalPromptPreview(item: Item): string {
   const rec = item as unknown as Record<string, unknown>;
   if (typeof rec.scenario === "string" && rec.scenario.length > 0) {
@@ -222,14 +292,20 @@ function getExternalPromptPreview(item: Item): string {
   return `${item.topic.domain} • ${item.topic.subject} (${item.cefr})`;
 }
 
-/** Practice Mode top-down configuration form (`UI-UX.md` §7.3) + External Work Mode. */
+/**
+ * Practice Hub featuring overall progress tracking, clearly separated Reading/Writing/Speaking
+ * section cards with per-task solved metrics & 1-click Quick Start, human-readable skill focus
+ * filters, and a dedicated "Grade Your Own Work" tab.
+ */
 export function PracticeSetup({
   allItems,
   recentlySeenIds = [],
   weakTags = [],
+  progress,
   initialQuery,
   onStartPractice,
 }: PracticeSetupProps) {
+  const [activeTab, setActiveTab] = useState<HubTab>("drills");
   const [taskType, setTaskType] = useState<TaskType | "all">(() => {
     const fromQuery = parseTaskTypeParam(initialQuery?.type);
     if (fromQuery) return fromQuery;
@@ -245,12 +321,13 @@ export function PracticeSetup({
   const [timing, setTiming] = useState<PracticeTimingMode>("exam");
   const [customMinutes, setCustomMinutes] = useState<number>(10);
   const [feedbackMode, setFeedbackMode] = useState<PracticeFeedbackMode>("after_item");
+  const [poolFilter, setPoolFilter] = useState<PracticePoolFilter>("unsolved_first");
   const [selectedTags, setSelectedTags] = useState<string[]>(() =>
     parseInitialTags(initialQuery?.tag),
   );
+  const [hoveredTag, setHoveredTag] = useState<string | null>(null);
   const [topicSubject, setTopicSubject] = useState<string>("");
   const [includeDrafts, setIncludeDrafts] = useState<boolean>(false);
-  const [showExternal, setShowExternal] = useState<boolean>(false);
 
   // External Work Mode state
   const [extTaskType, setExtTaskType] = useState<ExternalTaskType>("write_email");
@@ -264,6 +341,16 @@ export function PracticeSetup({
   const [extTutorOpen, setExtTutorOpen] = useState<boolean>(false);
   const [extReviewSaved, setExtReviewSaved] = useState<boolean>(false);
 
+  const solvedIdSet = useMemo(
+    () => new Set(progress?.solvedItemIds ?? []),
+    [progress?.solvedItemIds],
+  );
+
+  const prioritizedRecentIds = useMemo(() => {
+    if (poolFilter === "all") return recentlySeenIds;
+    return Array.from(new Set([...recentlySeenIds, ...solvedIdSet]));
+  }, [poolFilter, recentlySeenIds, solvedIdSet]);
+
   const countByTaskType = useMemo(() => {
     const counts: Partial<Record<TaskType, number>> = {};
     for (const item of allItems) {
@@ -273,25 +360,28 @@ export function PracticeSetup({
     return counts;
   }, [allItems, includeDrafts]);
 
-  const availableTags = useMemo(() => {
-    const tags = new Set<string>();
+  const availableTagCounts = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const item of allItems) {
+      if (!includeDrafts && !item.reviewed) continue;
       if (taskType !== "all" && item.type !== taskType) continue;
       for (const tag of item.tags) {
-        tags.add(tag);
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
       }
     }
     for (const tag of selectedTags) {
-      tags.add(tag);
+      if (!counts.has(tag)) counts.set(tag, 0);
     }
     const weakSet = new Set(weakTags);
-    return [...tags].sort((a, b) => {
-      const aWeak = weakSet.has(a) ? 0 : 1;
-      const bWeak = weakSet.has(b) ? 0 : 1;
-      if (aWeak !== bWeak) return aWeak - bWeak;
-      return a.localeCompare(b);
-    });
-  }, [allItems, selectedTags, taskType, weakTags]);
+    return [...counts.entries()]
+      .sort(([tagA], [tagB]) => {
+        const aWeak = weakSet.has(tagA) ? 0 : 1;
+        const bWeak = weakSet.has(tagB) ? 0 : 1;
+        if (aWeak !== bWeak) return aWeak - bWeak;
+        return getSkillTagMeta(tagA).label.localeCompare(getSkillTagMeta(tagB).label);
+      })
+      .map(([tag, count]) => ({ tag, count, meta: getSkillTagMeta(tag) }));
+  }, [allItems, includeDrafts, selectedTags, taskType, weakTags]);
 
   const availableSubjects = useMemo(() => {
     const subjects = new Set<string>();
@@ -305,10 +395,16 @@ export function PracticeSetup({
   }, [allItems, taskType]);
 
   const selectionPool = useMemo(() => {
-    if (selectedTags.length <= 1) return allItems;
-    const tagSet = new Set(selectedTags);
-    return allItems.filter((item) => item.tags.some((tag) => tagSet.has(tag)));
-  }, [allItems, selectedTags]);
+    let base = allItems;
+    if (poolFilter === "only_unsolved") {
+      base = base.filter((item) => !solvedIdSet.has(item.id));
+    }
+    if (selectedTags.length > 1) {
+      const tagSet = new Set(selectedTags);
+      base = base.filter((item) => item.tags.some((tag) => tagSet.has(tag)));
+    }
+    return base;
+  }, [allItems, poolFilter, selectedTags, solvedIdSet]);
 
   const matchedPreviewItems = useMemo(
     () =>
@@ -323,17 +419,17 @@ export function PracticeSetup({
           topicSubject: topicSubject || undefined,
           includeDrafts,
         },
-        recentlySeenIds,
+        prioritizedRecentIds,
         weakTags,
         42,
       ),
     [
-      selectionPool,
       difficulty,
       includeDrafts,
+      prioritizedRecentIds,
       quantity,
-      recentlySeenIds,
       selectedTags,
+      selectionPool,
       taskType,
       topicSubject,
       weakTags,
@@ -351,7 +447,7 @@ export function PracticeSetup({
   );
 
   const selectedDifficultyMeta =
-    DIFFICULTY_OPTIONS.find((opt) => opt.value === difficulty) ?? DIFFICULTY_OPTIONS[5]!;
+    DIFFICULTY_OPTIONS.find((opt) => opt.value === difficulty) ?? DIFFICULTY_OPTIONS[0]!;
 
   const estimatedExamMinutes = useMemo(() => {
     if (matchedPreviewItems.length === 0) {
@@ -365,6 +461,14 @@ export function PracticeSetup({
     );
   }, [matchedPreviewItems, quantity, taskType]);
 
+  const overallTotal = progress?.totalItems ?? allItems.filter((i) => i.reviewed).length;
+  const overallSolved = progress?.solvedCount ?? 0;
+  const overallMastered = progress?.masteredCount ?? 0;
+  const overallPct = overallTotal > 0 ? Math.round((overallSolved / overallTotal) * 100) : 0;
+
+  const selectedTaskTitle =
+    taskType === "all" ? "Mixed Tasks (All 7)" : (getTaskMeta(taskType)?.label ?? "Drill");
+
   const summaryText = useMemo(() => {
     const count = matchedPreviewItems.length > 0 ? matchedPreviewItems.length : quantity;
     let taskLabel = "Mixed Tasks";
@@ -374,36 +478,83 @@ export function PracticeSetup({
     } else if (count === 1) {
       taskLabel = "Mixed Task";
     }
+    const poolPart =
+      poolFilter === "only_unsolved"
+        ? "unsolved only"
+        : poolFilter === "unsolved_first"
+          ? "unsolved first"
+          : "all items";
     const diffPart =
       typeof difficulty === "number"
-        ? `difficulty ${difficulty}`
+        ? `level ${difficulty}`
         : difficulty === "mixed"
-          ? "mixed difficulty"
-          : "adaptive difficulty";
+          ? "mixed level"
+          : "adaptive";
     const timePart =
       timing === "untimed"
         ? "untimed"
         : timing === "custom"
           ? `${customMinutes} min`
-          : `${estimatedExamMinutes} min`;
-    const feedbackPart =
-      feedbackMode === "after_item" ? "feedback after each" : "feedback after set";
-    return `${count} ${taskLabel} · ${diffPart} · ${timePart} · ${feedbackPart}`;
+          : `~${estimatedExamMinutes} min`;
+    return `${count} ${taskLabel} · ${poolPart} · ${diffPart} · ${timePart}`;
   }, [
     customMinutes,
     difficulty,
     estimatedExamMinutes,
-    feedbackMode,
     matchedPreviewItems.length,
+    poolFilter,
     quantity,
     taskType,
     timing,
   ]);
 
+  function handleSelectTask(nextType: TaskType | "all"): void {
+    setTaskType(nextType);
+    setSelectedTags([]);
+    setHoveredTag(null);
+    setTopicSubject("");
+  }
+
   function handleToggleTag(tag: string): void {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
+  }
+
+  function handleQuickStart(targetType: TaskType): void {
+    const taskPool = allItems.filter((item) => {
+      if (item.type !== targetType) return false;
+      if (!includeDrafts && !item.reviewed) return false;
+      return true;
+    });
+    const unsolvedCount = taskPool.filter((i) => !solvedIdSet.has(i.id)).length;
+    const quickQty = Math.max(1, Math.min(3, unsolvedCount > 0 ? unsolvedCount : taskPool.length));
+    const seed = Date.now() >>> 0;
+    const config: PracticeConfig = {
+      taskType: targetType,
+      difficulty: "mixed",
+      adaptiveDifficulty: 3,
+      quantity: quickQty,
+      timing: "exam",
+      customMinutes: 10,
+      feedbackMode: "after_item",
+      poolFilter: "unsolved_first",
+      includeDrafts,
+    };
+    const chosen = selectPracticeItems(
+      taskPool,
+      {
+        taskType: targetType,
+        difficulty: "mixed",
+        adaptiveDifficulty: 3,
+        quantity: quickQty,
+        includeDrafts,
+      },
+      Array.from(new Set([...recentlySeenIds, ...solvedIdSet])),
+      weakTags,
+      seed,
+    );
+    onStartPractice(chosen, config);
   }
 
   function handleLaunch(): void {
@@ -416,6 +567,7 @@ export function PracticeSetup({
       timing,
       customMinutes,
       feedbackMode,
+      poolFilter,
       focusTag: selectedTags[0],
       focusTags: selectedTags.length > 0 ? selectedTags : undefined,
       topicSubject: topicSubject || undefined,
@@ -432,7 +584,7 @@ export function PracticeSetup({
         topicSubject: config.topicSubject,
         includeDrafts: config.includeDrafts,
       },
-      recentlySeenIds,
+      prioritizedRecentIds,
       weakTags,
       seed,
     );
@@ -450,8 +602,8 @@ export function PracticeSetup({
     setExtReviewSaved(false);
 
     const parsedMins = Number(extMinutes);
-    const timeUsedMs =
-      Number.isFinite(parsedMins) && parsedMins > 0 ? Math.round(parsedMins * 60_000) : undefined;
+    const timeMs =
+      Number.isFinite(parsedMins) && parsedMins > 0 ? Math.round(parsedMins * 60_000) : 0;
 
     try {
       const res = await fetch("/api/grade", {
@@ -461,19 +613,21 @@ export function PracticeSetup({
           itemId: activeExternalItem.id,
           taskType: activeExternalItem.type,
           origin: "external",
-          responseText: extResponseText.trim(),
+          answer: extResponseText.trim(),
           transcript: extTaskType === "interview" ? extResponseText.trim() : undefined,
-          questionNumber: extTaskType === "interview" ? extQuestionN : undefined,
-          timeUsedMs,
+          questionId: extTaskType === "interview" ? `q${extQuestionN}` : undefined,
+          timeMs,
         }),
       });
       const data = (await res.json()) as {
-        result?: GradeResult;
-        gradeResult?: GradeResult;
+        status?: string;
+        result?: GradeResult | null;
+        gradeResult?: GradeResult | null;
         error?: string;
+        errorMessage?: string | null;
       };
-      if (!res.ok) {
-        throw new Error(data.error ?? `Grading failed (${res.status})`);
+      if (!res.ok || data.status === "failed") {
+        throw new Error(data.error ?? data.errorMessage ?? `Grading failed (${res.status})`);
       }
       const grade = data.result ?? data.gradeResult;
       if (!grade) {
@@ -509,8 +663,8 @@ export function PracticeSetup({
   const focusRingCls =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A5F] " +
     "focus-visible:ring-offset-1";
-  const sectionCardCls = [
-    "space-y-4 rounded-[3px] border border-[var(--exam-panel-border)]",
+  const panelCls = [
+    "rounded-[4px] border border-[var(--exam-panel-border)]",
     "bg-[var(--bg-surface)] p-5",
   ].join(" ");
   const selectCls = [
@@ -519,204 +673,452 @@ export function PracticeSetup({
     focusRingCls,
   ].join(" ");
   const actionBtnCls = [
-    "rounded-[3px] border border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
+    "inline-flex items-center gap-1.5 rounded-[3px] border",
+    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
     "px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]",
     "hover:bg-[var(--bg-canvas)]",
     focusRingCls,
   ].join(" ");
   const weakTagSet = new Set(weakTags);
 
+  const activeDescriptionTags = hoveredTag ? [hoveredTag] : selectedTags.slice(0, 2);
+
   return (
-    <div className="mx-auto max-w-4xl pb-24">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-5xl pb-24">
+      {/* Header + top actions */}
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Targeted Practice
+            Practice Hub
           </h1>
-          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-            Select a task type, difficulty, set size, timing, and feedback timing.
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Pick a section to start a quick drill in one click, or customize focus and pacing.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/review" className={actionBtnCls}>
-            Spaced Review
+            <span>Spaced Review</span>
+            {(progress?.dueReviewCount ?? 0) > 0 && (
+              <span
+                className={[
+                  "rounded-[2px] bg-[#1F3A5F] px-1.5 py-0.5 text-[10px]",
+                  "font-semibold tabular-nums text-white",
+                ].join(" ")}
+              >
+                {progress?.dueReviewCount} due
+              </span>
+            )}
           </Link>
-          <Link href="/" className={actionBtnCls}>
+          <Link href="/dashboard" className={actionBtnCls}>
             Dashboard
           </Link>
         </div>
       </div>
 
-      <div className="space-y-5">
-        {!showExternal && (
-          <>
-            {/* 1. Task Type: 7 large radio tiles grouped under Reading, Writing, Speaking */}
-            <section aria-labelledby="practice-task-heading" className={sectionCardCls}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2
-                    id="practice-task-heading"
+      {/* Overall Practice Progress Banner */}
+      <section
+        aria-label="Practice progress summary"
+        className={[
+          "mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[4px] border",
+          "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] px-5 py-3.5",
+        ].join(" ")}
+      >
+        <div className="min-w-[220px] flex-1 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[var(--text-primary)]">
+              Bank Progress: {overallSolved} / {overallTotal} items solved ({overallPct}%)
+            </span>
+            <span className="text-[var(--text-secondary)]">
+              {overallMastered} mastered · {Math.max(0, overallTotal - overallSolved)} remaining
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuenow={overallPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Overall solved progress"
+            className="h-2 w-full overflow-hidden rounded-[2px] bg-[#E9EDF2] dark:bg-slate-800"
+          >
+            <div
+              className="h-full bg-[#1F3A5F] transition-all"
+              style={{ width: `${overallPct}%` }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Mode Tabs: Practice Drills vs Grade Your Own Work */}
+      <div
+        role="tablist"
+        aria-label="Practice mode tabs"
+        className={[
+          "mb-6 inline-flex rounded-[4px] border border-[var(--exam-panel-border)]",
+          "bg-[var(--bg-surface)] p-1",
+        ].join(" ")}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "drills"}
+          onClick={() => setActiveTab("drills")}
+          className={[
+            "rounded-[3px] px-4 py-1.5 text-xs font-semibold transition-colors",
+            focusRingCls,
+            activeTab === "drills"
+              ? "bg-[#1F3A5F] text-white"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+          ].join(" ")}
+        >
+          Practice Drills
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "external"}
+          onClick={() => setActiveTab("external")}
+          className={[
+            "inline-flex items-center gap-1.5 rounded-[3px] px-4 py-1.5 text-xs font-semibold",
+            "transition-colors",
+            focusRingCls,
+            activeTab === "external"
+              ? "bg-[#1F3A5F] text-white"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+          ].join(" ")}
+        >
+          <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Grade Your Own Work</span>
+        </button>
+      </div>
+
+      {activeTab === "drills" ? (
+        <div className="space-y-6">
+          {/* Mixed-section selector bar cleanly separate from individual sections */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-primary)]">
+              1. Choose a Section &amp; Task
+            </h2>
+            <button
+              type="button"
+              onClick={() => handleSelectTask("all")}
+              aria-pressed={taskType === "all"}
+              className={[
+                "inline-flex items-center gap-1.5 rounded-[3px] border px-3 py-1.5",
+                "text-xs font-semibold transition-colors",
+                focusRingCls,
+                taskType === "all"
+                  ? "border-[#1F3A5F] bg-[#1F3A5F] text-white"
+                  : "border-[var(--exam-panel-border)] bg-[var(--bg-surface)] " +
+                    "text-[var(--text-primary)] hover:border-[#1F3A5F]",
+              ].join(" ")}
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Mix Across All Sections</span>
+            </button>
+          </div>
+
+          {/* 3 Clearly Separated Section Containers: READING, WRITING, SPEAKING */}
+          <div className="space-y-6">
+            {SECTION_SPECS.map((sec) => {
+              const sectionTiles = TASK_TILES.filter((t) => t.group === sec.id);
+              const secTotal = sectionTiles.reduce(
+                (sum, t) =>
+                  sum + (progress?.byTaskType?.[t.value]?.total ?? countByTaskType[t.value] ?? 0),
+                0,
+              );
+              const secSolved = sectionTiles.reduce(
+                (sum, t) => sum + (progress?.byTaskType?.[t.value]?.solved ?? 0),
+                0,
+              );
+              const secPct = secTotal > 0 ? Math.round((secSolved / secTotal) * 100) : 0;
+
+              return (
+                <section
+                  key={sec.id}
+                  aria-label={`${sec.id} section`}
+                  className={[
+                    "space-y-4 rounded-[4px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-surface)] p-5",
+                    sec.accentBorderCls,
+                  ].join(" ")}
+                >
+                  {/* Section header + section solved progress */}
+                  <div
                     className={[
-                      "text-sm font-semibold uppercase tracking-wide",
-                      "text-[var(--text-primary)]",
+                      "flex flex-wrap items-center justify-between gap-3 border-b",
+                      "border-[var(--exam-panel-border)] pb-3",
                     ].join(" ")}
                   >
-                    1. Task Type
-                  </h2>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Choose one of the 7 TOEFL iBT 2026 tasks or mix all tasks.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTaskType("all")}
-                  aria-pressed={taskType === "all"}
-                  className={[
-                    "rounded-[3px] border px-2.5 py-1 text-xs font-semibold transition-colors",
-                    focusRingCls,
-                    taskType === "all"
-                      ? "border-[#1F3A5F] bg-[#EDF3FA] text-[#1F3A5F]"
-                      : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] " +
-                        "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-                  ].join(" ")}
-                >
-                  Mix all 7 tasks
-                </button>
-              </div>
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        {getSectionIcon(sec.id)}
+                        <h3 className="text-base font-bold uppercase tracking-wide text-[var(--text-primary)]">
+                          {sec.id}
+                        </h3>
+                        <span
+                          className={[
+                            "rounded-[3px] px-2 py-0.5 text-[11px] font-semibold tabular-nums",
+                            sec.badgeCls,
+                          ].join(" ")}
+                        >
+                          {secSolved} / {secTotal} solved
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--text-secondary)]">{sec.subtitle}</p>
+                    </div>
 
-              <div role="radiogroup" aria-labelledby="practice-task-heading" className="space-y-4">
-                {TASK_GROUPS.map((group) => {
-                  const groupTiles = TASK_TILES.filter((t) => t.group === group);
-                  return (
-                    <div key={group} className="space-y-2">
-                      <h3
+                    <div className="flex w-full items-center gap-2 sm:w-44">
+                      <div
                         className={[
-                          "text-xs font-semibold uppercase tracking-wider",
-                          "text-[var(--text-secondary)]",
+                          "h-1.5 flex-1 overflow-hidden rounded-[2px] bg-[#E9EDF2]",
+                          "dark:bg-slate-800",
                         ].join(" ")}
                       >
-                        {group}
-                      </h3>
-                      <div className="grid gap-2.5 sm:grid-cols-3">
-                        {groupTiles.map((tile) => {
-                          const selected = taskType === tile.value;
-                          const availableCount = countByTaskType[tile.value] ?? 0;
-                          return (
-                            <label
-                              key={tile.value}
-                              className={[
-                                "flex cursor-pointer flex-col justify-between gap-2",
-                                "rounded-[3px] border p-3.5 transition-colors",
-                                selected
-                                  ? "border-[#1F3A5F] bg-[#EDF3FA] text-[#1A1A1A]"
-                                  : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] " +
-                                    "text-[var(--text-primary)] hover:border-[#1F3A5F]/60",
-                              ].join(" ")}
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="flex items-start gap-2.5">
-                                  <input
-                                    type="radio"
-                                    name="practice-task-type"
-                                    value={tile.value}
-                                    checked={selected}
-                                    onChange={() => setTaskType(tile.value)}
-                                    className="mt-0.5 h-4 w-4 accent-[#1F3A5F]"
-                                  />
-                                  <span className="text-sm font-semibold leading-snug">
-                                    {tile.label}
-                                  </span>
-                                </div>
+                        <div
+                          className="h-full bg-[#1F3A5F] transition-all"
+                          style={{ width: `${secPct}%` }}
+                        />
+                      </div>
+                      <span className="w-9 text-right text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
+                        {secPct}%
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Task cards inside this section */}
+                  <div
+                    className={
+                      sectionTiles.length === 1
+                        ? "grid gap-3 sm:max-w-md"
+                        : "grid gap-3 sm:grid-cols-3"
+                    }
+                  >
+                    {sectionTiles.map((tile) => {
+                      const selected = taskType === tile.value;
+                      const taskProg = progress?.byTaskType?.[tile.value];
+                      const availableCount = countByTaskType[tile.value] ?? taskProg?.total ?? 0;
+                      const solvedCount = taskProg?.solved ?? 0;
+                      const totalForBar = includeDrafts
+                        ? availableCount
+                        : (taskProg?.total ?? availableCount);
+                      const taskPct =
+                        totalForBar > 0
+                          ? Math.min(100, Math.round((solvedCount / totalForBar) * 100))
+                          : 0;
+                      const accuracyPct = taskProg?.accuracyPct ?? null;
+                      const isDone = totalForBar > 0 && solvedCount >= totalForBar;
+
+                      return (
+                        <div
+                          key={tile.value}
+                          role="button"
+                          tabIndex={0}
+                          aria-pressed={selected}
+                          onClick={() => handleSelectTask(tile.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleSelectTask(tile.value);
+                            }
+                          }}
+                          className={[
+                            "flex cursor-pointer flex-col justify-between gap-3 rounded-[4px]",
+                            "border p-4 text-left transition-colors",
+                            focusRingCls,
+                            selected
+                              ? "border-[#1F3A5F] bg-[#EDF3FA]/70 ring-1 ring-[#1F3A5F]"
+                              : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] " +
+                                "hover:border-[#1F3A5F]/60",
+                          ].join(" ")}
+                        >
+                          <div className="space-y-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="text-sm font-semibold leading-snug text-[var(--text-primary)]">
+                                {tile.label}
+                              </span>
+                              {isDone ? (
                                 <span
                                   className={[
-                                    "shrink-0 rounded-[3px] border px-1.5 py-0.5",
-                                    "text-[11px] font-medium tabular-nums",
-                                    selected
-                                      ? "border-[#1F3A5F]/30 bg-white text-[#1F3A5F]"
-                                      : "border-[var(--exam-panel-border)] " +
-                                        "bg-[var(--bg-surface)] text-[var(--text-secondary)]",
+                                    "inline-flex shrink-0 items-center gap-1 rounded-[3px]",
+                                    "bg-[#E8F5E9] px-1.5 py-0.5 text-[11px] font-semibold",
+                                    "text-[#1E7B34]",
                                   ].join(" ")}
                                 >
-                                  {availableCount}
+                                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                  Done
+                                </span>
+                              ) : accuracyPct !== null ? (
+                                <span
+                                  className={[
+                                    "shrink-0 rounded-[3px] border",
+                                    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
+                                    "px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                                    "text-[var(--text-primary)]",
+                                  ].join(" ")}
+                                >
+                                  {accuracyPct}% acc
+                                </span>
+                              ) : (
+                                <span
+                                  className={[
+                                    "shrink-0 rounded-[3px] border",
+                                    "border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
+                                    "px-1.5 py-0.5 text-[11px] font-medium",
+                                    "text-[var(--text-secondary)]",
+                                  ].join(" ")}
+                                >
+                                  New
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                              {tile.description}
+                            </p>
+                          </div>
+
+                          <div className="space-y-2.5">
+                            {/* Task solved progress bar */}
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="font-medium tabular-nums text-[var(--text-primary)]">
+                                  {solvedCount} / {totalForBar} solved
+                                </span>
+                                <span className="tabular-nums text-[var(--text-secondary)]">
+                                  {taskPct}%
                                 </span>
                               </div>
-                              <p
+                              <div
                                 className={[
-                                  "pl-6 text-xs leading-relaxed",
-                                  selected ? "text-[#334155]" : "text-[var(--text-secondary)]",
+                                  "h-1.5 w-full overflow-hidden rounded-[2px] bg-[#E2E8F0]",
+                                  "dark:bg-slate-800",
                                 ].join(" ")}
                               >
-                                {tile.description}
-                              </p>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+                                <div
+                                  className={[
+                                    "h-full transition-all",
+                                    isDone ? "bg-[#1E7B34]" : "bg-[#1F3A5F]",
+                                  ].join(" ")}
+                                  style={{ width: `${taskPct}%` }}
+                                />
+                              </div>
+                            </div>
 
-            {/* 2. Difficulty: segmented control (1, 2, 3, 4, 5, Mixed, Adaptive) */}
-            <section aria-labelledby="practice-difficulty-heading" className={sectionCardCls}>
-              <h2
-                id="practice-difficulty-heading"
-                className={[
-                  "text-sm font-semibold uppercase tracking-wide",
-                  "text-[var(--text-primary)]",
-                ].join(" ")}
-              >
-                2. Difficulty
-              </h2>
-              <div
-                role="radiogroup"
-                aria-labelledby="practice-difficulty-heading"
-                className={[
-                  "grid grid-cols-4 gap-1 rounded-[3px] border",
-                  "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] p-1 sm:grid-cols-7",
-                ].join(" ")}
-              >
-                {DIFFICULTY_OPTIONS.map((opt) => {
-                  const active = difficulty === opt.value;
-                  return (
-                    <button
-                      key={String(opt.value)}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setDifficulty(opt.value)}
-                      className={[
-                        "rounded-[2px] px-2.5 py-2 text-xs font-semibold transition-colors",
-                        focusRingCls,
-                        active
-                          ? "bg-[#1F3A5F] text-white"
-                          : "text-[var(--text-primary)] hover:bg-[var(--bg-surface)]",
-                      ].join(" ")}
-                    >
-                      {opt.shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-[var(--text-secondary)]">
-                {selectedDifficultyMeta.description}
-              </p>
-            </section>
+                            {/* Card footer: selected state + 1-click Quick Start */}
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <span
+                                className={[
+                                  "text-[11px] font-medium",
+                                  selected ? "text-[#1F3A5F]" : "text-[var(--text-secondary)]",
+                                ].join(" ")}
+                              >
+                                {selected ? "Selected below" : "Click to customize"}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={availableCount === 0}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleQuickStart(tile.value);
+                                }}
+                                className={[
+                                  "inline-flex items-center gap-1 rounded-[3px] bg-[#1F3A5F]",
+                                  "px-2.5 py-1 text-[11px] font-semibold text-white",
+                                  "hover:bg-[#172C49] disabled:cursor-not-allowed",
+                                  "disabled:opacity-40",
+                                  focusRingCls,
+                                ].join(" ")}
+                              >
+                                <Play className="h-3 w-3" aria-hidden="true" />
+                                <span>Quick Start</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
 
-            {/* 3. Quantity, 4. Timing, 5. Feedback */}
-            <div className="grid gap-5 md:grid-cols-3">
-              {/* 3. Quantity: clean - / + stepper */}
-              <section aria-labelledby="practice-quantity-heading" className={sectionCardCls}>
+          {/* 2. Streamlined Customize Drill Panel */}
+          <section aria-labelledby="customize-drill-heading" className={`${panelCls} space-y-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--exam-panel-border)] pb-3">
+              <div>
                 <h2
-                  id="practice-quantity-heading"
+                  id="customize-drill-heading"
+                  className="text-sm font-semibold uppercase tracking-wide text-[var(--text-primary)]"
+                >
+                  2. Customize Drill — {selectedTaskTitle}
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Fine-tune item priority, difficulty, set size, pacing, and focus skills.
+                </p>
+              </div>
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {matchedPreviewItems.length} item{matchedPreviewItems.length === 1 ? "" : "s"}{" "}
+                ready
+              </span>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              {/* Item Priority (Solved vs Unsolved) */}
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  Item Selection
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-label="Item selection priority"
                   className={[
-                    "text-sm font-semibold uppercase tracking-wide",
-                    "text-[var(--text-primary)]",
+                    "grid grid-cols-3 gap-1 rounded-[3px] border",
+                    "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] p-1",
                   ].join(" ")}
                 >
-                  3. Quantity
-                </h2>
+                  {(
+                    [
+                      { value: "unsolved_first", label: "Unsolved first" },
+                      { value: "only_unsolved", label: "Only unsolved" },
+                      { value: "all", label: "All items" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = poolFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPoolFilter(opt.value)}
+                        className={[
+                          "rounded-[2px] px-2 py-1.5 text-xs font-semibold transition-colors",
+                          focusRingCls,
+                          active
+                            ? "bg-[#1F3A5F] text-white"
+                            : "text-[var(--text-primary)] hover:bg-[var(--bg-surface)]",
+                        ].join(" ")}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {poolFilter === "unsolved_first"
+                    ? "Picks unseen and unsolved items before repeating solved ones."
+                    : poolFilter === "only_unsolved"
+                      ? "Strictly hides items you have already solved."
+                      : "Samples evenly across solved and unsolved items."}
+                </p>
+              </div>
+
+              {/* Set Size */}
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  Set Size
+                </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -760,24 +1162,60 @@ export function PracticeSetup({
                 </div>
                 <p className="text-xs text-[var(--text-secondary)]">
                   {matchedPreviewItems.length} matching item
-                  {matchedPreviewItems.length === 1 ? "" : "s"} available.
+                  {matchedPreviewItems.length === 1 ? "" : "s"} in pool.
                 </p>
-              </section>
+              </div>
+            </div>
 
-              {/* 4. Timing: Exam / Custom / Untimed */}
-              <section aria-labelledby="practice-timing-heading" className={sectionCardCls}>
-                <h2
-                  id="practice-timing-heading"
-                  className={[
-                    "text-sm font-semibold uppercase tracking-wide",
-                    "text-[var(--text-primary)]",
-                  ].join(" ")}
-                >
-                  4. Timing
-                </h2>
+            {/* Difficulty */}
+            <div className="space-y-2">
+              <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                Difficulty Level
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Difficulty level"
+                className={[
+                  "grid grid-cols-4 gap-1 rounded-[3px] border",
+                  "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] p-1 sm:grid-cols-7",
+                ].join(" ")}
+              >
+                {DIFFICULTY_OPTIONS.map((opt) => {
+                  const active = difficulty === opt.value;
+                  return (
+                    <button
+                      key={String(opt.value)}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setDifficulty(opt.value)}
+                      className={[
+                        "rounded-[2px] px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                        focusRingCls,
+                        active
+                          ? "bg-[#1F3A5F] text-white"
+                          : "text-[var(--text-primary)] hover:bg-[var(--bg-surface)]",
+                      ].join(" ")}
+                    >
+                      {opt.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {selectedDifficultyMeta.description}
+              </p>
+            </div>
+
+            {/* Timing & Feedback */}
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  Timer Pacing
+                </span>
                 <div
                   role="radiogroup"
-                  aria-labelledby="practice-timing-heading"
+                  aria-label="Timer pacing"
                   className={[
                     "grid grid-cols-3 gap-1 rounded-[3px] border",
                     "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] p-1",
@@ -785,7 +1223,7 @@ export function PracticeSetup({
                 >
                   {(
                     [
-                      { value: "exam", label: "Exam" },
+                      { value: "exam", label: "Exam Pace" },
                       { value: "custom", label: "Custom" },
                       { value: "untimed", label: "Untimed" },
                     ] as const
@@ -835,26 +1273,19 @@ export function PracticeSetup({
                 ) : (
                   <p className="text-xs text-[var(--text-secondary)]">
                     {timing === "exam"
-                      ? `Standard exam pace (~${estimatedExamMinutes} min total).`
-                      : "No countdown limit."}
+                      ? `Matches real exam timing (~${estimatedExamMinutes} min total).`
+                      : "Practice at your own pace with no countdown."}
                   </p>
                 )}
-              </section>
+              </div>
 
-              {/* 5. Feedback: After each item / After the set */}
-              <section aria-labelledby="practice-feedback-heading" className={sectionCardCls}>
-                <h2
-                  id="practice-feedback-heading"
-                  className={[
-                    "text-sm font-semibold uppercase tracking-wide",
-                    "text-[var(--text-primary)]",
-                  ].join(" ")}
-                >
-                  5. Feedback
-                </h2>
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  Feedback Timing
+                </span>
                 <div
                   role="radiogroup"
-                  aria-labelledby="practice-feedback-heading"
+                  aria-label="Feedback timing"
                   className={[
                     "grid grid-cols-2 gap-1 rounded-[3px] border",
                     "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] p-1",
@@ -863,7 +1294,7 @@ export function PracticeSetup({
                   {(
                     [
                       { value: "after_item", label: "After each item" },
-                      { value: "after_set", label: "After the set" },
+                      { value: "after_set", label: "After full set" },
                     ] as const
                   ).map((opt) => {
                     const active = feedbackMode === opt.value;
@@ -889,84 +1320,121 @@ export function PracticeSetup({
                 </div>
                 <p className="text-xs text-[var(--text-secondary)]">
                   {feedbackMode === "after_item"
-                    ? "Check answers and read explanations immediately per item."
-                    : "Hold all answers and explanations until the full set finishes."}
+                    ? "Check answers and see explanations immediately after each question."
+                    : "Hold answers until the end of the set like a mini-mock."}
                 </p>
-              </section>
+              </div>
             </div>
-          </>
-        )}
 
-        {/* 6. Focus: multi-select skill pills, topic filter, drafts toggle, External Work Mode */}
-        <section aria-labelledby="practice-focus-heading" className={sectionCardCls}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2
-              id="practice-focus-heading"
-              className="text-sm font-semibold uppercase tracking-wide text-[var(--text-primary)]"
-            >
-              6. Focus &amp; Options
-            </h2>
-            {selectedTags.length > 0 && !showExternal && (
-              <button
-                type="button"
-                onClick={() => setSelectedTags([])}
-                className="text-xs font-medium text-[#1F3A5F] hover:underline"
-              >
-                Clear {selectedTags.length} tag{selectedTags.length === 1 ? "" : "s"}
-              </button>
-            )}
-          </div>
-
-          {!showExternal && (
-            <>
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-[var(--text-primary)]">
-                  Skill Tags (optional)
-                </p>
-                {availableTags.length === 0 ? (
+            {/* Human-Readable Skill Focus Filter */}
+            <div className="space-y-2.5 border-t border-[var(--exam-panel-border)] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">
+                    Focus on Specific Skills (optional)
+                  </span>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    No skill tags available for this filter.
+                    Pick plain-English skills below to target specific question patterns or
+                    grammar.
                   </p>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {availableTags.map((tag) => {
-                      const active = selectedTags.includes(tag);
-                      const isWeak = weakTagSet.has(tag);
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => handleToggleTag(tag)}
-                          className={[
-                            "inline-flex items-center gap-1.5 rounded-[3px] border",
-                            "px-2.5 py-1 text-xs font-medium transition-colors",
-                            focusRingCls,
-                            active
-                              ? "border-[#1F3A5F] bg-[#1F3A5F] text-white"
-                              : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] " +
-                                "text-[var(--text-primary)] hover:border-[#1F3A5F]/60",
-                          ].join(" ")}
-                        >
-                          <span>{tag}</span>
-                          {isWeak && (
-                            <span
-                              className={[
-                                "rounded-[2px] px-1 text-[10px] font-semibold",
-                                active ? "bg-white/20 text-white" : "bg-[#FFF8E6] text-[#92400E]",
-                              ].join(" ")}
-                            >
-                              Weak
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                </div>
+                {selectedTags.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTags([])}
+                    className="text-xs font-semibold text-[#1F3A5F] hover:underline"
+                  >
+                    Clear {selectedTags.length} selected
+                  </button>
                 )}
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              {availableTagCounts.length === 0 ? (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  No specific skill tags for this filter.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {availableTagCounts.map(({ tag, count, meta }) => {
+                    const active = selectedTags.includes(tag);
+                    const isWeak = weakTagSet.has(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={active}
+                        title={meta.description}
+                        onMouseEnter={() => setHoveredTag(tag)}
+                        onMouseLeave={() => setHoveredTag((prev) => (prev === tag ? null : prev))}
+                        onFocus={() => setHoveredTag(tag)}
+                        onBlur={() => setHoveredTag((prev) => (prev === tag ? null : prev))}
+                        onClick={() => handleToggleTag(tag)}
+                        className={[
+                          "inline-flex items-center gap-1.5 rounded-[3px] border",
+                          "px-2.5 py-1 text-xs font-medium transition-colors",
+                          focusRingCls,
+                          active
+                            ? "border-[#1F3A5F] bg-[#1F3A5F] text-white"
+                            : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] " +
+                              "text-[var(--text-primary)] hover:border-[#1F3A5F]/60",
+                        ].join(" ")}
+                      >
+                        <span>{meta.label}</span>
+                        <span
+                          className={[
+                            "text-[10px] tabular-nums",
+                            active ? "text-white/80" : "text-[var(--text-secondary)]",
+                          ].join(" ")}
+                        >
+                          ({count})
+                        </span>
+                        {isWeak && (
+                          <span
+                            className={[
+                              "rounded-[2px] px-1 text-[10px] font-semibold",
+                              active ? "bg-white/20 text-white" : "bg-[#FFF8E6] text-[#92400E]",
+                            ].join(" ")}
+                          >
+                            Weak
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {activeDescriptionTags.length > 0 && (
+                <div
+                  className={[
+                    "rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-secondary)]",
+                  ].join(" ")}
+                >
+                  {activeDescriptionTags.map((t) => {
+                    const m = getSkillTagMeta(t);
+                    return (
+                      <p key={t}>
+                        <strong className="text-[var(--text-primary)]">{m.label}:</strong>{" "}
+                        {m.description}
+                      </p>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Advanced Topic & Unreviewed Drafts in collapsible section */}
+            <details
+              className={[
+                "rounded-[3px] border border-[var(--exam-panel-border)]",
+                "bg-[var(--bg-canvas)] px-3.5 py-2.5",
+              ].join(" ")}
+            >
+              <summary className="cursor-pointer select-none text-xs font-semibold text-[var(--text-primary)]">
+                Advanced filters: Subject topic &amp; unreviewed AI drafts
+              </summary>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <label className="space-y-1.5 text-sm">
                   <span className="block text-xs font-semibold text-[var(--text-primary)]">
                     Topic Filter
@@ -985,309 +1453,260 @@ export function PracticeSetup({
                   </select>
                 </label>
 
-                <div className="flex flex-col justify-end gap-2.5 pt-1">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <span className="text-xs font-semibold text-[var(--text-primary)]">
-                        Include unreviewed AI drafts
-                      </span>
-                      {includeDrafts && (
-                        <span
-                          className={[
-                            "ml-2 rounded-[2px] bg-[#FFF8E6] px-1.5 py-0.5 text-[10px]",
-                            "font-semibold text-[#92400E]",
-                          ].join(" ")}
-                        >
-                          Unreviewed badge
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={includeDrafts}
-                      aria-label="Include unreviewed AI drafts"
-                      onClick={() => setIncludeDrafts((prev) => !prev)}
-                      className={[
-                        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center",
-                        "rounded-full border transition-colors",
-                        focusRingCls,
-                        includeDrafts
-                          ? "border-[#1F3A5F] bg-[#1F3A5F]"
-                          : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)]",
-                      ].join(" ")}
-                    >
-                      <span
-                        className={[
-                          "inline-block h-4 w-4 transform rounded-full transition-transform",
-                          includeDrafts
-                            ? "translate-x-5 bg-white"
-                            : "translate-x-1 bg-[var(--text-secondary)]",
-                        ].join(" ")}
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* External Work Mode toggle */}
-          <div
-            className={[
-              "flex items-center justify-between gap-3 border-t",
-              "border-[var(--exam-panel-border)] pt-3.5",
-            ].join(" ")}
-          >
-            <div>
-              <p className="text-xs font-semibold text-[var(--text-primary)]">
-                External Work Mode
-              </p>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Paste an Email, Academic Discussion, or Interview response written outside the app.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showExternal}
-              aria-label="External Work Mode"
-              onClick={() => setShowExternal((prev) => !prev)}
-              className={[
-                "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center",
-                "rounded-full border transition-colors",
-                focusRingCls,
-                showExternal
-                  ? "border-[#1F3A5F] bg-[#1F3A5F]"
-                  : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)]",
-              ].join(" ")}
-            >
-              <span
-                className={[
-                  "inline-block h-4 w-4 transform rounded-full transition-transform",
-                  showExternal
-                    ? "translate-x-5 bg-white"
-                    : "translate-x-1 bg-[var(--text-secondary)]",
-                ].join(" ")}
-              />
-            </button>
-          </div>
-        </section>
-
-        {/* External Work Mode panel */}
-        {showExternal && (
-          <section aria-label="External work mode" className={sectionCardCls}>
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <ClipboardCheck className="h-4 w-4 text-[#1F3A5F]" aria-hidden="true" />
-                <span>External Work Mode</span>
-              </h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Select a prompt and paste your response or spoken transcript for AI diagnostic
-                grading.
-              </p>
-            </div>
-
-            <form onSubmit={handleExternalGrade} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-1.5 text-sm">
-                  <span className="block text-xs font-semibold">Task Type</span>
-                  <select
-                    value={extTaskType}
-                    onChange={(e) => {
-                      setExtTaskType(e.target.value as ExternalTaskType);
-                      setExtItemId("");
-                      setExtGradeResult(null);
-                    }}
-                    className={selectCls}
-                  >
-                    {EXTERNAL_TASK_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="space-y-1.5 text-sm">
-                  <span className="block text-xs font-semibold">Prompt Item</span>
-                  <select
-                    value={activeExternalItem?.id ?? ""}
-                    onChange={(e) => {
-                      setExtItemId(e.target.value);
-                      setExtGradeResult(null);
-                    }}
-                    className={selectCls}
-                  >
-                    {externalPool.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.topic.subject} ({item.id}
-                        {!item.reviewed ? " • Unreviewed" : ""})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              {activeExternalItem && (
-                <div
-                  className={[
-                    "rounded-[3px] border border-[var(--exam-panel-border)]",
-                    "bg-[var(--bg-canvas)] p-3.5 text-sm",
-                  ].join(" ")}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {activeExternalItem.topic.subject} ({activeExternalItem.id})
+                <div className="flex items-center justify-between gap-3 pt-4">
+                  <div>
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">
+                      Include unreviewed AI drafts
                     </span>
-                    {!activeExternalItem.reviewed && (
+                    {includeDrafts && (
                       <span
                         className={[
-                          "rounded-[2px] bg-[#FFF8E6] px-2 py-0.5 text-xs",
+                          "ml-2 rounded-[2px] bg-[#FFF8E6] px-1.5 py-0.5 text-[10px]",
                           "font-semibold text-[#92400E]",
                         ].join(" ")}
                       >
-                        Unreviewed
+                        Unreviewed badge
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 whitespace-pre-wrap text-xs text-[var(--text-secondary)]">
-                    {getExternalPromptPreview(activeExternalItem)}
-                  </p>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={includeDrafts}
+                    aria-label="Include unreviewed AI drafts"
+                    onClick={() => setIncludeDrafts((prev) => !prev)}
+                    className={[
+                      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center",
+                      "rounded-full border transition-colors",
+                      focusRingCls,
+                      includeDrafts
+                        ? "border-[#1F3A5F] bg-[#1F3A5F]"
+                        : "border-[var(--exam-panel-border)] bg-[var(--bg-surface)]",
+                    ].join(" ")}
+                  >
+                    <span
+                      className={[
+                        "inline-block h-4 w-4 transform rounded-full transition-transform",
+                        includeDrafts
+                          ? "translate-x-5 bg-white"
+                          : "translate-x-1 bg-[var(--text-secondary)]",
+                      ].join(" ")}
+                    />
+                  </button>
                 </div>
-              )}
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                {extTaskType === "interview" && (
-                  <label className="space-y-1.5 text-sm">
-                    <span className="block text-xs font-semibold">Interview Question (1–4)</span>
-                    <select
-                      value={extQuestionN}
-                      onChange={(e) => setExtQuestionN(Number(e.target.value))}
-                      className={selectCls}
-                    >
-                      <option value={1}>Question 1</option>
-                      <option value={2}>Question 2</option>
-                      <option value={3}>Question 3</option>
-                      <option value={4}>Question 4</option>
-                    </select>
-                  </label>
-                )}
-
-                <label className="space-y-1.5 text-sm">
-                  <span className="block text-xs font-semibold">
-                    Optional Time Spent (minutes)
-                  </span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={60}
-                    value={extMinutes}
-                    onChange={(e) => setExtMinutes(e.target.value)}
-                    placeholder="e.g. 7"
-                    className={selectCls}
-                  />
-                </label>
               </div>
+            </details>
+          </section>
+        </div>
+      ) : (
+        /* Dedicated Grade Your Own Work Tab */
+        <section aria-label="Grade your own work" className={`${panelCls} space-y-4`}>
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <ClipboardCheck className="h-4 w-4 text-[#1F3A5F]" aria-hidden="true" />
+              <span>Grade Your Own Work</span>
+            </h2>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Select a writing or speaking prompt and paste your response or spoken transcript for
+              AI diagnostic grading.
+            </p>
+          </div>
 
-              <label className="block space-y-1.5 text-sm">
-                <span className="block text-xs font-semibold">
-                  {extTaskType === "interview"
-                    ? "Paste Spoken Transcript"
-                    : "Paste Written Response"}
-                </span>
-                <textarea
-                  rows={7}
-                  value={extResponseText}
-                  onChange={(e) => setExtResponseText(e.target.value)}
-                  placeholder="Paste your response or transcript here..."
-                  className={[
-                    "w-full rounded-[3px] border border-[var(--exam-panel-border)]",
-                    "bg-[var(--bg-canvas)] p-3 text-sm",
-                    focusRingCls,
-                  ].join(" ")}
-                />
+          <form onSubmit={handleExternalGrade} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="space-y-1.5 text-sm">
+                <span className="block text-xs font-semibold">Task Type</span>
+                <select
+                  value={extTaskType}
+                  onChange={(e) => {
+                    setExtTaskType(e.target.value as ExternalTaskType);
+                    setExtItemId("");
+                    setExtGradeResult(null);
+                  }}
+                  className={selectCls}
+                >
+                  {EXTERNAL_TASK_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </label>
 
-              {extError && (
-                <p role="alert" className="text-xs font-medium text-[#B3261E]">
-                  {extError}
-                </p>
-              )}
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={
-                    extGrading || !activeExternalItem || extResponseText.trim().length === 0
-                  }
-                  className={[
-                    "inline-flex items-center gap-2 rounded-[3px] bg-[#1F3A5F] px-4 py-2",
-                    "text-sm font-semibold text-white hover:bg-[#172C49] disabled:opacity-50",
-                    focusRingCls,
-                  ].join(" ")}
+              <label className="space-y-1.5 text-sm">
+                <span className="block text-xs font-semibold">Prompt Item</span>
+                <select
+                  value={activeExternalItem?.id ?? ""}
+                  onChange={(e) => {
+                    setExtItemId(e.target.value);
+                    setExtGradeResult(null);
+                  }}
+                  className={selectCls}
                 >
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>{extGrading ? "Grading..." : "Grade External Response"}</span>
-                </button>
-              </div>
-            </form>
-
-            {(extGrading || extError || extGradeResult) && activeExternalItem && (
-              <div className="space-y-3 pt-2">
-                {extGradeResult && (
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setExtTutorOpen(true)}
-                      className={actionBtnCls}
-                    >
-                      Explain more
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleAddExternalReview()}
-                      disabled={extReviewSaved}
-                      className={`${actionBtnCls} disabled:opacity-60`}
-                    >
-                      {extReviewSaved ? "Added to review" : "Add to review"}
-                    </button>
-                  </div>
-                )}
-                <AnnotatedResponseWidget
-                  taskLabel={
-                    EXTERNAL_TASK_OPTIONS.find((t) => t.value === extTaskType)?.label ??
-                    "External Response"
-                  }
-                  responseText={extResponseText}
-                  grade={extGradeResult}
-                  status={extError ? "failed" : undefined}
-                  errorMessage={extError ?? undefined}
-                />
-              </div>
-            )}
+                  {externalPool.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.topic.subject} ({item.id}
+                      {!item.reviewed ? " • Unreviewed" : ""})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
             {activeExternalItem && (
-              <TutorChatWidget
-                isOpen={extTutorOpen}
-                onClose={() => setExtTutorOpen(false)}
-                itemId={activeExternalItem.id}
-                questionId={extTaskType === "interview" ? `q${extQuestionN}` : undefined}
-                userAnswer={extResponseText}
-                gradeResult={extGradeResult ?? undefined}
-                itemLabel={activeExternalItem.topic.subject}
-              />
+              <div
+                className={[
+                  "rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--bg-canvas)] p-3.5 text-sm",
+                ].join(" ")}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {activeExternalItem.topic.subject} ({activeExternalItem.id})
+                  </span>
+                  {!activeExternalItem.reviewed && (
+                    <span
+                      className={[
+                        "rounded-[2px] bg-[#FFF8E6] px-2 py-0.5 text-xs",
+                        "font-semibold text-[#92400E]",
+                      ].join(" ")}
+                    >
+                      Unreviewed
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 whitespace-pre-wrap text-xs text-[var(--text-secondary)]">
+                  {getExternalPromptPreview(activeExternalItem)}
+                </p>
+              </div>
             )}
-          </section>
-        )}
-      </div>
 
-      {/* Sticky bottom summary bar */}
-      {!showExternal && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {extTaskType === "interview" && (
+                <label className="space-y-1.5 text-sm">
+                  <span className="block text-xs font-semibold">Interview Question (1–4)</span>
+                  <select
+                    value={extQuestionN}
+                    onChange={(e) => setExtQuestionN(Number(e.target.value))}
+                    className={selectCls}
+                  >
+                    <option value={1}>Question 1</option>
+                    <option value={2}>Question 2</option>
+                    <option value={3}>Question 3</option>
+                    <option value={4}>Question 4</option>
+                  </select>
+                </label>
+              )}
+
+              <label className="space-y-1.5 text-sm">
+                <span className="block text-xs font-semibold">Optional Time Spent (minutes)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={extMinutes}
+                  onChange={(e) => setExtMinutes(e.target.value)}
+                  placeholder="e.g. 7"
+                  className={selectCls}
+                />
+              </label>
+            </div>
+
+            <label className="block space-y-1.5 text-sm">
+              <span className="block text-xs font-semibold">
+                {extTaskType === "interview"
+                  ? "Paste Spoken Transcript"
+                  : "Paste Written Response"}
+              </span>
+              <textarea
+                rows={7}
+                value={extResponseText}
+                onChange={(e) => setExtResponseText(e.target.value)}
+                placeholder="Paste your response or transcript here..."
+                className={[
+                  "w-full rounded-[3px] border border-[var(--exam-panel-border)]",
+                  "bg-[var(--bg-canvas)] p-3 text-sm",
+                  focusRingCls,
+                ].join(" ")}
+              />
+            </label>
+
+            {extError && (
+              <p role="alert" className="text-xs font-medium text-[#B3261E]">
+                {extError}
+              </p>
+            )}
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={extGrading || !activeExternalItem || extResponseText.trim().length === 0}
+                className={[
+                  "inline-flex items-center gap-2 rounded-[3px] bg-[#1F3A5F] px-4 py-2",
+                  "text-sm font-semibold text-white hover:bg-[#172C49] disabled:opacity-50",
+                  focusRingCls,
+                ].join(" ")}
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>{extGrading ? "Grading..." : "Grade Response"}</span>
+              </button>
+            </div>
+          </form>
+
+          {(extGrading || extError || extGradeResult) && activeExternalItem && (
+            <div className="space-y-3 pt-2">
+              {extGradeResult && (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setExtTutorOpen(true)}
+                    className={actionBtnCls}
+                  >
+                    Explain more
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleAddExternalReview()}
+                    disabled={extReviewSaved}
+                    className={`${actionBtnCls} disabled:opacity-60`}
+                  >
+                    {extReviewSaved ? "Added to review" : "Add to review"}
+                  </button>
+                </div>
+              )}
+              <AnnotatedResponseWidget
+                taskLabel={
+                  EXTERNAL_TASK_OPTIONS.find((t) => t.value === extTaskType)?.label ??
+                  "External Response"
+                }
+                responseText={extResponseText}
+                grade={extGradeResult}
+                status={extError ? "failed" : undefined}
+                errorMessage={extError ?? undefined}
+              />
+            </div>
+          )}
+
+          {activeExternalItem && (
+            <TutorChatWidget
+              isOpen={extTutorOpen}
+              onClose={() => setExtTutorOpen(false)}
+              itemId={activeExternalItem.id}
+              questionId={extTaskType === "interview" ? `q${extQuestionN}` : undefined}
+              userAnswer={extResponseText}
+              gradeResult={extGradeResult ?? undefined}
+              itemLabel={activeExternalItem.topic.subject}
+            />
+          )}
+        </section>
+      )}
+
+      {/* Sticky bottom launch bar for Practice Drills */}
+      {activeTab === "drills" && (
         <div
           className={[
             "sticky bottom-0 z-20 mt-6 flex flex-wrap items-center justify-between gap-3",
-            "rounded-[3px] border border-[var(--exam-panel-border)]",
+            "rounded-[4px] border border-[var(--exam-panel-border)]",
             "bg-[var(--bg-surface)] px-5 py-3.5",
           ].join(" ")}
         >
@@ -1295,7 +1714,7 @@ export function PracticeSetup({
             <p className="text-sm font-semibold text-[var(--text-primary)]">{summaryText}</p>
             {matchedPreviewItems.length === 0 && (
               <p className="text-xs text-[#B3261E]">
-                No items match the current filters. Try clearing a tag or switching difficulty.
+                No items match the current filters. Try switching to All items or clearing a skill.
               </p>
             )}
           </div>
@@ -1311,7 +1730,7 @@ export function PracticeSetup({
             ].join(" ")}
           >
             <Play className="h-4 w-4" aria-hidden="true" />
-            <span>Start practice</span>
+            <span>Start Practice</span>
           </button>
         </div>
       )}

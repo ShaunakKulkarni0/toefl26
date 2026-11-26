@@ -31,6 +31,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { getSkillTagMeta } from "@/core";
 import type {
   ConstructedTrendSummary,
   DailyActivityDay,
@@ -924,8 +925,11 @@ export function DashboardView() {
                   return (
                     <React.Fragment key={row.category}>
                       <tr className="border-b border-[var(--border-subtle)]">
-                        <td className="px-4 py-3 font-semibold capitalize">
-                          {row.category.replace(/_/g, " ")}
+                        <td
+                          className="px-4 py-3 font-semibold"
+                          title={getSkillTagMeta(row.category).description}
+                        >
+                          {getSkillTagMeta(row.category).label}
                         </td>
                         <td className="max-w-md px-4 py-3">
                           <span className="text-[#B3261E]">&ldquo;{ex.quote}&rdquo;</span>{" "}
@@ -1214,7 +1218,7 @@ export function DashboardView() {
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">{rec.title}</h3>
                   <p className="text-xs text-[var(--text-secondary)]">
                     Task: {formatTaskLabel(rec.taskType)}
-                    {rec.tag ? ` · Tag: ${rec.tag}` : ""}
+                    {rec.tag ? ` · Skill: ${getSkillTagMeta(rec.tag).label}` : ""}
                   </p>
                 </div>
                 <div className="mt-4">
@@ -1268,7 +1272,12 @@ function SkillColumn({ title, subtitle, toneClass, stats, isWeakness = false }: 
               ].join(" ")}
             >
               <div className="min-w-0">
-                <div className="font-semibold text-[var(--text-primary)]">{stat.tag}</div>
+                <div
+                  className="font-semibold text-[var(--text-primary)]"
+                  title={getSkillTagMeta(stat.tag).description}
+                >
+                  {getSkillTagMeta(stat.tag).label}
+                </div>
                 <div className="text-[var(--text-secondary)]">{formatTagStatMeta(stat)}</div>
               </div>
               <Link
