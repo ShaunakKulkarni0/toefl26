@@ -57,6 +57,7 @@ export function WriteEmailRenderer({
     index: 0,
   }));
   const [toolbarNotice, setToolbarNotice] = useState("");
+  const [showWordCount, setShowWordCount] = useState(true);
 
   useEffect(() => {
     if (lastItemIdRef.current !== item.id) {
@@ -318,8 +319,15 @@ export function WriteEmailRenderer({
               "text-[var(--text-secondary)]",
             ].join(" ")}
           >
-            <span>Word count: {wordCount}</span>
+            {showWordCount && <span>Word count: {wordCount}</span>}
             {mode === "practice" && <span>Sentences: {sentenceCount}</span>}
+            <button
+              type="button"
+              onClick={() => setShowWordCount((prev) => !prev)}
+              className={toolbarBtnCls}
+            >
+              {showWordCount ? "Hide Word Count" : "Show Word Count"}
+            </button>
           </div>
         </div>
 

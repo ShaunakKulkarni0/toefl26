@@ -56,6 +56,7 @@ export function AcademicDiscussionRenderer({
     index: 0,
   }));
   const [toolbarNotice, setToolbarNotice] = useState("");
+  const [showWordCount, setShowWordCount] = useState(true);
 
   useEffect(() => {
     if (lastItemIdRef.current !== item.id) {
@@ -371,17 +372,26 @@ export function AcademicDiscussionRenderer({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-medium">
-            <span
-              className={
-                meetsMinimum
-                  ? "inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300"
-                  : "text-[var(--text-secondary)]"
-              }
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {showWordCount && (
+              <span
+                className={
+                  meetsMinimum
+                    ? "inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300"
+                    : "text-[var(--text-secondary)]"
+                }
+              >
+                {meetsMinimum && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                Word count: {wordCount} / {item.min_words} min
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowWordCount((prev) => !prev)}
+              className={toolbarBtnCls}
             >
-              {meetsMinimum && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
-              Word count: {wordCount} / {item.min_words} min
-            </span>
+              {showWordCount ? "Hide Word Count" : "Show Word Count"}
+            </button>
           </div>
         </div>
 

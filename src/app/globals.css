@@ -1,24 +1,42 @@
 @import "tailwindcss";
 
+@custom-variant dark (
+  &:where(html[data-theme="dark"], html[data-theme="dark"] *):not(
+    .exam-light-lock,
+    .exam-light-lock *
+  )
+);
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --border-subtle: #e2e8f0;
+  --border-subtle: #cbd5e1;
   --accent: #1d4ed8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-canvas: #0b1120;
-    --bg-surface: #111827;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --border-subtle: #1e293b;
-    --accent: #60a5fa;
-  }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border-subtle: #1e293b;
+  --accent: #60a5fa;
+}
+
+.exam-light-lock {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: #cbd5e1;
+  --accent: #1d4ed8;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 body {
@@ -32,4 +50,26 @@ body {
     Roboto,
     sans-serif;
   line-height: 1.6;
+}
+
+@media print {
+  :root,
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-subtle: #cbd5e1;
+    --accent: #1d4ed8;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  [data-print-hide="true"] {
+    display: none !important;
+  }
 }
