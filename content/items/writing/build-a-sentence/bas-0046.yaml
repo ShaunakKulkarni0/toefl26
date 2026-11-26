@@ -1,0 +1,43 @@
+id: bas-0046
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: thesis_methodology
+tags: [bas_cleft]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Claire"
+  line: "Did the sample size undermine the team's sociology study?"
+speaker_b:
+  name: "You"
+template:
+  - "What"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "uneven follow-up"
+  - "weakened"
+  - "was"
+  - "that"
+  - "the study"
+  - "most"
+answer:
+  - "weakened"
+  - "the study"
+  - "most"
+  - "was"
+  - "uneven follow-up"
+alternate_answers: []
+distractors:
+  - "that"
+explanation: "Wh-cleft ('pseudo-cleft') sentences follow 'What + predicate + is/was + focused element', without inserting 'that' after 'what'."

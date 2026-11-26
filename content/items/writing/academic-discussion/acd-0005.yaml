@@ -1,0 +1,42 @@
+id: acd-0005
+type: academic_discussion
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: psychology_testing
+tags: [acd_education]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Educational Psychology"
+professor:
+  name: "Dr. Morales"
+  post: >
+    Several university departments are shifting course grades from heavy midterm and final exams
+    toward frequent low-stakes weekly quizzes, lab logs, and short drafts. Some instructors argue
+    this lowers test anxiety and builds steady habits, whereas others worry students never learn
+    to synthesize a whole semester at once. Which grading model better supports real learning?
+students:
+  - name: "Hana"
+    post: >
+      Frequent smaller assessments reflect true mastery far better than one high-pressure final
+      exam. A student who catches a cold or has one anxious morning shouldn't see four months of
+      steady effort erased by a single two-hour test score.
+  - name: "Devon"
+    post: >
+      Preparing for a cumulative final forces students to connect ideas from week two with themes
+      from week twelve. Without one major synthesis milestone, learners tend to memorize small weekly
+      chunks and forget earlier material immediately after each quiz closes.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Low-stakes assessments avoid unfair penalties from single-day illness or test anxiety (Hana)."
+  - "Cumulative finals force long-term retention and cross-unit synthesis (Devon)."
+grading_notes: >
+  Reward C1 responses adding original pedagogical reasoning beyond Hana's anxiety/illness
+  argument and Devon's retention/synthesis point—for example grading workload/TA bottlenecks,
+  procrastination loops, cumulative capstone projects as non-exam synthesis, or combining
+  scaffolded low-stakes milestones with one lower-weighted integrative synthesis task.

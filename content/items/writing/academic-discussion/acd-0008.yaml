@@ -1,0 +1,43 @@
+id: acd-0008
+type: academic_discussion
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: biomedical_ethics
+tags: [acd_science_ethics]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Science & Public Ethics"
+professor:
+  name: "Dr. Patel"
+  post: >
+    Medical journals increasingly encourage researchers to share raw clinical trial datasets
+    publicly once results are published so independent teams can verify findings. However,
+    privacy advocates warn that even de-identified datasets can sometimes be re-linked to
+    rare patients, while researchers fear competitors could scoop follow-up papers. Where should
+    journals draw the line on mandatory data sharing?
+students:
+  - name: "Liam"
+    post: >
+      Without open access to underlying data, flawed statistical analyses and selective reporting
+      go undetected for years, wasting public grant funds and risking patient safety. Reproducibility
+      depends on independent scientists checking raw numbers rather than trusting summary tables.
+  - name: "Aisha"
+    post: >
+      Dumping patient records onto public repositories threatens trust in clinical research,
+      especially for rare-disease volunteers whose age, zip prefix, and visit dates can reveal
+      their identity. Plus, small labs deserve a fair window to finish secondary analyses.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Open data enables independent verification, prevents selective reporting, and protects patient safety (Liam)."
+  - "Public dumps risk patient re-identification in rare diseases and let rival labs scoop secondary papers (Aisha)."
+grading_notes: >
+  Expect C1 analytical precision bridging Liam's reproducibility imperative and Aisha's privacy
+  and competitive-credit concerns. Reward governance mechanisms like controlled-access data
+  enclaves (vetted researchers sign data-use agreements), short 12-month embargo windows for
+  originating teams, synthetic/aggregated validation datasets, or explicit informed consent.

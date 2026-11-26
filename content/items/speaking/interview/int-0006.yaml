@@ -1,0 +1,38 @@
+id: int-0006
+type: interview
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: remote_internships
+tags: [int_personal, int_experience, int_opinion, int_hypothetical]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are speaking with a career-services researcher about how remote and hybrid work tools
+  shape early professional training. You have 45 seconds for each of four questions.
+interviewer:
+  name: "Ms. Bennett"
+questions:
+  - n: 1
+    function: personal
+    text: "Which digital tool or app do you rely on most when coordinating tasks with teammates, and why?"
+  - n: 2
+    function: experience
+    text: "Tell me about a time remote or online communication caused a misunderstanding. How did you resolve it?"
+  - n: 3
+    function: opinion
+    text: "Do fully remote internships prepare graduates as well as in-person placements, or is something critical lost?"
+  - n: 4
+    function: hypothetical
+    text: "Suppose a company let new interns work entirely from anywhere in the world. What workplace changes would follow?"
+response_time_s: 45
+grading_notes: >
+  Evaluate C1 register, precise problem-solving language, and sustained 45s depth:
+  Q1: names concrete collaboration habit/tool.
+  Q2: narrates real or realistic communication breakdown + repair step clearly.
+  Q3: contrasts remote autonomy/global access with lost informal shadowing or networking.
+  Q4: conditional analysis of time-zone async norms, onboarding documentation, or equity shifts.

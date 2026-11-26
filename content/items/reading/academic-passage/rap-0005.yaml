@@ -1,0 +1,103 @@
+id: rap-0005
+type: academic_passage
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: astronomy
+tags: [main_idea, detail, vocabulary_in_context, negative_factual, inference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Dust Devils on Mars"
+passage: |
+  Although the Martian atmosphere has less than one percent of Earth's surface air pressure, winds across the red planet still generate towering whirlwinds known as dust devils. Sunlight warms the dark, rocky ground rapidly during late morning, heating the thin layer of air directly touching the soil. When warm pockets of air rise through cooler air above, nearby breezes curve inward and spin the rising column upward. As the spinning column sweeps over loose rust-colored soil, it lifts fine dust grains hundreds of meters into the pale pink sky.
+
+  Orbital cameras have photographed thousands of dark looping tracks left behind after dust devils strip away bright surface dust to expose darker basalt rock underneath. Typically, individual whirlwinds last only a few minutes and travel less than two kilometers before fading as afternoon shadows cool the ground.
+
+  Unexpectedly, these Martian whirlwinds have proved helpful to robotic exploration missions. On several occasions, passing dust devils swept thick coats of red dust off the flat solar panels of NASA's surface rovers, sharply boosting electrical power output and extending mission operations for months. Engineers now study seasonal whirlwind patterns when selecting flat landing zones and designing dust-resistant rover coatings.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best summarizes the passage?"
+    highlight: null
+    options:
+      A: "Thick Martian air pressure prevents sunlight from heating surface rocks."
+      B: "Robotic rovers accidentally create dust devils when driving over basalt rock."
+      C: "Sun-driven Martian whirlwinds reshape surface dust and unexpectedly clean rover solar panels."
+      D: "Engineers avoid landing rovers anywhere near dark basalt plains on Mars."
+    answer: C
+    explanation: "Paragraphs 1 and 2 explain how heating creates Martian dust devils and tracks, while paragraph 3 explains how they boost rover power by clearing dust off solar panels."
+    distractor_rationale:
+      A: "Paragraph 1 says Martian air pressure is thin (<1% of Earth's) and sunlight heats rocks rapidly."
+      B: "Sunlight warming the soil—not rovers—triggers dust devils."
+      D: "Engineers study whirlwind patterns rather than avoiding all basalt plains."
+    tags: [main_idea]
+  - id: q2
+    subtype: detail
+    stem: "According to paragraph 3, how have Martian dust devils benefited exploration rovers?"
+    highlight: null
+    options:
+      A: "By blowing accumulated red dust off rover solar panels"
+      B: "By pushing stalled rovers out of deep rock craters"
+      C: "By cooling overheated rover cameras at noon"
+      D: "By blocking harsh afternoon sunlight from batteries"
+    answer: A
+    explanation: "Paragraph 3 states passing dust devils swept thick coats of red dust off solar panels, sharply increasing electrical output."
+    distractor_rationale:
+      B: "Dust devils clean solar arrays; they do not push rovers."
+      C: "Cooling rover cameras is not mentioned."
+      D: "Solar panels need sunlight rather than shade."
+    tags: [detail]
+  - id: q3
+    subtype: negative_factual
+    stem: "According to paragraphs 1 and 2, all of the following are true of Martian dust devils EXCEPT:"
+    highlight: null
+    options:
+      A: "They form when sun-warmed surface air rises and spins."
+      B: "They leave dark tracks by uncovering basalt rock beneath surface dust."
+      C: "They usually last just a few minutes before fading."
+      D: "They routinely travel across the entire planet for several weeks."
+    answer: D
+    explanation: "Paragraph 2 specifies that dust devils typically last only a few minutes and travel less than two kilometers."
+    distractor_rationale:
+      A: "Paragraph 1 describes rising sun-warmed air curving inward to spin."
+      B: "Paragraph 2 explains dark tracks appear where bright surface dust is stripped away."
+      C: "Paragraph 2 notes they usually dissipate once afternoon cooling begins."
+    tags: [negative_factual]
+  - id: q4
+    subtype: vocabulary_in_context
+    stem: 'The word "extending" in paragraph 3 is closest in meaning to'
+    highlight:
+      start_phrase: "sharply boosting electrical power output"
+      end_phrase: "for months."
+    options:
+      A: "measuring"
+      B: "prolonging"
+      C: "canceling"
+      D: "hiding"
+    answer: B
+    explanation: "Restored solar power enabled missions to continue operating for extra months—prolonging their lifespan."
+    distractor_rationale:
+      A: "Engineers already measured power; the whirlwinds lengthened operations."
+      C: "Boosting power prevents cancellation rather than causing it."
+      D: "Hiding is unrelated to mission duration."
+    tags: [vocabulary_in_context]
+  - id: q5
+    subtype: inference
+    stem: "Why do dust devils fade later in the afternoon according to paragraph 2?"
+    highlight: null
+    options:
+      A: "Shadows cool the soil so warm air stops rising strongly."
+      B: "Martian air pressure drops to zero at sunset."
+      C: "Dark basalt rocks absorb too much wind energy."
+      D: "Orbital cameras frighten away thin dust clouds."
+    answer: A
+    explanation: "Paragraph 1 links formation to sun-warmed soil rising, and paragraph 2 notes whirlwinds fade as afternoon shadows cool the ground."
+    distractor_rationale:
+      B: "Air pressure stays low all day rather than dropping to zero at dusk."
+      C: "Rocks do not absorb wind energy in that way."
+      D: "Cameras observe tracks remotely from orbit."
+    tags: [inference]

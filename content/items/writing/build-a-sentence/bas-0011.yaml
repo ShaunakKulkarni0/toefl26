@@ -1,0 +1,40 @@
+id: bas-0011
+type: build_a_sentence
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: campus
+  subject: library_books
+tags: [bas_relative_clause]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Leo"
+  line: "Which study guide did your roommate recommend?"
+speaker_b:
+  name: "You"
+template:
+  - "I bought"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "that"
+  - "our tutor"
+  - "the book"
+  - "what"
+  - "recommended"
+answer:
+  - "the book"
+  - "that"
+  - "our tutor"
+  - "recommended"
+alternate_answers: []
+distractors:
+  - "what"
+explanation: "Restrictive object relative clauses modifying a noun ('the book') use 'that' or 'which', not 'what'."

@@ -1,0 +1,40 @@
+id: bas-0026
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: lab_print
+tags: [bas_negation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Aisha"
+  line: "Can students print color posters at the basement kiosk after midnight?"
+speaker_b:
+  name: "You"
+template:
+  - "No, the printer"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "anything"
+  - "nothing"
+  - "after"
+  - "ten o'clock"
+  - "doesn't print"
+answer:
+  - "doesn't print"
+  - "anything"
+  - "after"
+  - "ten o'clock"
+alternate_answers: []
+distractors:
+  - "nothing"
+explanation: "Standard English avoids double negation: pair negative 'doesn't print' with 'anything', not 'nothing'."

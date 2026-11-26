@@ -1,0 +1,42 @@
+id: acd-0002
+type: academic_discussion
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: academic
+  subject: education_scheduling
+tags: [acd_education]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Introduction to Higher Education"
+professor:
+  name: "Dr. Kim"
+  post: >
+    Some universities schedule introductory lecture classes as early as 8:00 AM, while others
+    start all classes at 9:30 AM or later so students get more rest. From a student learning
+    perspective, should colleges stop offering 8:00 AM classes, or is keeping early morning
+    sections still helpful for some learners? Explain your view.
+students:
+  - name: "Elena"
+    post: >
+      Starting at 9:30 AM makes much more sense because tired students struggle to pay attention
+      at 8:00 AM. When I had an early math lecture last fall, half the room looked half-asleep,
+      and quiz scores were noticeably lower than in afternoon sections.
+  - name: "Tariq"
+    post: >
+      Keeping some 8:00 AM classes actually helps students who work afternoon shifts or play
+      evening sports. Having early options lets us finish core lectures before noon so we can
+      keep steady jobs without falling behind on required degree credits.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Tired students focus poorly in 8:00 AM classes and perform worse on quizzes (Elena)."
+  - "Early sections allow students with afternoon jobs or sports to finish classes before noon (Tariq)."
+grading_notes: >
+  Reward clear B1/B2 stance addressing whether colleges should keep 8:00 AM sections while
+  adding a concrete point beyond Elena's alertness argument and Tariq's work-schedule point
+  (e.g., commuter rush-hour traffic, classroom building capacity bottlenecks, lab sequencing,
+  or making early slots optional for upper-level electives only). Minimum 100 words.

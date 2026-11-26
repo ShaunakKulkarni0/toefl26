@@ -1,0 +1,106 @@
+id: rap-0010
+type: academic_passage
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: engineering
+tags:
+  [main_idea, detail, vocabulary_in_context, rhetorical_purpose, negative_factual, trap_near_miss]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Passive Thermal Design in Modern Timber Towers"
+passage: |
+  Tall wooden buildings constructed from cross-laminated timber (CLT)—thick panels of kiln-dried lumber glued in perpendicular layers—offer structural strength rivaling concrete while locking carbon inside urban structures. Yet building tall with mass timber introduces a thermal paradox: wood insulates far better than steel, meaning heavy daytime warmth from sunlight and office computers can remain trapped indoors overnight unless architects plan active heat dissipation paths.
+
+  To manage indoor temperatures without inflating mechanical cooling bills, engineers increasingly integrate passive thermal design into timber frames. Deep exterior overhangs and automated perforated louvers block high summer sun before rays strike curtain-wall glass, while vertical atrium chimneys draw warm air upward and exhaust it through rooftop vents once evening breezes cool the city outside. Because exposed timber walls lack concrete's dense heat-absorbing thermal mass, designers frequently embed thin phase-change plasterboards or slim concrete topping slabs along floor plates to soak up afternoon peaks smoothly.
+
+  Long-term sensor monitoring across European mid-rise offices shows this hybrid strategy trims peak summer cooling demand by nearly a third. However, engineers caution that poorly timed window vents in humid coastal climates can accidentally pull damp air onto untreated wood joints, proving passive strategies must match local humidity profiles rigorously.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best summarizes the passage?"
+    highlight: null
+    options:
+      A: "Perforated louvers completely eliminate the need for concrete slabs in all tall buildings."
+      B: "Cross-laminated timber releases excessive carbon compared with traditional steel frames."
+      C: "Humid coastal cities have banned tall timber offices due to structural rotting."
+      D: "Engineers balance mass timber's high insulation with passive shading, ventilation, and thermal mass, though climate matching remains vital."
+    answer: D
+    explanation: "Paragraph 1 poses timber's heat-trapping paradox, paragraph 2 details passive cooling solutions, and paragraph 3 evaluates savings alongside coastal humidity precautions."
+    distractor_rationale:
+      A: "Paragraph 2 notes designers often still include slim concrete topping slabs for thermal mass."
+      B: "Timber locks carbon inside structures rather than releasing more than steel."
+      C: "Engineers caution about coastal vent timing rather than reporting city bans."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: detail
+    stem: "According to paragraph 3, what risk arises when passive window vents are poorly managed in humid coastal cities?"
+    highlight: null
+    options:
+      A: "Automated louvers block winter daylight entirely."
+      B: "Concrete topping slabs absorb excessive night heat."
+      C: "Moist outside air can contact untreated wooden joints."
+      D: "Office computers overheat whenever evening breezes begin."
+    answer: C
+    explanation: "Paragraph 3 warns poorly timed vents in humid coastal climates can draw damp air onto untreated wood joints."
+    distractor_rationale:
+      A: "Louvers block high summer sun, not winter light."
+      B: "Night ventilation cools slabs rather than causing heat buildup."
+      D: "Evening breezes cool warm air out through atrium vents."
+    tags: [detail]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "trims" in paragraph 3 is closest in meaning to'
+    highlight:
+      start_phrase: "this hybrid strategy trims"
+      end_phrase: "by nearly a third."
+    options:
+      A: "decorates"
+      B: "reduces"
+      C: "measures"
+      D: "doubles"
+    answer: B
+    explanation: "Sensor monitoring shows the passive-hybrid approach reduces peak cooling demand by nearly one-third."
+    distractor_rationale:
+      A: "Trap surface match: architectural trim or decoration does not fit cooling demand."
+      C: "Sensors measure demand; the strategy cuts it."
+      D: "Doubles reverses the energy-saving outcome."
+    tags: [vocabulary_in_context, trap_surface_match]
+  - id: q4
+    subtype: rhetorical_purpose
+    stem: 'Why does the author mention "phase-change plasterboards or slim concrete topping slabs" in paragraph 2?'
+    highlight:
+      start_phrase: "Because exposed timber walls lack concrete's"
+      end_phrase: "afternoon peaks smoothly."
+    options:
+      A: "To illustrate how engineers add heat-absorbing capacity that exposed wood lacks"
+      B: "To argue that kiln-dried CLT cannot support multi-story office floors alone"
+      C: "To prove that plasterboards insulate better against winter cold than timber"
+      D: "To explain how exterior shading louvers attach to curtain-wall windows"
+    answer: A
+    explanation: "Timber lacks concrete's thermal mass, so designers add slim concrete or phase-change boards specifically to absorb afternoon heat spikes."
+    distractor_rationale:
+      B: "Paragraph 1 says CLT strength rivals concrete structurally; the missing property is thermal mass."
+      C: "Plasterboards here manage heat peaks rather than winter insulation."
+      D: "Louvers block sunlight externally rather than fastening via floor slabs."
+    tags: [rhetorical_purpose]
+  - id: q5
+    subtype: negative_factual
+    stem: "Which factor is NOT mentioned as contributing to heat management in timber towers?"
+    highlight: null
+    options:
+      A: "Deep exterior overhangs shielding glass"
+      B: "Vertical atrium chimneys exhausting warm air"
+      C: "Underground geothermal seawater loops"
+      D: "Slim concrete floor toppings absorbing afternoon warmth"
+    answer: C
+    explanation: "Geothermal seawater loops are never mentioned; overhangs, louvers, atrium vents, phase-change boards, and slim concrete toppings are."
+    distractor_rationale:
+      A: "Deep overhangs are listed in paragraph 2."
+      B: "Atrium chimneys are described in paragraph 2."
+      D: "Slim concrete topping slabs are detailed at the end of paragraph 2."
+    tags: [negative_factual]

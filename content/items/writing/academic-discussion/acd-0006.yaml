@@ -1,0 +1,42 @@
+id: acd-0006
+type: academic_discussion
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: automated_grading
+tags: [acd_technology]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Human-Computer Interaction"
+professor:
+  name: "Dr. Chen"
+  post: >
+    Automated AI writing tools can now check drafts for grammar errors, outline clarity, and
+    rubric alignment within seconds. Some faculty encourage departments to adopt AI tools for
+    initial draft feedback in huge lecture courses, while critics warn it degrades authentic
+    mentoring. Should universities integrate automated writing feedback into large intro classes?
+students:
+  - name: "Priya"
+    post: >
+      In a three-hundred-student lecture class, instructors simply cannot comment on three early
+      drafts per person. Instant automated feedback helps students fix structural gaps before final
+      submission instead of waiting three weeks only to receive a final grade with zero revision time.
+  - name: "Owen"
+    post: >
+      Relying on automated scorers encourages students to write safe, formulaic paragraphs tailored
+      to please an algorithm rather than taking intellectual risks. Worse still, struggling writers
+      miss human office-hour conversations where an instructor diagnoses underlying reasoning flaws.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "AI tools scale timely formative draft feedback in oversized lecture courses (Priya)."
+  - "Automated feedback encourages formulaic writing and displaces human mentoring conversations (Owen)."
+grading_notes: >
+  Strong responses go beyond speed/scale (Priya) and formulaic style/lost mentoring (Owen) by
+  examining concrete design constraints: using AI solely for checklist diagnostics rather than
+  grading authority, data privacy on student drafts, uneven fluency bias against multilingual
+  learners, or freeing TAs from mechanical grammar correction to focus on higher-order logic.

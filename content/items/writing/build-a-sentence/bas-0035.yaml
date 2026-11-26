@@ -1,0 +1,43 @@
+id: bas-0035
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: safety_audit
+tags: [bas_indirect_speech]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Darius"
+  line: "What did the lead inspector ask your team during the walkthrough?"
+speaker_b:
+  name: "You"
+template:
+  - "He asked"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "had backed up"
+  - "whether"
+  - "the lab records"
+  - "if did"
+  - "we"
+  - "weekly"
+answer:
+  - "whether"
+  - "we"
+  - "had backed up"
+  - "the lab records"
+  - "weekly"
+alternate_answers: []
+distractors:
+  - "if did"
+explanation: "Indirect yes/no questions use 'whether' + subject + verb in statement order, without inverted 'did'."

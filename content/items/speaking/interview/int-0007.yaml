@@ -1,0 +1,39 @@
+id: int-0007
+type: interview
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: digital_privacy
+tags: [int_personal, int_experience, int_opinion, int_societal]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are taking part in a technology policy interview exploring how everyday users navigate
+  personal data and convenience online. Respond to each of four questions within 45 seconds.
+interviewer:
+  name: "Dr. Okonkwo"
+questions:
+  - n: 1
+    function: personal
+    text: "How often do you check or adjust privacy settings on the everyday apps you use?"
+  - n: 2
+    function: experience
+    text: "Can you recall a moment when a recommendation or targeted ad felt surprisingly accurate or intrusive?"
+  - n: 3
+    function: opinion
+    text: "Should free online services be allowed to personalize ads using browsing data if users agree?"
+  - n: 4
+    function: societal
+    text: "Over time, how might shrinking online privacy change the way citizens express opinions in public?"
+response_time_s: 45
+grading_notes: >
+  Reward C1 lexical precision and analytical balance:
+  Q1: candid routine or lack thereof with brief reason.
+  Q2: concrete episode demonstrating past narration and reaction.
+  Q3: evaluates meaningful consent ("agree" via long legal notices vs. genuine choice) + free
+  service economics.
+  Q4: thoughtful societal analysis on self-censorship, chilling effects, or algorithmic sorting.

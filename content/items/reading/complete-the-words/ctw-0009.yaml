@@ -1,0 +1,31 @@
+id: ctw-0009
+type: complete_the_words
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: ceramic_history
+tags: [ctw_collocation, ctw_morphology, ctw_inflection, ctw_function_word]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Ancient potters shaped wet river clay into sturdy jars for storing grain and olive oil. Once
+  [[carefully]] molded [[vessels]] dried [[under]] warm [[shade]], artisans [[stacked]] them
+  [[inside]] brick [[kilns]] where [[intense]] heat [[hardened]] the [[mineral]] walls. Glazed
+  surfaces prevented liquid from seeping outward, allowing coastal merchants to ship sauces and
+  spices reliably across rough inland trails and regional sea lanes.
+gap_tags:
+  0: [ctw_morphology]
+  1: [ctw_inflection]
+  2: [ctw_preposition]
+  3: [ctw_content_word]
+  4: [ctw_inflection]
+  5: [ctw_preposition]
+  6: [ctw_inflection]
+  7: [ctw_collocation]
+  8: [ctw_inflection]
+  9: [ctw_content_word]

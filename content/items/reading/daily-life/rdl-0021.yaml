@@ -1,0 +1,89 @@
+id: rdl-0021
+type: daily_life
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: daily_life
+  subject: conference_av_recovery
+tags: [inference, detail, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    title: "Keynote AV Crisis Thread"
+    participants: ["Gideon", "Priya", "Sora"]
+    date: "Thursday, 8:25 AM"
+    messages:
+      - {
+          from: "Gideon",
+          time: "8:25 AM",
+          text: "Urgent: Main Hall ceiling projector lamp blew during warm-up. Tech says replacement won't arrive until 10:15, well past Dr. Sato's 9:00 keynote!",
+        }
+      - {
+          from: "Priya",
+          time: "8:27 AM",
+          text: "Can we swap Dr. Sato into Auditorium B? Its dual screens work, and the morning robotics track in B can absorb Main Hall since their speaker is doing live whiteboard demos without slides.",
+        }
+      - {
+          from: "Sora",
+          time: "8:29 AM",
+          text: "Smart! Checked Auditorium B seating: 220 seats vs 260 registered for Dr. Sato, so let's stream live audio+slides to Spillover Room C12 right next door and station ushers at the main lobby.",
+        }
+      - {
+          from: "Gideon",
+          time: "8:31 AM",
+          text: "Confirmed with Dr. Sato—she loves the Room B + spillover plan. Moving her laptop adapter now; keep lobby signage updated for 9:00!",
+        }
+  word_count: 120
+questions:
+  - id: q1
+    subtype: inference
+    stem: "Why was swapping rooms with the morning robotics track workable?"
+    options:
+      A: "The robotics speaker did not rely on a ceiling projector."
+      B: "Auditorium B had 260 seats for the robotics audience."
+      C: "Tech delivered a backup projector to Main Hall by 8:35 AM."
+      D: "The robotics session was moved into Spillover Room C12."
+    answer: A
+    explanation: "Priya noted the morning robotics track could move into Main Hall because its presenter was doing live whiteboard demos without slides."
+    distractor_rationale:
+      B: "Auditorium B holds 220 seats, fewer than Main Hall."
+      C: "The lamp replacement isn't arriving until 10:15 AM."
+      D: "Spillover Room C12 handles overflow from Dr. Sato's keynote, not robotics."
+    tags: [inference]
+  - id: q2
+    subtype: detail
+    stem: "Why did Sora arrange for Spillover Room C12?"
+    options:
+      A: "Main Hall's replacement bulb had to be installed there."
+      B: "Dr. Sato needed a quiet lounge for laptop adapters."
+      C: "The robotics track required dual projection screens."
+      D: "More people registered for the keynote than Auditorium B holds."
+    answer: D
+    explanation: "With 260 registered attendees and only 220 seats in Auditorium B, C12 hosts the 40+ overflow attendees via live stream."
+    distractor_rationale:
+      A: "The bulb replacement is for Main Hall at 10:15."
+      B: "Gideon simply carried Dr. Sato's laptop adapter to Room B."
+      C: "Robotics has no slides; Auditorium B has the dual screens."
+    tags: [detail]
+  - id: q3
+    subtype: next_action
+    stem: "What must conference volunteers update before 9:00 AM?"
+    options:
+      A: "Uninstall the dual screens in Auditorium B"
+      B: "Notify Dr. Sato that the keynote starts at 10:15 AM"
+      C: "Update lobby signs and direct attendees to Room B and C12"
+      D: "Move whiteboards out of Main Hall"
+    answer: C
+    explanation: "Sora arranged lobby ushers and Gideon instructed the team to update lobby signage for the 9:00 AM room swap."
+    distractor_rationale:
+      A: "Auditorium B's dual screens are why they chose it."
+      B: "The keynote remains at 9:00 AM in Auditorium B, not delayed to 10:15."
+      D: "Main Hall's whiteboards are needed for the robotics demo."
+    tags: [next_action]

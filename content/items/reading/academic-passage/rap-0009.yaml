@@ -1,0 +1,113 @@
+id: rap-0009
+type: academic_passage
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: linguistics
+tags:
+  [
+    main_idea,
+    inference,
+    vocabulary_in_context,
+    sentence_function,
+    negative_factual,
+    trap_near_miss,
+  ]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Lexical Borrowing vs. Grammatical Resistance"
+passage: |
+  When bilingual communities remain in sustained trade or cultural contact, languages borrow vocabulary with remarkable ease. English absorbed thousands of Norman French legal and culinary nouns within two centuries after 1066, while Japanese routinely integrates technological terms from English today. Open lexical categories—nouns, descriptive adjectives, and action verbs referring to unfamiliar tools, crops, or institutions—cross linguistic borders effortlessly whenever speakers adopt new practices or prestige registers.
+
+  By contrast, core grammatical machinery resists borrowing far more stubbornly. Pronouns, verb inflection suffixes, and basic clause word order rarely pass from one language into another unless contact persists across multiple generations of balanced childhood bilingualism. Even when speakers pepper daily speech with foreign nouns, they overwhelmingly slot those borrowed roots into their native tense endings and prepositional frameworks rather than importing an alien inflection system wholesale.
+
+  Recent corpus surveys of mixed-heritage speech communities confirm this asymmetry while pinpointing subtle exceptions. Under intense asymmetric social dominance, discourse markers—expressions like "so," "actually," or "you know"—frequently cross boundaries ahead of core syntax because they sit loosely at sentence margins without disturbing internal clause structure. Thus, tracking which elements borrow earliest reveals both structural integration depth and historical power relations between speaker groups.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best captures the central idea of the passage?"
+    highlight: null
+    options:
+      A: "Norman French erased native English pronouns and basic clause order after 1066."
+      B: "Bilingual speakers refuse to adopt foreign technology terms in everyday conversation."
+      C: "Languages readily borrow open vocabulary while strongly resisting structural grammar imports, save for loose marginal markers."
+      D: "Corpus surveys prove discourse markers are strictly required before nouns can be borrowed."
+    answer: C
+    explanation: "Paragraph 1 covers easy lexical borrowing, paragraph 2 contrasts structural grammar resistance, and paragraph 3 notes peripheral discourse markers as an illuminating exception."
+    distractor_rationale:
+      A: "Near-miss: English absorbed legal/culinary nouns from Norman French, not pronouns or core syntax."
+      B: "Paragraph 1 highlights how easily Japanese adopts technological vocabulary."
+      D: "Discourse markers cross early relative to core syntax, not before nouns."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: inference
+    stem: "Why do discourse markers transfer more easily than verb suffixes during intense contact according to paragraph 3?"
+    highlight: null
+    options:
+      A: "Inflection suffixes are forbidden in bilingual trade registries."
+      B: "Speakers prefer replacing internal verb tenses before adopting greetings."
+      C: "Discourse markers carry no meaning in balanced childhood bilingualism."
+      D: "Discourse markers attach at sentence edges without reorganizing core clause grammar."
+    answer: D
+    explanation: "Paragraph 3 states discourse markers sit loosely at sentence margins without disturbing internal clause structure."
+    distractor_rationale:
+      A: "Social custom does not formally forbid suffixes; structural integration resists them."
+      B: "Inflection changes occur much later than peripheral markers, not earlier."
+      C: "Discourse markers manage conversation flow cleanly even in mixed speech."
+    tags: [inference]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "wholesale" in paragraph 2 is closest in meaning to'
+    highlight:
+      start_phrase: "rather than importing an alien"
+      end_phrase: "inflection system wholesale."
+    options:
+      A: "in its entirety"
+      B: "at reduced prices"
+      C: "exclusively in trade"
+      D: "briefly and quietly"
+    answer: A
+    explanation: "Here 'wholesale' means completely or in its entirety—borrowing an entire foreign inflection system rather than isolated nouns."
+    distractor_rationale:
+      B: "Trap surface match: commercial bulk pricing does not fit grammatical borrowing."
+      C: "Trade is mentioned in paragraph 1, not as the sense of 'wholesale' here."
+      D: "Wholesale denotes completeness rather than speed or volume."
+    tags: [vocabulary_in_context, trap_surface_match]
+  - id: q4
+    subtype: negative_factual
+    stem: "According to the passage, which element is LEAST likely to be borrowed quickly after initial contact?"
+    highlight: null
+    options:
+      A: "Nouns naming newly imported crops or tools"
+      B: "Personal pronouns and verb tense endings"
+      C: "Sentence-edge conversational markers"
+      D: "Prestige legal and culinary vocabulary"
+    answer: B
+    explanation: "Paragraph 2 identifies pronouns and verb inflection suffixes as core machinery that resists borrowing unless prolonged childhood bilingualism occurs."
+    distractor_rationale:
+      A: "Paragraph 1 lists tools and crops as effortlessly borrowed open nouns."
+      C: "Paragraph 3 notes discourse markers cross boundaries readily under dominance."
+      D: "Paragraph 1 cites Norman French culinary and legal nouns as rapid loans."
+    tags: [negative_factual]
+  - id: q5
+    subtype: sentence_function
+    stem: "What is the role of the final sentence of paragraph 3 in the passage?"
+    highlight:
+      start_phrase: "Thus, tracking which elements borrow earliest"
+      end_phrase: "between speaker groups."
+    options:
+      A: "It synthesizes how linguistic borrowing patterns serve as evidence of both grammatical structure and social history."
+      B: "It criticizes modern English speakers for overusing conversational fillers."
+      C: "It rejects corpus surveys in favor of thirteenth-century court records."
+      D: "It argues that balanced childhood bilingualism always prevents vocabulary sharing."
+    answer: A
+    explanation: "The concluding sentence unifies structural integration (internal vs. marginal elements) with historical social power dynamics."
+    distractor_rationale:
+      B: "No prescriptive criticism of filler words appears."
+      C: "Corpus surveys are cited approvingly."
+      D: "Bilingualism facilitates contact rather than blocking vocabulary."
+    tags: [sentence_function]

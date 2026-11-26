@@ -1,0 +1,40 @@
+id: bas-0036
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: textbook_edition
+tags: [bas_passive]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Lina"
+  line: "Is that introductory chemistry manual still printed on campus?"
+speaker_b:
+  name: "You"
+template:
+  - "No, every chapter"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "online"
+  - "now"
+  - "published"
+  - "is"
+  - "publishes"
+answer:
+  - "is"
+  - "published"
+  - "online"
+  - "now"
+alternate_answers: []
+distractors:
+  - "publishes"
+explanation: "Singular passive present requires 'is' + past participle ('is published'), because a chapter cannot perform the publishing itself."

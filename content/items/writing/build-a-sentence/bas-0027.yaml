@@ -1,0 +1,43 @@
+id: bas-0027
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: climate_records
+tags: [bas_negation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Paul"
+  line: "Did earlier weather stations monitor coastal humidity consistently?"
+speaker_b:
+  name: "You"
+template:
+  - "Unfortunately, records"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "contain"
+  - "neither"
+  - "consistent readings"
+  - "nor"
+  - "calibration dates"
+  - "or"
+answer:
+  - "contain"
+  - "neither"
+  - "consistent readings"
+  - "nor"
+  - "calibration dates"
+alternate_answers: []
+distractors:
+  - "or"
+explanation: "Correlative negation requires 'neither ... nor' rather than pairing 'neither' with 'or'."

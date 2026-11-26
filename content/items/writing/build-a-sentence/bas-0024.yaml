@@ -1,0 +1,42 @@
+id: bas-0024
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: daily_life
+  subject: museum_tickets
+tags: [bas_question_formation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Hannah"
+  line: "We reserved four student passes for the evening science exhibit."
+speaker_b:
+  name: "You"
+template:
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "?"
+chunks:
+  - "the museum"
+  - "did"
+  - "stay open"
+  - "was"
+  - "How late"
+  - "on Fridays"
+answer:
+  - "How late"
+  - "did"
+  - "the museum"
+  - "stay open"
+  - "on Fridays"
+alternate_answers: []
+distractors:
+  - "was"
+explanation: "Past-tense wh-questions with base verb 'stay' use 'did + subject + bare verb', not 'was'."

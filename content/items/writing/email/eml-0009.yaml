@@ -1,0 +1,38 @@
+id: eml-0009
+type: write_email
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: curriculum_policy
+tags: [email_recommendation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  As the undergraduate student representative on the Environmental Science Curriculum Committee,
+  you reviewed the department's draft proposal to drop the required sophomore field-sampling
+  workshop and shift entirely to virtual lab simulations to cut bus costs. While budget limits
+  are real, student surveys show strong concern over lost hands-on skills. Write a formal email
+  to Department Chair Dr. Evelyn Brooks critiquing the plan and proposing a compromise.
+category: recommendation
+relationship: institution
+recipient: "Dr. Evelyn Brooks"
+to: "e.brooks@oakridge.edu"
+subject: "Student Feedback and Hybrid Alternative for Sophomore Field Workshop"
+goals:
+  - "Acknowledge the department's budget constraints respectfully while explaining why eliminating all hands-on field work worries students."
+  - "Present constructive evidence from student feedback about employer and lab readiness."
+  - "Propose a lower-cost hybrid compromise (such as local campus watershed sampling paired with virtual pre-labs) for the next committee meeting."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect C2 diplomatic institutional register capable of disagreeing constructively with a
+  senior decision-maker. Score-5 responses validate fiscal pressure before articulating why
+  virtual simulations alone leave graduates underprepared, ground concerns in student feedback
+  rather than personal opinion, and present a specific feasible hybrid option (near-campus field
+  sites + digital prep) for committee deliberation. Penalize confrontational phrasing or vague
+  objections without a workable alternative. Target 135-170 words.

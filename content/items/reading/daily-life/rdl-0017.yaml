@@ -1,0 +1,94 @@
+id: rdl-0017
+type: daily_life
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: group_study_room
+tags: [detail, next_action, purpose]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    title: "Chem Lab Partners"
+    participants: ["Maya", "Omar", "Chloe"]
+    date: "Wednesday, 3:15 PM"
+    messages:
+      - {
+          from: "Maya",
+          time: "3:15 PM",
+          text: "Bad news: Room 3B on the library portal is already booked for 5 PM.",
+        }
+      - {
+          from: "Omar",
+          time: "3:17 PM",
+          text: "Check Science Building 210—our TA told us open seminar rooms unlock after 4:30.",
+        }
+      - {
+          from: "Chloe",
+          time: "3:18 PM",
+          text: "Just checked in person! 210 is empty, and the whiteboard markers actually work.",
+        }
+      - {
+          from: "Maya",
+          time: "3:20 PM",
+          text: "Awesome. Bring the printed titration spreadsheets; I have our shared laptop.",
+        }
+      - {
+          from: "Omar",
+          time: "3:22 PM",
+          text: "I printed extra copies! See you both at 5:00 sharp in 210.",
+        }
+  word_count: 74
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Why couldn't the group use Library Room 3B at 5:00 PM?"
+    options:
+      A: "Its whiteboard markers had dried out."
+      B: "Library rooms lock after 4:30 PM."
+      C: "The teaching assistant reserved it for office hours."
+      D: "Someone else had already reserved it online."
+    answer: D
+    explanation: "Maya checked the library portal and saw Room 3B was already booked at 5 PM."
+    distractor_rationale:
+      A: "Chloe praised the markers in Science Building 210; markers weren't the issue in 3B."
+      B: "Science seminar rooms unlock after 4:30, not lock."
+      C: "No mention of a TA booking Room 3B."
+    tags: [detail]
+  - id: q2
+    subtype: next_action
+    stem: "Who is bringing the printed titration spreadsheets?"
+    options:
+      A: "Maya"
+      B: "Omar"
+      C: "Chloe"
+      D: "The lab TA"
+    answer: B
+    explanation: "Omar replied that he already printed extra copies and would meet them at 5:00 in Room 210."
+    distractor_rationale:
+      A: "Maya is bringing the shared laptop."
+      C: "Chloe checked Room 210 in person."
+      D: "The TA only mentioned seminar room unlocking hours."
+    tags: [next_action]
+  - id: q3
+    subtype: inference
+    stem: "How did Chloe verify that Science Building 210 was available?"
+    options:
+      A: "By reserving it on the library booking portal"
+      B: "By messaging the course TA directly"
+      C: "By walking over to inspect the room herself"
+      D: "By reading the lobby schedule board"
+    answer: C
+    explanation: "Chloe said she 'Just checked in person' and noticed the room was empty with working markers."
+    distractor_rationale:
+      A: "She specifically checked in person rather than on the portal."
+      B: "Omar heard the general rule from the TA earlier."
+      D: "Not mentioned."
+    tags: [inference]

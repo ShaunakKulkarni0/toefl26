@@ -1,0 +1,35 @@
+id: eml-0003
+type: write_email
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: internship_coordination
+tags: [email_scheduling]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  You are working as a part-time research assistant in the campus marketing office. Your weekly
+  check-in with your supervisor, Priya Patel, is currently scheduled for Tuesday at 2:00 PM,
+  which now conflicts with a mandatory laboratory review session for your economics course.
+  Write an email to Priya asking to move this week's meeting to a different time.
+category: scheduling
+relationship: coworker
+recipient: "Priya Patel"
+to: "p.patel@oakridge.edu"
+subject: "Request to Reschedule Tuesday Check-In Meeting"
+goals:
+  - "Explain politely why you need to move this Tuesday's 2:00 PM check-in."
+  - "Offer two specific alternative time windows on Tuesday morning or Wednesday."
+  - "Reassure Priya that your weekly campaign summary will still be submitted before Tuesday afternoon."
+register: semi_formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect a respectful semi-formal workplace register ("Dear Priya," or "Hello Priya,"). Must
+  address all three goals: conflict explanation (mandatory economics lab review), two concrete
+  alternative slots on Tuesday morning or Wednesday, and commitment to sending the weekly
+  summary on time. Penalize abrupt demands or missing alternative windows. Target 115-145 words.

@@ -1,0 +1,43 @@
+id: bas-0022
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: battery_longevity
+tags: [bas_comparative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Victor"
+  line: "How does the new tablet battery compare with last year's model?"
+speaker_b:
+  name: "You"
+template:
+  - "Under heavy load,"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "than"
+  - "lasts"
+  - "the new battery"
+  - "the older cell"
+  - "almost twice"
+  - "as long as"
+answer:
+  - "the new battery"
+  - "lasts"
+  - "almost twice"
+  - "as long as"
+  - "the older cell"
+alternate_answers: []
+distractors:
+  - "than"
+explanation: "Multiplier comparisons follow the structure 'twice as + adverb/adjective + as', rather than using 'than'."

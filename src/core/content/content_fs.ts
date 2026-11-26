@@ -49,7 +49,10 @@ export function loadRawContentBankFromDisk(rootDir: string): RawContentBank {
     scoring: readOptionalYaml(rootDir, "config/scoring.yaml"),
     difficulty: readOptionalYaml(rootDir, "config/difficulty.yaml"),
     grader: readOptionalYaml(rootDir, "config/grader.yaml"),
-    items: walkYamlFiles(join(rootDir, "content/items"), rootDir),
+    items: [
+      ...walkYamlFiles(join(rootDir, "content/items"), rootDir),
+      ...walkYamlFiles(join(rootDir, "content/drafts"), rootDir),
+    ],
     mocks: walkYamlFiles(join(rootDir, "content/mocks"), rootDir),
   };
 }

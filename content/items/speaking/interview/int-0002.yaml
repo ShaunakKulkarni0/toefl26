@@ -1,0 +1,39 @@
+id: int-0002
+type: interview
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: daily_life
+  subject: daily_commuting
+tags: [int_personal, int_experience, int_opinion, int_prediction]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are taking part in a short survey about how residents travel to school or work each day.
+  An interviewer will ask you four brief questions, and you have 45 seconds to answer each.
+interviewer:
+  name: "Mr. Hayes"
+questions:
+  - n: 1
+    function: personal
+    text: "How do you usually travel to class or work on weekdays, and about how long does the trip take?"
+  - n: 2
+    function: experience
+    text: "Tell me about a time when bad weather or traffic delayed your trip. What did you do?"
+  - n: 3
+    function: opinion
+    text: "Do you prefer taking public transportation or driving a private car in a busy city? Why?"
+  - n: 4
+    function: prediction
+    text: "How do you think daily commuting in cities will change over the next twenty years?"
+response_time_s: 45
+grading_notes: >
+  Assess clarity and task relevance across four 45-second turns at B1/B2 target level:
+  Q1 (personal): states primary commute mode and approximate travel duration clearly.
+  Q2 (experience): narrates one weather/traffic delay in past tense with how they adapted.
+  Q3 (opinion): gives clear preference between transit and driving with 1-2 practical reasons.
+  Q4 (prediction): offers plausible future expectation (e.g., electric buses, bike lanes, remote
+  days). Reward intelligible pacing and connected sentences over advanced vocabulary.

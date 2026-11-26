@@ -1,0 +1,78 @@
+id: rdl-0011
+type: daily_life
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: campus
+  subject: orientation_shuttle_schedule
+tags: [scanning, detail, inference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: schedule
+  render:
+    title: "Fall Orientation Campus Shuttle Schedule"
+    subtitle: "Saturday, August 29 Only"
+    headers: ["Route Stop", "First Bus", "Last Bus", "Frequency"]
+    rows:
+      - ["Train Station", "8:00 AM", "6:00 PM", "Every 20 min"]
+      - ["South Dorms", "8:06 AM", "6:06 PM", "Every 20 min"]
+      - ["Student Union", "8:12 AM", "6:12 PM", "Every 20 min"]
+      - ["Athletic Center", "8:18 AM", "6:18 PM", "Every 20 min"]
+    body: >
+      All shuttles are free for new students and visiting families during Orientation Saturday.
+      Small suitcases fit under seats, while large trunks must be stored at South Dorms check-in
+      before boarding at the Union.
+    footer: "Regular weekday loops resume Monday at 7:00 AM."
+  word_count: 93
+questions:
+  - id: q1
+    subtype: scanning
+    stem: "How long does the shuttle take to travel from the Train Station to Student Union?"
+    options:
+      A: "6 minutes"
+      B: "12 minutes"
+      C: "18 minutes"
+      D: "20 minutes"
+    answer: B
+    explanation: "The bus departs the Train Station at 8:00 AM and reaches Student Union at 8:12 AM, a 12-minute ride."
+    distractor_rationale:
+      A: "6 minutes is only the first leg to South Dorms."
+      C: "8:18 AM is the Athletic Center arrival time."
+      D: "20 minutes is the frequency between departures, not the travel time."
+    tags: [scanning]
+  - id: q2
+    subtype: detail
+    stem: "What does the schedule specify about bringing luggage on the shuttle?"
+    options:
+      A: "Only faculty may store suitcases under seats."
+      B: "Families pay a $5 luggage fee per trunk."
+      C: "Trunks are banned on the campus all weekend."
+      D: "Small suitcases fit under seats, whereas large trunks cannot board at the Union."
+    answer: D
+    explanation: "The note explains small suitcases fit under seats, while large trunks must be checked in at South Dorms before boarding."
+    distractor_rationale:
+      A: "Shuttles serve new students and visiting families."
+      B: "All shuttles are free during Orientation Saturday."
+      C: "Trunks are accepted at South Dorms check-in, not banned from campus."
+    tags: [detail]
+  - id: q3
+    subtype: inference
+    stem: "When does the normal weekday shuttle service start operating again?"
+    options:
+      A: "Monday morning at 7:00 AM"
+      B: "Saturday evening at 6:18 PM"
+      C: "Sunday morning at 8:00 AM"
+      D: "Monday morning at 8:00 AM"
+    answer: A
+    explanation: "The footer states regular weekday loops resume Monday at 7:00 AM."
+    distractor_rationale:
+      B: "6:18 PM is the final Athletic Center stop on Saturday."
+      C: "No Sunday schedule is listed."
+      D: "8:00 AM is Saturday's first bus, whereas weekday loops begin at 7:00 AM."
+    tags: [inference]

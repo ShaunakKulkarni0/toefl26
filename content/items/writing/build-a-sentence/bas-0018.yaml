@@ -1,0 +1,40 @@
+id: bas-0018
+type: build_a_sentence
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: daily_life
+  subject: conference_snacks
+tags: [bas_quantifier]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Rachel"
+  line: "How much coffee is left in the reception urn?"
+speaker_b:
+  name: "You"
+template:
+  - "There is"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "only"
+  - "left"
+  - "a little"
+  - "coffee"
+  - "a few"
+answer:
+  - "only"
+  - "a little"
+  - "coffee"
+  - "left"
+alternate_answers: []
+distractors:
+  - "a few"
+explanation: "Uncountable nouns such as 'coffee' require 'a little' rather than plural 'a few'."

@@ -1,0 +1,40 @@
+id: bas-0017
+type: build_a_sentence
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: campus
+  subject: course_supplies
+tags: [bas_quantifier]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Sam"
+  line: "Did you get enough lab notebooks for everyone in section B?"
+speaker_b:
+  name: "You"
+template:
+  - "There are"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "much"
+  - "notebooks"
+  - "on the shelf"
+  - "several"
+  - "spare"
+answer:
+  - "several"
+  - "spare"
+  - "notebooks"
+  - "on the shelf"
+alternate_answers: []
+distractors:
+  - "much"
+explanation: "Plural countable nouns like 'notebooks' take count quantifiers such as 'several' or 'many', not 'much'."

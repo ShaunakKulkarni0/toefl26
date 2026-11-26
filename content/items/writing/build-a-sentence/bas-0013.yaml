@@ -1,0 +1,42 @@
+id: bas-0013
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: lab_assistant
+tags: [bas_relative_clause]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Owen"
+  line: "Who checked all the microscopes before Friday's biology lab?"
+speaker_b:
+  name: "You"
+template:
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "completed"
+  - "her"
+  - "who"
+  - "The senior student"
+  - "leads the section"
+  - "the inspection"
+answer:
+  - "The senior student"
+  - "who"
+  - "leads the section"
+  - "completed"
+  - "the inspection"
+alternate_answers: []
+distractors:
+  - "her"
+explanation: "A relative clause introduced by 'who' directly links the subject noun ('The senior student') to the main verb ('completed')."

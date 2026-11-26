@@ -1,0 +1,77 @@
+id: rdl-0012
+type: daily_life
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: science_museum_webpage
+tags: [purpose, detail, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: webpage
+  render:
+    title: "Harbor Science Center — Timed Entry Update"
+    subtitle: "https://harborscience.example.org/visit"
+    body: >
+      Welcome to our summer robotics showcase! Starting June 1, general admission reverts from
+      last month's walk-in policy back to timed-entry tickets reserved online ahead of arrival.
+      Planetarium dome shows require a separate $6 add-on pass at the kiosk; however, members with
+      Family Plus cards receive priority seating without paying the dome surcharge.
+    bullets:
+      - "Gallery hours: Tuesday-Sunday, 9:30 AM - 5:30 PM (closed Mondays for sensor upkeep)"
+      - "Strollers are permitted in all exhibit wings except the Darkroom Optics Corridor"
+      - "Cafe terrace closes 30 minutes prior to the main galleries"
+    footer: "Questions? Call Visitor Services at (555) 014-8820."
+  word_count: 108
+questions:
+  - id: q1
+    subtype: detail
+    stem: "How has the museum's ticket entry rule changed for June?"
+    options:
+      A: "Weekend tickets must now be bought only at the door."
+      B: "Family Plus members must pay a $6 reservation surcharge."
+      C: "Visitors must reserve timed-entry tickets online in advance."
+      D: "General admission is free every Tuesday morning."
+    answer: C
+    explanation: "From June 1, admission shifts from the prior walk-in policy back to advance online timed-entry reservations."
+    distractor_rationale:
+      A: "Surface match: walk-in policy ended after last month."
+      B: "Family Plus members receive priority dome seating without the $6 surcharge."
+      D: "No free Tuesday admission is mentioned."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: scanning
+    stem: "At what time does the Cafe terrace stop serving?"
+    options:
+      A: "5:00 PM"
+      B: "5:30 PM"
+      C: "9:30 AM"
+      D: "6:00 PM"
+    answer: A
+    explanation: "Main galleries close at 5:30 PM, and the Cafe terrace closes 30 minutes earlier, at 5:00 PM."
+    distractor_rationale:
+      B: "5:30 PM is when the main galleries close."
+      C: "9:30 AM is opening time."
+      D: "The facility is already closed by 6:00 PM."
+    tags: [scanning]
+  - id: q3
+    subtype: negative_factual
+    stem: "Which statement is NOT accurate according to the webpage?"
+    options:
+      A: "The museum stays closed on Mondays for equipment maintenance."
+      B: "Visitors may bring strollers into the main robotics galleries."
+      C: "Planetarium dome passes cost $6 extra for standard visitors."
+      D: "Strollers are allowed inside the Darkroom Optics Corridor."
+    answer: D
+    explanation: "The second bullet specifies strollers are allowed everywhere except the Darkroom Optics Corridor."
+    distractor_rationale:
+      A: "Tues-Sun schedule notes Monday closure for sensor upkeep."
+      B: "Exhibit wings other than the Darkroom Optics Corridor allow strollers."
+      C: "General visitors purchase a separate $6 dome pass at the kiosk."
+    tags: [negative_factual]

@@ -1,0 +1,40 @@
+id: bas-0049
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: library_noise
+tags: [bas_phrasal_prepositional_verb]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Eli"
+  line: "Why did you leave the second-floor reading room early?"
+speaker_b:
+  name: "You"
+template:
+  - "I couldn't"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "the constant noise"
+  - "with"
+  - "put up"
+  - "any longer"
+  - "put out"
+answer:
+  - "put up"
+  - "with"
+  - "the constant noise"
+  - "any longer"
+alternate_answers: []
+distractors:
+  - "put out"
+explanation: "Three-part phrasal-prepositional verb 'put up with' means tolerate, whereas 'put out' means extinguish or inconvenience."

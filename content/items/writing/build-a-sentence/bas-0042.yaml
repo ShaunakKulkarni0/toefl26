@@ -1,0 +1,43 @@
+id: bas-0042
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: backup_generator
+tags: [bas_conditional]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Samira"
+  line: "Why did the cold-storage unit lose power during the storm?"
+speaker_b:
+  name: "You"
+template:
+  - "If the crew"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "would not"
+  - "had checked"
+  - "the switch,"
+  - "power"
+  - "have failed"
+  - "checked"
+answer:
+  - "had checked"
+  - "the switch,"
+  - "power"
+  - "would not"
+  - "have failed"
+alternate_answers: []
+distractors:
+  - "checked"
+explanation: "Third-conditional counterfactuals pair 'had + past participle' in the if-clause with 'would (not) have + past participle' in the result clause."

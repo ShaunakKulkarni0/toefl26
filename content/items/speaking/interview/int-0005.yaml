@@ -1,0 +1,39 @@
+id: int-0005
+type: interview
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: sustainable_travel
+tags: [int_personal, int_experience, int_opinion, int_societal]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are participating in a tourism study examining how travelers choose destinations and weigh
+  environmental impact. Answer four consecutive questions for 45 seconds each.
+interviewer:
+  name: "Mr. Kapoor"
+questions:
+  - n: 1
+    function: personal
+    text: "When you plan a weekend trip, what usually matters most to you when picking where to stay?"
+  - n: 2
+    function: experience
+    text: "Describe a trip where local customs or geography surprised you. What did you take away from it?"
+  - n: 3
+    function: opinion
+    text: "Some popular towns charge day-visitors an entry fee to manage crowds. Is that a fair solution?"
+  - n: 4
+    function: societal
+    text: "As international travel keeps growing, how can tourist destinations protect nature without hurting local shops?"
+response_time_s: 45
+grading_notes: >
+  Reward smooth C1 fluency and nuanced support across Q1-Q4:
+  Q1: concrete personal travel priorities.
+  Q2: vivid past narrative with genuine reflection.
+  Q3: weighs both local residents' crowding relief and affordability/fairness of visitor fees.
+  Q4: proposes balanced societal strategies (off-peak incentives, transit links, locally owned
+  stays) linking environmental protection with community livelihoods.

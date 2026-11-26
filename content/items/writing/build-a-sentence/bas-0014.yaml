@@ -1,0 +1,40 @@
+id: bas-0014
+type: build_a_sentence
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: campus
+  subject: shuttle_bus
+tags: [bas_adverb_placement]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Tessa"
+  line: "Does the campus shuttle arrive at North Gate on schedule?"
+speaker_b:
+  name: "You"
+template:
+  - "Yes, it"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "right on time"
+  - "usually"
+  - "usual"
+  - "arrives"
+  - "at Gate Four"
+answer:
+  - "usually"
+  - "arrives"
+  - "at Gate Four"
+  - "right on time"
+alternate_answers: []
+distractors:
+  - "usual"
+explanation: "Frequency adverbs like 'usually' precede the main simple-present verb ('arrives')."

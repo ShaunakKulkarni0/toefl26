@@ -1,0 +1,39 @@
+id: mock-02
+kind: fixed
+title: "Full Mock 2 (Upper & Lower Paths)"
+blueprint: default
+sections:
+  reading:
+    router:
+      - ctw-0008
+      - ctw-0010
+      - rdl-0009
+      - rdl-0012
+      - rap-0006
+    stage2_lower:
+      - ctw-0009
+      - rdl-0007
+      - rdl-0011
+      - rap-0005
+    stage2_upper:
+      - ctw-0014
+      - rdl-0010
+      - rdl-0015
+      - rap-0008
+    unscored: []
+  writing:
+    build_a_sentence:
+      - bas-0011
+      - bas-0012
+      - bas-0013
+      - bas-0014
+      - bas-0015
+      - bas-0016
+      - bas-0017
+      - bas-0018
+      - bas-0019
+      - bas-0020
+    email: eml-0005
+    academic_discussion: acd-0007
+  speaking:
+    interview: int-0006

@@ -1,0 +1,47 @@
+id: acd-0009
+type: academic_discussion
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: monetary_macroeconomics
+tags: [acd_economics, acd_policy]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Macroeconomic Institutions"
+professor:
+  name: "Dr. Vance"
+  post: >
+    In an era of intense fiscal deficits and political polarization, some economists question
+    whether unelected central bank governors should retain near-total autonomy over interest
+    rates, given how tightening disproportionately hits housing construction and low-wage jobs.
+    Others contend that political oversight triggers chronic pre-election inflation. Should
+    central banks keep strict operational independence, or adopt formal coordination with
+    elected treasuries?
+students:
+  - name: "Nadia"
+    post: >
+      Credible inflation control depends on markets believing rate setters will not cave to
+      short-term election cycles. Whenever governments pressure central banks to hold borrowing
+      costs artificially low before ballots, inflation expectations unanchor and end up hurting
+      the very wage earners politicians claimed to shield.
+  - name: "Mateo"
+    post: >
+      Treating interest-rate hikes as purely technical masks value judgments about who bears the
+      cost of cooling demand. A blunt policy rate raises mortgage payments and slows hiring evenly,
+      whereas elected officials can pair monetary restraint with targeted fiscal relief or credit
+      buffers for vulnerable sectors.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Operational independence anchors long-run inflation expectations against pre-election political pressure (Nadia)."
+  - "Rate policy carries distributive trade-offs across jobs and housing that warrant coordination with targeted fiscal tools (Mateo)."
+grading_notes: >
+  Score-5 C2 contributions must handle subtle institutional trade-offs beyond Nadia's inflation
+  credibility point and Mateo's distributional critique. High-scoring angles include distinguishing
+  goal independence (set democratically by parliament) from instrument independence (rate execution),
+  mandate accountability hearings vs. direct rate vetoes, central-bank quasi-fiscal spillover
+  during quantitative easing, or macroprudential tools that isolate housing bubbles cleanly.

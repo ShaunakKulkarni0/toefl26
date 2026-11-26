@@ -1,0 +1,39 @@
+id: int-0003
+type: interview
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: campus_dining
+tags: [int_personal, int_experience, int_opinion, int_societal]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You agreed to participate in a campus life interview about everyday eating habits and student
+  dining options. Answer each of the interviewer's four questions in 45 seconds.
+interviewer:
+  name: "Ms. Diaz"
+questions:
+  - n: 1
+    function: personal
+    text: "What does a typical weekday lunch look like for you when you're busy with classes?"
+  - n: 2
+    function: experience
+    text: "Can you describe a memorable meal you shared with friends or classmates during a busy week?"
+  - n: 3
+    function: opinion
+    text: "Should university dining halls focus more on fast grab-and-go food or healthier sit-down meals?"
+  - n: 4
+    function: societal
+    text: "How do shared dining spaces help build community among people from different backgrounds?"
+response_time_s: 45
+grading_notes: >
+  Evaluate coherent progression across Q1-Q4:
+  Q1 (personal): concrete weekday lunch routine.
+  Q2 (experience): specific past shared meal with context and reason it stood out.
+  Q3 (opinion): clear choice/balance between speed and nutrition with campus justification.
+  Q4 (societal): broader reflection on how shared tables foster cultural exchange or belonging.
+  Penalize long unfilled pauses or repeating Q1 habits during Q2.

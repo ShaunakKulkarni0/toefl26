@@ -1,0 +1,43 @@
+id: bas-0030
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: onboarding_docs
+tags: [bas_causative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Elena"
+  line: "Why did the manager postpone today's software deployment?"
+speaker_b:
+  name: "You"
+template:
+  - "She"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "to retest"
+  - "had"
+  - "retest"
+  - "all payment"
+  - "the engineers"
+  - "endpoints"
+answer:
+  - "had"
+  - "the engineers"
+  - "retest"
+  - "all payment"
+  - "endpoints"
+alternate_answers: []
+distractors:
+  - "to retest"
+explanation: "Active causatives with 'have' take a bare infinitive after the agent ('had the engineers retest'), without 'to'."

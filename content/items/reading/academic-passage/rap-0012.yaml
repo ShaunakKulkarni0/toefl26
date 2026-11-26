@@ -1,0 +1,111 @@
+id: rap-0012
+type: academic_passage
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: anthropology
+tags:
+  [
+    main_idea,
+    inference,
+    vocabulary_in_context,
+    sentence_function,
+    negative_factual,
+    trap_near_miss,
+  ]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Pastoral Mobility and Steppe Metallurgy"
+passage: |
+  Archaeological syntheses once depicted prehistoric mobile pastoralists across the Eurasian steppe as technologically conservative nomads who merely traded livestock for bronze weapons cast inside distant urban workshops. Over the past two decades, however, metallurgical slag surveys and trace-element analyses of highland campsites have overturned that urban-centered model. Across river valleys from the Ural foothills to Mongolia, seasonal herder encampments operated compact clay furnaces capable of smelting copper-arsenic ores and casting intricate socketed tools months away from permanent walled cities.
+
+  Unlike urban state foundries staffed by full-time guild specialists, steppe metalworking integrated flexibly into herding calendars. Families extracted near-surface malachite veins along high summer pastures, stockpiled charcoal beside winter river shelters, and poured small batches of durable bronze between lambing seasons. Because mobility demanded lightweight gear rather than bulky stone molds, herder-smiths mastered reusable two-piece ceramic molds and shared alloy recipes across vast kinship corridors spanning over a thousand kilometers.
+
+  Crucially, this decentralized craft network helps explain why tin-bronze alloys spread synchronously across Eurasia long before unified steppe empires emerged. Far from remaining passive recipients on the periphery of settled civilizations, mobile pastoralist networks functioned as active technological bridges linking upland mineral belts with lowland agricultural towns.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best expresses the main idea of the passage?"
+    highlight: null
+    options:
+      A: "Prehistoric Eurasian herders ignored bronze tools until lowland empires conquered upland mines."
+      B: "Archaeological evidence shows mobile steppe herders practiced decentralized seasonal metallurgy and helped spread bronze technology across Eurasia."
+      C: "Permanent walled cities depended exclusively on traveling herders to construct large stone foundries."
+      D: "Two-piece ceramic molds prevented steppe metalworkers from sharing alloy formulas over long distances."
+    answer: B
+    explanation: "Paragraph 1 overturns the urban-only thesis, paragraph 2 explains how metallurgy fit seasonal pastoral mobility, and paragraph 3 shows its continental role in spreading tin-bronze."
+    distractor_rationale:
+      A: "That describes the outdated view explicitly overturned in paragraph 1."
+      C: "Steppe herders used lightweight ceramic molds, not large stone foundries for cities."
+      D: "Kinship corridors actively spread alloy recipes across 1,000+ km."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: inference
+    stem: "What does paragraph 3 imply about the timing of tin-bronze diffusion across Eurasia?"
+    highlight: null
+    options:
+      A: "It waited until unified imperial armies standardized river taxes."
+      B: "It moved strictly from lowland agricultural towns into isolated highland mines."
+      C: "It stopped whenever families packed bulky stone molds for winter travel."
+      D: "It occurred rapidly through decentralized kinship networks prior to centralized empires."
+    answer: D
+    explanation: "Paragraph 3 notes decentralized herder networks explain why tin-bronze spread synchronously 'long before unified steppe empires emerged.'"
+    distractor_rationale:
+      A: "Unified empires came later, not before bronze diffusion."
+      B: "Herders linked upland mineral belts and lowland towns interactively."
+      C: "Herders avoided bulky stone molds in favor of lightweight ceramic ones."
+    tags: [inference]
+  - id: q3
+    subtype: negative_factual
+    stem: "According to paragraphs 1 and 2, which statement is NOT accurate regarding steppe metalworking?"
+    highlight: null
+    options:
+      A: "Encampments operated small clay smelting furnaces far from walled cities."
+      B: "Mining copper ores and casting tools rotated around seasonal herding chores."
+      C: "Full-time urban guild specialists controlled every highland campsite furnace."
+      D: "Metalworkers relied on portable two-piece ceramic molds suited to travel."
+    answer: C
+    explanation: "Paragraph 2 contrasts urban state foundries staffed by full-time specialists with steppe families integrating metallurgy flexibly around herding."
+    distractor_rationale:
+      A: "Paragraph 1 documents compact clay furnaces at seasonal campsites."
+      B: "Paragraph 2 details summer ore extraction and winter/inter-lambing casting."
+      D: "Paragraph 2 specifies lightweight reusable two-piece ceramic molds."
+    tags: [negative_factual, trap_near_miss]
+  - id: q4
+    subtype: vocabulary_in_context
+    stem: 'The word "synchronously" in paragraph 3 is closest in meaning to'
+    highlight:
+      start_phrase: "why tin-bronze alloys spread synchronously"
+      end_phrase: "unified steppe empires emerged."
+    options:
+      A: "during the same broad period"
+      B: "only within isolated valleys"
+      C: "by imperial decree"
+      D: "with extreme secrecy"
+    answer: A
+    explanation: "Across Eurasia, tin-bronze appeared across widely separated regions at roughly the same time—'synchronously'."
+    distractor_rationale:
+      B: "Paragraph 3 emphasizes Eurasian breadth rather than isolated valleys."
+      C: "Empires had not yet unified when this diffusion happened."
+      D: "Alloy recipes were shared openly across kinship corridors."
+    tags: [vocabulary_in_context]
+  - id: q5
+    subtype: sentence_function
+    stem: "How does paragraph 2 develop the argument introduced in paragraph 1?"
+    highlight: null
+    options:
+      A: "By listing exact archaeological dates of twentieth-century museum excavations"
+      B: "By explaining the practical materials, timing, and portable tools that enabled nomadic casting"
+      C: "By proving that lowland farmers supplied copper-arsenic ore to Ural foothills"
+      D: "By arguing that urban foundries produced higher-quality weapons than herders"
+    answer: B
+    explanation: "After paragraph 1 establishes that campsites smelted ore, paragraph 2 explains HOW mobile herders accomplished it (summer mining, charcoal stockpiles, lambing-season pours, lightweight ceramic molds)."
+    distractor_rationale:
+      A: "No excavation dates appear in paragraph 2."
+      C: "Upland herders extracted near-surface malachite veins themselves."
+      D: "Weapon quality comparisons are absent."
+    tags: [sentence_function]

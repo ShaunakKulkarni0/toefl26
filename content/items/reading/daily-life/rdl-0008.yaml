@@ -1,0 +1,57 @@
+id: rdl-0008
+type: daily_life
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: daily_life
+  subject: tea_brewing_label
+tags: [detail, negative_factual]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: label
+  render:
+    title: "Cedar Ridge Loose Herbal Infusion"
+    subtitle: "Caffeine-Free Mint & Chamomile Blend"
+    body: >
+      Add one rounded teaspoon per eight ounces of freshly boiled water. Cover the mug and
+      steep for five to seven minutes before straining. Store the tin in a cool, dark pantry
+      away from kitchen steam and direct sunlight. Best enjoyed within twelve months of opening.
+    footer: "Net Weight: 85 g | Packaged in a nut-free facility"
+  word_count: 61
+questions:
+  - id: q1
+    subtype: negative_factual
+    stem: "Which instruction does the label NOT recommend?"
+    options:
+      A: "Covering the cup while the herbs steep"
+      B: "Using one teaspoon for each eight-ounce serving"
+      C: "Straining the leaves after five to seven minutes"
+      D: "Storing the tin next to a sunlit window"
+    answer: D
+    explanation: "The label advises keeping the tin in a cool, dark pantry away from direct sunlight."
+    distractor_rationale:
+      A: "The label explicitly tells readers to cover the mug while steeping."
+      B: "It specifies one rounded teaspoon per eight ounces of water."
+      C: "It instructs steeping for five to seven minutes before straining."
+    tags: [negative_factual]
+  - id: q2
+    subtype: detail
+    stem: "How long does the maker recommend keeping the blend after opening?"
+    options:
+      A: "Six weeks"
+      B: "Twelve months"
+      C: "Eighteen months"
+      D: "Two years"
+    answer: B
+    explanation: "The storage directions note the blend is best enjoyed within twelve months of opening."
+    distractor_rationale:
+      A: "Six weeks is not mentioned anywhere on the label."
+      C: "Eighteen months exceeds the twelve-month guideline."
+      D: "Two years contradicts the twelve-month timeframe."
+    tags: [detail]

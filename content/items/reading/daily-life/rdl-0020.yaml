@@ -1,0 +1,89 @@
+id: rdl-0020
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: geology_field_trip
+tags: [inference, negative_factual, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    title: "Geology Field Van Check-In"
+    participants: ["Dr. Lin", "Marcus", "Tessa"]
+    date: "Saturday, 6:50 AM"
+    messages:
+      - {
+          from: "Marcus",
+          time: "6:50 AM",
+          text: "Dr. Lin, Highway 9 bridge just closed due to a rockslide, so Bus 2 can't pick up students at East Gate.",
+        }
+      - {
+          from: "Dr. Lin",
+          time: "6:52 AM",
+          text: "Thanks for alerting us! Re-route everyone waiting at East Gate to West Turnaround behind Geology Hall—Bus 2 leaves there at 7:20 instead of 7:00.",
+        }
+      - {
+          from: "Tessa",
+          time: "6:55 AM",
+          text: "I'm already at East Gate with six sophomores. We'll walk over right now—taking the trail past Science Pond is fastest.",
+        }
+      - {
+          from: "Dr. Lin",
+          time: "6:57 AM",
+          text: "Keep waterproof notebooks accessible; canyon trail stops stay dry, though river-bank measuring is canceled for safety.",
+        }
+  word_count: 94
+questions:
+  - id: q1
+    subtype: detail
+    stem: "What time will Bus 2 now depart for the geology site?"
+    options:
+      A: "6:50 AM"
+      B: "7:00 AM"
+      C: "7:20 AM"
+      D: "7:30 AM"
+    answer: C
+    explanation: "Dr. Lin pushed Bus 2's departure from 7:00 AM back to 7:20 AM from West Turnaround."
+    distractor_rationale:
+      A: "6:50 AM is the message timestamp."
+      B: "Trap updated information: 7:00 AM was the original departure before the rockslide."
+      D: "7:30 AM is not mentioned."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: negative_factual
+    stem: "Which activity will students NOT perform during today's field trip?"
+    options:
+      A: "Walking to West Turnaround via Science Pond"
+      B: "Taking field notes in waterproof notebooks"
+      C: "Visiting the dry canyon stops"
+      D: "Taking measurements along the river bank"
+    answer: D
+    explanation: "Dr. Lin canceled river-bank measuring for safety while keeping dry canyon trail stops."
+    distractor_rationale:
+      A: "Tessa is leading six sophomores along the Science Pond path."
+      B: "Dr. Lin reminds students to keep waterproof notebooks accessible."
+      C: "Canyon trail stops remain on the schedule."
+    tags: [negative_factual]
+  - id: q3
+    subtype: inference
+    stem: "Why did Tessa take the path past Science Pond?"
+    options:
+      A: "To inspect rockslide damage on Highway 9"
+      B: "To reach West Turnaround with six sophomores in time for Bus 2"
+      C: "To collect extra waterproof notebooks from Geology Hall"
+      D: "To drop equipment off near the river bank"
+    answer: B
+    explanation: "After Bus 2 moved to West Turnaround, Tessa used the fastest trail past Science Pond to move her East Gate group before 7:20."
+    distractor_rationale:
+      A: "Highway 9 is outside campus where the slide closed a bridge."
+      C: "No notebook pickup is mentioned."
+      D: "The river bank is at the field site, and measurements there were canceled."
+    tags: [inference]

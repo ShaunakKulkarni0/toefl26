@@ -1,0 +1,31 @@
+id: ctw-0008
+type: complete_the_words
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: pollination_ecology
+tags: [ctw_collocation, ctw_morphology, ctw_inflection, ctw_function_word]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Wild bees pollinate a large share of flowering crops grown across temperate farmland. As
+  [[foraging]] insects [[collect]] sweet [[nectar]], fine [[pollen]] grains [[stick]] lightly
+  [[onto]] their [[fuzzy]] bodies [[and]] transfer [[easily]] between [[neighboring]] blossoms.
+  Farmers who plant narrow strips of native wildflowers near orchard rows often observe steadier
+  fruit yields even during cool spring weeks when commercial honeybee colonies remain sluggish.
+gap_tags:
+  0: [ctw_inflection]
+  1: [ctw_content_word]
+  2: [ctw_content_word]
+  3: [ctw_content_word]
+  4: [ctw_collocation]
+  5: [ctw_preposition]
+  6: [ctw_content_word]
+  7: [ctw_conjunction_linker]
+  8: [ctw_morphology]
+  9: [ctw_morphology]

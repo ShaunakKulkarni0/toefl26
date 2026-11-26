@@ -1,0 +1,40 @@
+id: bas-0048
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: code_review
+tags: [bas_gerund_infinitive]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Maya"
+  line: "Did the engineering team agree to touch the legacy authentication module?"
+speaker_b:
+  name: "You"
+template:
+  - "Everyone avoided"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "modifying"
+  - "without full"
+  - "the core module"
+  - "test coverage"
+  - "to modify"
+answer:
+  - "modifying"
+  - "the core module"
+  - "without full"
+  - "test coverage"
+alternate_answers: []
+distractors:
+  - "to modify"
+explanation: "Verbs such as 'avoid' require a gerund complement ('modifying'), never a to-infinitive."

@@ -1,5 +1,6 @@
 import { TASK_TYPES, type McqOptionKey, type TaskType } from "@/core/schemas";
 import { loadServerContent } from "@/server/content/content_service";
+import { DraftGeneratorView } from "@/ui/components/draft_generator_view";
 
 export const dynamic = "force-dynamic";
 
@@ -208,6 +209,8 @@ export default function ContentHealthPage() {
           )}
         </div>
       </section>
+
+      <DraftGeneratorView />
     </div>
   );
 }

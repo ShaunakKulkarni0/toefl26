@@ -1,0 +1,57 @@
+id: rdl-0007
+type: daily_life
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: campus
+  subject: west_garage_parking
+tags: [purpose, detail]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: sign
+  render:
+    title: "West Visitor Garage"
+    subtitle: "Level 2 Permit Rules"
+    body: >
+      Permit spaces on Level 2 require a valid student or staff pass from 7:00 AM to 5:00 PM
+      Monday through Friday. After 5:00 PM and all weekend, any visitor may park here free of
+      charge using the north entrance ramp.
+    footer: "Violations may result in a $35 campus citation."
+  word_count: 54
+questions:
+  - id: q1
+    subtype: detail
+    stem: "When can visitors without a permit park on Level 2 for free?"
+    options:
+      A: "Between 7:00 AM and noon on Mondays"
+      B: "During weekday afternoon office hours"
+      C: "After 5:00 PM on weekdays and all weekend"
+      D: "Only during the first week of the semester"
+    answer: C
+    explanation: "The sign states that any visitor may park free of charge after 5:00 PM Monday through Friday and all weekend."
+    distractor_rationale:
+      A: "From 7:00 AM to 5:00 PM on weekdays, a valid student or staff pass is required."
+      B: "Weekday afternoon hours before 5:00 PM require a permit."
+      D: "No semester-start exception is mentioned on the sign."
+    tags: [detail]
+  - id: q2
+    subtype: scanning
+    stem: "Which entrance should weekend visitors use to access this level?"
+    options:
+      A: "The north entrance ramp"
+      B: "The south service lane"
+      C: "The faculty security gate"
+      D: "The east pedestrian walkway"
+    answer: A
+    explanation: "The sign instructs visitors to use the north entrance ramp."
+    distractor_rationale:
+      B: "No south service lane is mentioned."
+      C: "No faculty security gate is listed."
+      D: "Pedestrian walkways are not vehicle entrances."
+    tags: [scanning]

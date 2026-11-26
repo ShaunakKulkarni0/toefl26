@@ -1,0 +1,40 @@
+id: bas-0029
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: apartment_repair
+tags: [bas_causative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Jordan"
+  line: "Did you fix the kitchen faucet leak by yourself?"
+speaker_b:
+  name: "You"
+template:
+  - "No, I"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "repaired"
+  - "the valve"
+  - "by a plumber"
+  - "had"
+  - "to repair"
+answer:
+  - "had"
+  - "the valve"
+  - "repaired"
+  - "by a plumber"
+alternate_answers: []
+distractors:
+  - "to repair"
+explanation: "Passive causative constructions follow 'have + object + past participle' ('had the valve repaired'), not an infinitive."

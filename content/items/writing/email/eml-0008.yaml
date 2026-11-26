@@ -1,0 +1,36 @@
+id: eml-0008
+type: write_email
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: research_mentoring
+tags: [email_apology]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  You are preparing a joint poster for Friday's departmental conference with your faculty
+  advisor, Professor Kenji Sato. Earlier today you realized that one chart in the draft file
+  you sent him yesterday mistakenly plotted raw temperature readings instead of calibrated
+  values, and you missed updating two table captions before printing deadline. Write an email
+  to Professor Sato addressing this error promptly.
+category: apology
+relationship: professor
+recipient: "Professor Kenji Sato"
+to: "k.sato@oakridge.edu"
+subject: "Correction to Conference Poster Draft — Updated Chart and Captions"
+goals:
+  - "Take direct responsibility and apologize sincerely for sending uncalibrated data and outdated table captions."
+  - "Specify exactly which figure and table captions were affected and confirm that corrected files are ready."
+  - "Propose a quick review window today so the final version can still reach the print shop on schedule."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect accountable, composed academic register. A score of 5 avoids defensiveness or blaming
+  software, clearly isolates the error (one temperature chart + two table captions), reassures
+  the advisor with a concrete verification fix already completed, and proposes an immediate
+  review slot to protect Friday's print deadline. Target 125-155 words.

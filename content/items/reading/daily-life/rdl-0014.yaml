@@ -1,0 +1,75 @@
+id: rdl-0014
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: neighborhood_farmers_market
+tags: [tone_attitude, detail, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: social_post
+  render:
+    title: "@OakridgeGrowersCoop"
+    subtitle: "Pinned Community Update · Posted 2 hours ago"
+    body: >
+      Heads up, Sunday shoppers! Heavy overnight rain soaked the Riverfront Lawn, so tomorrow's
+      farmers market is shifting two blocks east under the Central Transit Canopy from 9:00 AM
+      to 1:30 PM. Our early-bird baked goods stall opens at 8:30 AM as usual. Unlike June's pop-up,
+      wooden token vouchers will not be issued at the info booth—vendors will accept cash and
+      tapped cards directly. Bike valet remains free near the east ticket hall. Bring reusable
+      totes; compostable bags are limited!
+    footer: "18 comments · 42 shares"
+  word_count: 93
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Why was the Sunday market moved to the Central Transit Canopy?"
+    options:
+      A: "Overnight rain left the Riverfront Lawn too wet."
+      B: "June's pop-up vendors requested extra electric outlets."
+      C: "Bike valet construction closed two blocks west."
+      D: "Transit officials required a shorter 8:30 AM window."
+    answer: A
+    explanation: "Heavy overnight rain soaked the Riverfront Lawn, prompting the move under the Central Transit Canopy."
+    distractor_rationale:
+      B: "June's pop-up is only contrasted regarding payment vouchers."
+      C: "Bike valet is open and free near the east ticket hall."
+      D: "Only the baked goods stall opens at 8:30 AM; the main market is 9:00 AM to 1:30 PM."
+    tags: [detail]
+  - id: q2
+    subtype: negative_factual
+    stem: "How will shoppers pay for produce at this Sunday's market?"
+    options:
+      A: "With wooden token vouchers bought at the info booth"
+      B: "Using a transit card loaded at the west lawn"
+      C: "Directly at each stall using cash or contactless cards"
+      D: "Through an online pre-order link only"
+    answer: C
+    explanation: "Unlike June's pop-up, wooden tokens will not be issued; stalls accept cash and tapped cards directly."
+    distractor_rationale:
+      A: "Trap updated information: wooden tokens were used in June, NOT this Sunday."
+      B: "Transit cards are unrelated to produce stalls."
+      D: "On-site cash and card payment is explicitly supported."
+    tags: [detail, trap_updated_information]
+  - id: q3
+    subtype: tone_attitude
+    stem: "Which description best captures the tone and focus of the post?"
+    options:
+      A: "Apologetic about canceling Sunday's entire market due to storms"
+      B: "Practical and upbeat while alerting shoppers to logistics changes"
+      C: "Critical of shoppers who forgot reusable grocery bags"
+      D: "Promotional about launching a permanent indoor market lease"
+    answer: B
+    explanation: "The post uses an energetic community tone ('Heads up!') to inform shoppers smoothly about location, payment, and bag logistics."
+    distractor_rationale:
+      A: "The market is relocated, not canceled."
+      C: "It politely reminds readers to bring totes because compostable bags are limited."
+      D: "This is a weather relocation for tomorrow's market, not a permanent lease."
+    tags: [tone_attitude]

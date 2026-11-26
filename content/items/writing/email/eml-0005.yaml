@@ -1,0 +1,35 @@
+id: eml-0005
+type: write_email
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: housing_services
+tags: [email_request]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  Standard move-out for spring semester dormitories ends at 5:00 PM on Saturday, May 16.
+  However, your final research symposium presentation finishes at 4:30 PM that afternoon,
+  and your family cannot arrive with a car until 10:00 AM on Sunday morning. Write an email
+  to the Residence Life Office requesting a late check-out extension until Sunday noon.
+category: request
+relationship: institution
+recipient: "Residence Life Housing Coordinator"
+to: "housing@oakridge.edu"
+subject: "Request for Late Check-Out Extension — North Hall Room 412"
+goals:
+  - "State your dormitory building, room number, and current scheduled move-out deadline clearly."
+  - "Explain why your Saturday afternoon symposium commitment and family travel prevent an on-time departure."
+  - "Propose a specific Sunday morning check-out time and offer to pack belongings in advance so cleaning crews are not delayed."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect clear, polite institutional register requesting an exception without entitlement. Full
+  credit covers all three goals: identifying building/room details, explaining the symposium
+  conflict and family arrival time, and proposing Sunday morning check-out while reassuring
+  staff that room inspection/cleaning will be easy. Target length 125-155 words.

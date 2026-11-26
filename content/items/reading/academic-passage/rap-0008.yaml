@@ -1,0 +1,113 @@
+id: rap-0008
+type: academic_passage
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: art_history
+tags:
+  [
+    main_idea,
+    inference,
+    vocabulary_in_context,
+    rhetorical_purpose,
+    negative_factual,
+    trap_near_miss,
+  ]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Underdrawings Revealed by Infrared Reflectography"
+passage: |
+  When museum visitors admire a sixteenth-century oil portrait, they typically view only its topmost glazed paint layers, unaware of the preliminary compositional sketch hidden beneath. For decades, art historians relied on X-radiographs to glimpse earlier drafts, yet X-rays chiefly reveal dense lead-white pigments while letting fine charcoal lines pass undetected. During the late 1960s, physicist J. R. J. van Asperen de Boer pioneered infrared reflectography, using near-infrared wavelengths capable of penetrating upper translucent varnishes and bouncing back off dark carbon-based underdrawings beneath gesso-primed oak panels.
+
+  Armed with digital infrared mosaics, conservators frequently discover dramatic "pentimenti"—places where an artist altered posture, drapery folds, or hand placement mid-execution. In some Renaissance workshops, bold sweeping brush strokes under the surface indicate rapid direct invention, whereas tiny grids of pricked dots betray mechanical pattern transfer from reusable master drawings across multiple commercial commissions.
+
+  Such subsurface evidence has quietly reshaped modern attribution debates. When technical examinations show an unsigned painting sharing the exact freehand compositional revisions and distinctive left-handed hatching strokes of a celebrated studio master, curators weigh forensic evidence alongside stylistic connoisseurship—though scholars caution that skilled assistants sometimes imitated a master's sketching mannerisms intentionally.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best summarizes the main point of the passage?"
+    highlight: null
+    options:
+      A: "X-radiographs have completely replaced infrared mosaics for identifying Renaissance workshops."
+      B: "Infrared reflectography exposes hidden underdrawings that illuminate artists' creative revisions and complicate or inform attribution."
+      C: "Sixteenth-century painters avoided using lead-white pigments so conservators could photograph charcoal sketches."
+      D: "Skilled workshop assistants rarely learned how to use reusable pricked pattern drawings."
+    answer: B
+    explanation: "Paragraph 1 introduces infrared reflectography, paragraph 2 details what hidden underdrawings reveal about creative vs. studio workflow, and paragraph 3 examines how it informs—with caveats—attribution."
+    distractor_rationale:
+      A: "Near-miss: infrared reflectography overcame limitations of X-rays, not the reverse."
+      C: "Sixteenth-century painters routinely used lead-white, which masked details on X-rays."
+      D: "Pricked grids were standard workshop tools for transferring master drawings."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: inference
+    stem: "What does paragraph 3 imply about relying solely on underdrawing strokes to credit an unsigned painting to a master?"
+    highlight: null
+    options:
+      A: "Underdrawings provide valuable clues, yet workshop assistants' deliberate imitation prevents them from offering absolute proof alone."
+      B: "Curators must scrape away top oil glazes whenever attribution remains disputed."
+      C: "Infrared cameras only detect right-handed hatching patterns cleanly."
+      D: "Stylistic connoisseurship is no longer used by modern museum curators."
+    answer: A
+    explanation: "Paragraph 3 explains forensic evidence is weighed alongside stylistic connoisseurship and specifically warns that assistants could mimic a master's sketching mannerisms."
+    distractor_rationale:
+      B: "Infrared reflectography is non-destructive and sees through top paint without scraping."
+      C: "Left-handed hatching is cited as an identifying trait, not an optical limitation."
+      D: "Curators weigh forensic evidence alongside connoisseurship rather than discarding it."
+    tags: [inference, trap_near_miss]
+  - id: q3
+    subtype: negative_factual
+    stem: "Why was standard X-radiography limited in studying Renaissance charcoal sketches according to paragraph 1?"
+    highlight: null
+    options:
+      A: "X-rays shattered fragile gesso-primed oak wood panels."
+      B: "Lead-white pigments dissolved whenever X-rays passed through varnish."
+      C: "Van Asperen de Boer patented X-rays exclusively for portrait galleries."
+      D: "X-rays mainly imaged heavy lead-white layers rather than faint carbon charcoal lines."
+    answer: D
+    explanation: "Paragraph 1 notes X-rays chiefly reveal dense lead-white pigments while letting fine charcoal lines pass undetected."
+    distractor_rationale:
+      A: "Oak panel breakage is not mentioned."
+      B: "Lead-white stayed intact and dominated X-ray images."
+      C: "Van Asperen de Boer pioneered infrared reflectography, not X-ray patents."
+    tags: [detail]
+  - id: q4
+    subtype: vocabulary_in_context
+    stem: 'The word "betray" in paragraph 2 is closest in meaning to'
+    highlight:
+      start_phrase: "tiny grids of pricked dots betray"
+      end_phrase: "commercial commissions."
+    options:
+      A: "disrupt"
+      B: "forbid"
+      C: "reveal"
+      D: "conceal"
+    answer: C
+    explanation: "In academic art history, pricked dot grids 'betray'—unintentionally reveal or expose—the use of mechanical transfer patterns."
+    distractor_rationale:
+      A: "Near-miss: 'betray' here does not mean harm or disrupt."
+      B: "Forbidding contradicts the factual diagnostic finding."
+      D: "Conceal is the opposite of exposing hidden workflow."
+    tags: [vocabulary_in_context, trap_surface_match]
+  - id: q5
+    subtype: rhetorical_purpose
+    stem: 'Why does the author contrast "bold sweeping brush strokes" with "tiny grids of pricked dots" in paragraph 2?'
+    highlight:
+      start_phrase: "In some Renaissance workshops, bold sweeping brush strokes"
+      end_phrase: "multiple commercial commissions."
+    options:
+      A: "To demonstrate that carbon charcoal faded faster than lead paint"
+      B: "To show that infrared scans destroy commercial oil portraits"
+      C: "To argue that all commercial commissions lacked artistic merit"
+      D: "To illustrate how infrared scans distinguish original spontaneous drafting from workshop pattern copying"
+    answer: D
+    explanation: "The contrast illustrates two distinct production modes revealed beneath the paint: spontaneous invention versus mechanical reproduction."
+    distractor_rationale:
+      A: "Charcoal fading rates are not compared here."
+      B: "Infrared scans are non-destructive."
+      C: "No value judgment dismisses commercial commissions."
+    tags: [rhetorical_purpose]

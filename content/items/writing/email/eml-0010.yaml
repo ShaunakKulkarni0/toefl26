@@ -1,0 +1,37 @@
+id: eml-0010
+type: write_email
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: academic_publishing
+tags: [email_follow_up]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  Four months ago you submitted a co-authored manuscript to the Journal of Applied Urban
+  Ecology, where typical initial review takes eight weeks. Two polite status inquiries over the
+  past six weeks received no response, and your graduate co-author needs a publication decision
+  or withdrawal confirmation within ten days before a fellowship application closes. Write a
+  formal email to Managing Editor Dr. Arthur Vance requesting an urgent update.
+category: follow_up
+relationship: institution
+recipient: "Dr. Arthur Vance"
+to: "vance-editorial@jaue.example.org"
+subject: "Urgent Status Inquiry: Manuscript #JAUE-2026-118"
+goals:
+  - "State the manuscript reference, submission date, and prior unreturned inquiries tactfully without sounding impatient."
+  - "Explain the ten-day fellowship deadline facing your graduate co-author that makes a timely decision essential."
+  - "Request a concrete review timeline by a clear date, and politely note that you may otherwise need to withdraw and resubmit elsewhere."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect polished C2 editorial correspondence that applies clear urgency without hostility.
+  Score-5 emails balance deference to peer-review workload with transparent necessity
+  (co-author's 10-day fellowship cutoff), supply concrete dates/reference numbers, and frame
+  potential withdrawal neutrally as a logistical obligation rather than an ultimatum. Target
+  length 135-170 words.

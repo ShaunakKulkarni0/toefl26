@@ -1,0 +1,42 @@
+id: acd-0003
+type: academic_discussion
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: digital_reading
+tags: [acd_technology, acd_education]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Media & Communication Studies"
+professor:
+  name: "Dr. Alvarez"
+  post: >
+    Many university courses now replace printed textbooks with digital e-textbooks loaded on
+    laptops or tablets. Supporters praise lower cost and instant search tools, whereas critics
+    say students retain less complex information from screens. Do you think college courses should
+    rely mainly on digital textbooks, or keep print textbooks as the default option? Why?
+students:
+  - name: "Noah"
+    post: >
+      Digital textbooks save students hundreds of dollars every semester and make searching for
+      a definition instant when reviewing before finals. Carrying five heavy science volumes in a
+      backpack all day is impractical when one lightweight tablet holds every reading cleanly.
+  - name: "Chloe"
+    post: >
+      Print books still help me remember difficult chapters much better because there are no
+      pop-up alerts pulling my focus away. Flipping physical pages also lets me recall roughly
+      where a chart appeared in the chapter, which screen scrolling never gives me.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Digital books cut textbook costs, weight, and lookup time (Noah)."
+  - "Print reduces screen distractions and improves spatial recall of pages (Chloe)."
+grading_notes: >
+  Expect a clear position on print vs. digital default with at least one fresh consideration
+  beyond cost/weight/search (Noah) and distraction/spatial recall (Chloe)—for instance eye
+  strain, resale markets vs. expiring subscription licenses, accessibility zoom/audio tools,
+  or print-on-demand course packets for dense primary sources.

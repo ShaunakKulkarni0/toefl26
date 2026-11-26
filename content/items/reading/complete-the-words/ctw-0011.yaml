@@ -1,0 +1,32 @@
+id: ctw-0011
+type: complete_the_words
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: glacier_hydrology
+tags: [ctw_morphology, ctw_coreference, ctw_conjunction_linker, ctw_collocation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Seasonal meltwater from alpine glaciers regulates river discharge during dry late-summer months.
+  Because [[compacted]] ice [[releases]] stored [[moisture]] gradually [[during]] warm [[periods]],
+  downstream [[irrigation]] networks [[maintain]] steady [[flow]] even [[when]] rainfall [[remains]]
+  scarce. However, sustained warming accelerates glacial retreat, raising concern among mountain
+  hydrologists that initial surges in spring snowmelt runoff could eventually give way to chronic
+  late-autumn water shortages across populated agricultural river basins.
+gap_tags:
+  0: [ctw_inflection]
+  1: [ctw_inflection]
+  2: [ctw_morphology]
+  3: [ctw_preposition]
+  4: [ctw_inflection]
+  5: [ctw_morphology]
+  6: [ctw_collocation]
+  7: [ctw_content_word]
+  8: [ctw_conjunction_linker]
+  9: [ctw_inflection]

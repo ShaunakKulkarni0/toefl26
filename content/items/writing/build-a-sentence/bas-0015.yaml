@@ -1,0 +1,43 @@
+id: bas-0015
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: budget_review
+tags: [bas_adverb_placement]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Ken"
+  line: "Have the department heads signed off on next quarter's budget yet?"
+speaker_b:
+  name: "You"
+template:
+  - "The committee"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "already"
+  - "has"
+  - "reviewed"
+  - "yet"
+  - "the revised"
+  - "proposal"
+answer:
+  - "has"
+  - "already"
+  - "reviewed"
+  - "the revised"
+  - "proposal"
+alternate_answers: []
+distractors:
+  - "yet"
+explanation: "'Already' is positioned between the auxiliary 'has' and past participle 'reviewed' in affirmative present-perfect statements."

@@ -1,0 +1,35 @@
+id: eml-0004
+type: write_email
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: guest_lecture
+tags: [email_thanking]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  Yesterday afternoon, alumnus and civil engineer Dr. Samuel Okafor visited your student
+  society to give a presentation on sustainable bridge design and answered students' career
+  questions afterward. As the society's program coordinator, write an email thanking him
+  for taking the time to speak with the group.
+category: thanking
+relationship: other
+recipient: "Dr. Samuel Okafor"
+to: "s.okafor@harborcivil.org"
+subject: "Thank You for Yesterday's Sustainable Infrastructure Talk"
+goals:
+  - "Express sincere appreciation for Dr. Okafor's presentation and career Q&A."
+  - "Mention one specific topic or insight from the session that resonated with attendees."
+  - "Ask whether he is willing to share his slide deck or recommended reading links with society members."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect courteous formal or respectful professional register ("Dear Dr. Okafor,"). Top-scoring
+  emails express genuine thanks for both the lecture and Q&A, supply a concrete memorable
+  detail (e.g., timber-concrete composite spans or internship advice), and politely ask to
+  share slides or reading resources without sounding demanding. Target length 120-150 words.

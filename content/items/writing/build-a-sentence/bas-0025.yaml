@@ -1,0 +1,42 @@
+id: bas-0025
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: conference_call
+tags: [bas_question_formation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Devon"
+  line: "Someone uploaded the budget slides without granting access to the clients."
+speaker_b:
+  name: "You"
+template:
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "?"
+chunks:
+  - "Who"
+  - "for updating"
+  - "the permissions"
+  - "was"
+  - "were"
+  - "responsible"
+answer:
+  - "Who"
+  - "was"
+  - "responsible"
+  - "for updating"
+  - "the permissions"
+alternate_answers: []
+distractors:
+  - "were"
+explanation: "When interrogative 'Who' acts as a singular subject, it takes the singular verb 'was' without do-support."

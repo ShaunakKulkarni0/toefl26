@@ -1,0 +1,43 @@
+id: bas-0041
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: astronomy_instrumentation
+tags: [bas_reduced_relative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Nadia"
+  line: "Which space telescope proposal won final engineering approval?"
+speaker_b:
+  name: "You"
+template:
+  - "The design"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "featuring"
+  - "which"
+  - "secured"
+  - "gold-coated mirrors"
+  - "unanimous"
+  - "approval"
+answer:
+  - "featuring"
+  - "gold-coated mirrors"
+  - "secured"
+  - "unanimous"
+  - "approval"
+alternate_answers: []
+distractors:
+  - "which"
+explanation: "An active reduced relative clause uses the present participle ('featuring gold-coated mirrors') directly after 'The design' without repeating 'which'."

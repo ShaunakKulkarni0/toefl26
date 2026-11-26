@@ -1,0 +1,82 @@
+id: rdl-0013
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: audio_equipment_form
+tags: [next_action, inference, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: form
+  render:
+    title: "Media Lab Gear Checkout Request Form (Rev. 2026)"
+    fields:
+      - {
+          label: "Eligibility",
+          value: "Enrolled students in Film, Journalism, or Acoustic Studies",
+        }
+      - { label: "Standard Loan", value: "Up to 48 hours; overdue fee $15 per day per kit" }
+      - {
+          label: "Faculty Signature",
+          value: "No longer needed for basic mics; still required for 4K cinema rigs",
+        }
+      - { label: "Pickup Window", value: "Mon-Fri 1:00 PM - 4:30 PM at Basement Cage B-12" }
+    body: >
+      Submit this form online at least 24 hours before pickup. Note that tripod battery packs
+      must be returned charged above 50%; incomplete returns lock borrowing privileges until the
+      next academic Monday.
+    footer: "Questions: media-cage@oakridge.edu"
+  word_count: 89
+questions:
+  - id: q1
+    subtype: detail
+    stem: "For which request is a professor's signature still mandatory under the 2026 form?"
+    options:
+      A: "Any 48-hour microphone loan"
+      B: "Journalism voice recorders returned on Friday"
+      C: "Recharging tripod batteries above 50%"
+      D: "Checking out a 4K cinema camera rig"
+    answer: D
+    explanation: "Faculty signatures are no longer required for basic mics, but remain mandatory for 4K cinema rigs."
+    distractor_rationale:
+      A: "Basic microphone loans no longer require a faculty signature under the revised policy."
+      B: "The rule applies to item tier (4K rigs), not course department return days."
+      C: "Charging batteries is the student borrower's responsibility before return."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: inference
+    stem: "What happens if a Journalism student returns a kit with an uncharged tripod battery on Wednesday?"
+    options:
+      A: "They pay an immediate $45 processing fine."
+      B: "Their gear borrowing access is frozen until the following Monday."
+      C: "They must get a written excuse from Basement Cage B-12."
+      D: "Their department loses access to 4K rigs for the term."
+    answer: B
+    explanation: "Returning a battery below 50% counts as an incomplete return, locking borrowing privileges until the next academic Monday."
+    distractor_rationale:
+      A: "$15/day applies to overdue kits, not dead batteries."
+      C: "Cage B-12 is merely the pickup location."
+      D: "Lockout affects individual borrowing privileges until Monday, not the whole department."
+    tags: [inference]
+  - id: q3
+    subtype: next_action
+    stem: "When must a student submit the online form to pick up microphones at 2:00 PM Thursday?"
+    options:
+      A: "Before 4:30 PM Thursday afternoon"
+      B: "Within 48 hours after returning previous gear"
+      C: "No later than 2:00 PM Wednesday"
+      D: "On Monday morning before Cage B-12 opens"
+    answer: C
+    explanation: "Requests must be submitted online at least 24 hours prior to pickup, so before 2:00 PM Wednesday for a 2:00 PM Thursday pickup."
+    distractor_rationale:
+      A: "Submitting Thursday afternoon would miss the 24-hour advance requirement."
+      B: "48 hours is the loan duration, not the submission lead time."
+      D: "Monday is only mentioned for unlocking incomplete-return holds."
+    tags: [next_action]

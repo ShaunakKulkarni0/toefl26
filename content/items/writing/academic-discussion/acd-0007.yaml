@@ -1,0 +1,42 @@
+id: acd-0007
+type: academic_discussion
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: environmental_economics
+tags: [acd_policy, acd_economics]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Environmental Policy"
+professor:
+  name: "Dr. Alvarez"
+  post: >
+    To encourage water conservation during multi-year droughts, water utilities often debate two
+    approaches: steep tiered pricing where heavy households pay dramatically higher per-gallon
+    rates, versus strict seasonal lawn-watering bans enforced with municipal fines. Which policy
+    is fairer and more effective for cutting residential water waste? Explain your reasoning.
+students:
+  - name: "Maya"
+    post: >
+      Tiered pricing harnesses economic incentives cleanly without needing municipal inspectors
+      patrolling driveways at dawn. Essential indoor household use stays affordable at the base tier,
+      while swimming pools and oversized lawns pay steeply enough to drive voluntary xeriscaping.
+  - name: "Jordan"
+    post: >
+      Price hikes rarely deter ultra-wealthy homeowners who barely notice an extra hundred dollars
+      on a utility bill, yet large multi-generational households can accidentally hit high tiers just
+      from extra laundry and showers. Clear seasonal rules apply the same ceiling to everyone.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Tiered pricing avoids enforcement patrols, keeps baseline indoor water cheap, and prices luxury outdoor waste (Maya)."
+  - "Wealthy households ignore higher bills while large multi-generational families may be penalized; seasonal caps treat everyone uniformly (Jordan)."
+grading_notes: >
+  Reward C1 policy nuance engaging Maya's incentive/administrative-ease point and Jordan's
+  equity critique (household size vs. wealth insensitivity). Strong novel contributions include
+  per-capita household tier adjustments, smart-meter leak alerts, rebating surplus top-tier
+  revenues into turf-replacement subsidies, or seasonal scarcity pricing coupled with peak caps.

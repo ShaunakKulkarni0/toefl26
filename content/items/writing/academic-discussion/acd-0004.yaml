@@ -1,0 +1,42 @@
+id: acd-0004
+type: academic_discussion
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: workplace_sociology
+tags: [acd_policy]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Organizational Sociology"
+professor:
+  name: "Dr. Patel"
+  post: >
+    Some companies now require recent college graduates to work in person five days a week
+    for their first year, even when senior staff work hybrid schedules. Employers claim new
+    hires learn faster around experienced teammates, while young workers value remote flexibility.
+    Should companies require full-time in-office attendance for entry-level staff? Why or why not?
+students:
+  - name: "Samira"
+    post: >
+      Early-career employees benefit tremendously from sitting near senior colleagues during their
+      first year. Overhearing how experienced analysts handle tricky client calls teaches informal
+      problem solving that never gets written into onboarding manuals or scheduled on video calls.
+  - name: "Lucas"
+    post: >
+      Making only juniors commute five days while managers work from home feels unfair and wastes
+      time when the office sits half empty anyway. Commuting two hours daily also leaves new
+      workers less energy to review project feedback and deliver high-quality work.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "In-office presence enables informal learning by observing senior staff handle live issues (Samira)."
+  - "Requiring five-day commutes solely for juniors wastes time and creates inequity when managers stay remote (Lucas)."
+grading_notes: >
+  Strong B2/C1 posts engage Samira's informal mentoring point and Lucas's fairness/commute
+  concern while introducing a new angle, such as coordinated anchor days (everyone in office
+  Tue-Thu), housing affordability near job hubs, measurable onboarding check-ins, or burnout
+  vs. mentorship trade-offs. Minimum 100 words.

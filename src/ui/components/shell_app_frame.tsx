@@ -16,6 +16,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/practice", label: "Practice" },
   { href: "/review", label: "Review" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/content-health", label: "Content" },
   { href: "/sandbox", label: "Sandbox" },
   { href: "/settings", label: "Settings" },
 ];
@@ -41,6 +42,16 @@ export function ShellAppFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className={"min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]"}>
+      <a
+        href="#main-content"
+        className={[
+          "sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50",
+          "focus:rounded-[3px] focus:bg-[#1F3A5F] focus:px-3 focus:py-2 focus:text-xs",
+          "focus:font-semibold focus:text-white",
+        ].join(" ")}
+      >
+        Skip to main content
+      </a>
       <header
         data-print-hide="true"
         className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]"
@@ -89,7 +100,9 @@ export function ShellAppFrame({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">{children}</main>
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+        {children}
+      </main>
 
       <footer
         data-print-hide="true"

@@ -1,0 +1,113 @@
+id: rap-0011
+type: academic_passage
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: environmental_science
+tags:
+  [
+    main_idea,
+    inference,
+    vocabulary_in_context,
+    rhetorical_purpose,
+    negative_factual,
+    trap_near_miss,
+  ]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "Mycorrhizal Networks and Forest Phosphorus Cycling"
+passage: |
+  Beneath mature temperate forests, microscopic fungal threads called hyphae form symbiotic mycorrhizal networks with tree roots, trading soil minerals for photosynthetic sugars. Early field descriptions often portrayed these subterranean conduits as uniformly cooperative networks that evenly redistribute scarce nutrients from thriving canopy trees to shaded understory saplings. While carbon isotope tracing verifies measurable compound exchange across connected roots, recent physiological experiments caution against romanticized metaphors of selfless botanical altruism.
+
+  In phosphorus-poor soils, ectomycorrhizal fungi do not behave as passive pipes; instead, they actively hoard scarce mineral reserves inside their own biomass when host sugars decline. Under experimental shading that starves a sapling of light, fungal symbionts routinely redirect phosphorus toward neighboring sunlit canopy hosts delivering richer carbohydrate returns, reinforcing competitive asymmetries rather than canceling them. Furthermore, pathogenic bacteria and allelopathic root exudates occasionally travel along shared hyphal highways, complicating blanket claims that underground connections strictly enhance seedling survival.
+
+  Forest ecologists therefore increasingly apply market-based biological models to subterranean resource allocation, examining how fungal genotypes balance short-term carbon rewards against long-term stand stability. Clarifying when mycorrhizal trade buffers stressed saplings versus intensifies canopy dominance carries practical stakes for silviculture: preserving diverse soil fungal communities during selective logging appears more decisive for natural regeneration than simply planting sterile nursery seedlings.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best captures the main thesis of the passage?"
+    highlight: null
+    options:
+      A: "Fungal-root networks act as self-interested biological markets rather than uniformly cooperative conduits, shaping forest regeneration."
+      B: "Isotope tracing has disproved all nutrient and carbon movement between connected forest root systems."
+      C: "Sterile nursery seedlings outperform native woodland saplings whenever phosphorus levels decline."
+      D: "Ectomycorrhizal fungi distribute scarce phosphorus equally regardless of host sunlight exposure."
+    answer: A
+    explanation: "Paragraph 1 critiques purely altruistic metaphors, paragraph 2 documents conditional hoarding and selective allocation, and paragraph 3 presents market-based models and silviculture implications."
+    distractor_rationale:
+      B: "Near-miss: isotope tracing actually confirms measurable exchange; what changed is the interpretation of motives/uniformity."
+      C: "Paragraph 3 implies native soil fungi are more decisive than sterile nursery seedlings."
+      D: "Paragraph 2 shows fungi redirect phosphorus toward well-lit high-sugar hosts, not equally."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: inference
+    stem: "What does paragraph 3 imply for forest managers replanting logged stands?"
+    highlight: null
+    options:
+      A: "Clearing all mature root systems speeds up sterile seedling growth."
+      B: "Nursery seedlings should be watered with carbohydrate solutions."
+      C: "Selective logging eliminates pathogenic bacteria from hyphal paths."
+      D: "Maintaining intact native fungal biodiversity supports regrowth better than sterile replanting alone."
+    answer: D
+    explanation: "Paragraph 3 states that preserving diverse soil fungal communities during selective logging appears more decisive for regeneration than simply planting sterile nursery seedlings."
+    distractor_rationale:
+      A: "Clearing intact roots removes the beneficial native fungal diversity."
+      B: "Fungi obtain sugars directly via root symbiosis, not watering."
+      C: "Paragraph 2 says bacteria can travel along shared hyphae; logging does not erase them."
+    tags: [inference]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "blanket" in paragraph 2 is closest in meaning to'
+    highlight:
+      start_phrase: "complicating blanket claims that"
+      end_phrase: "enhance seedling survival."
+    options:
+      A: "protective"
+      B: "warm"
+      C: "sweeping"
+      D: "obscure"
+    answer: C
+    explanation: "'Blanket claims' are sweeping, all-encompassing generalizations claiming networks always boost seedling survival."
+    distractor_rationale:
+      A: "Trap surface match: a physical blanket can be protective or warm, which misreads the figurative adjective."
+      B: "Warm is literal and unsuited to scientific claims."
+      D: "Obscure conflicts with the bold, over-generalized sense."
+    tags: [vocabulary_in_context, trap_surface_match]
+  - id: q4
+    subtype: negative_factual
+    stem: "According to paragraphs 1 and 2, which statement is NOT supported by recent experiments?"
+    highlight: null
+    options:
+      A: "Hyphae trade soil phosphorus and minerals in exchange for plant sugars."
+      B: "Shaded saplings consistently receive priority phosphorus shares from fungi."
+      C: "Harmful microbes or inhibitory root chemicals can move along hyphal pathways."
+      D: "Isotope studies detect genuine compound transfers among connected roots."
+    answer: B
+    explanation: "Paragraph 2 explicitly shows fungi divert phosphorus AWAY from shaded saplings toward sunlit hosts offering richer carbohydrate returns."
+    distractor_rationale:
+      A: "Paragraph 1 establishes this baseline symbiotic exchange."
+      C: "Paragraph 2 notes pathogenic bacteria and allelopathic exudates travel via shared hyphae."
+      D: "Paragraph 1 confirms carbon isotope tracing verifies measurable exchange."
+    tags: [negative_factual, trap_near_miss]
+  - id: q5
+    subtype: rhetorical_purpose
+    stem: 'Why does the author introduce "market-based biological models" in paragraph 3?'
+    highlight:
+      start_phrase: "Forest ecologists therefore increasingly apply"
+      end_phrase: "long-term stand stability."
+    options:
+      A: "To compare forestry timber prices against fertilizer budgets"
+      B: "To prove that fungal genotypes lack measurable genetic variation"
+      C: "To argue that mature trees deliberately charge saplings cash rent"
+      D: "To describe an analytical framework explaining conditional fungal resource trading"
+    answer: D
+    explanation: "After showing fungi allocate minerals based on host sugar returns, 'market-based biological models' names the theoretical lens ecologists use to model these asymmetric trade-offs."
+    distractor_rationale:
+      A: "Near-miss: 'market-based' is an ecological game-theoretic metaphor, not timber economics."
+      B: "Fungal genotypes vary and balance rewards differently."
+      C: "Literal cash rent is absent."
+    tags: [rhetorical_purpose, trap_near_miss]

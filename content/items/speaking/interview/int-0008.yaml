@@ -1,0 +1,40 @@
+id: int-0008
+type: interview
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: lifelong_learning
+tags: [int_personal, int_experience, int_opinion, int_prediction]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are taking part in an international forum interview examining how rapid career changes
+  reshape adult education and university credentials. Answer four questions in 45 seconds each.
+interviewer:
+  name: "Dr. Al-Mansoor"
+questions:
+  - n: 1
+    function: personal
+    text: "Outside formal classes, what practical skill have you recently taught yourself, and how did you stay motivated?"
+  - n: 2
+    function: experience
+    text: "Describe a situation where you had to unlearn an old habit to master a newer method."
+  - n: 3
+    function: opinion
+    text: "As short online certificates proliferate, do traditional four-year university degrees risk losing relevance or remaining essential?"
+  - n: 4
+    function: prediction
+    text: "Twenty years from now, how might universities redesign their role if adults return to study repeatedly across careers?"
+response_time_s: 45
+grading_notes: >
+  Expect C2 spoken control across all four registers within 45s per turn:
+  Q1: specific self-directed skill + realistic motivation strategy.
+  Q2: clear narrative contrasting prior habit with cognitive adjustment to newer method.
+  Q3: nuanced synthesis comparing fast modular credentials with deep foundational inquiry and
+  social/mentoring networks of degrees.
+  Q4: sophisticated structural prediction (modular micro-credentials, employer partnerships,
+  intergenerational cohorts) with crisp prosody and minimal hesitation.

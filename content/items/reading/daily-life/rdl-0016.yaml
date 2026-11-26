@@ -1,0 +1,90 @@
+id: rdl-0016
+type: daily_life
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: daily_life
+  subject: study_group_lunch
+tags: [detail, inference, next_action]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    title: "Friday Lunch Plan"
+    participants: ["Ben", "Sofia", "Kira"]
+    date: "Friday, 11:05 AM"
+    messages:
+      - {
+          from: "Ben",
+          time: "11:05 AM",
+          text: "Are we still meeting at Noodle House at 12:15 after history class?",
+        }
+      - {
+          from: "Sofia",
+          time: "11:07 AM",
+          text: "I just walked past it—there is a huge line out the door today.",
+        }
+      - {
+          from: "Kira",
+          time: "11:09 AM",
+          text: "Let's go to Green Bowl Cafe across the street instead. They have plenty of open booths.",
+        }
+      - { from: "Ben", time: "11:10 AM", text: "Works for me! Same time at 12:15?" }
+      - {
+          from: "Sofia",
+          time: "11:11 AM",
+          text: "Actually, history runs until 12:20, so let's say 12:30 inside Green Bowl.",
+        }
+  word_count: 71
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Why did the group decide against eating at Noodle House?"
+    options:
+      A: "It closed for kitchen cleaning on Fridays."
+      B: "Kira disliked the menu prices there."
+      C: "A very long line was outside the restaurant."
+      D: "It was too far from the history classroom."
+    answer: C
+    explanation: "Sofia walked past Noodle House and saw a huge line out the door."
+    distractor_rationale:
+      A: "The restaurant was open, just very crowded."
+      B: "Menu prices are not mentioned."
+      D: "Distance was not the problem; crowding was."
+    tags: [detail]
+  - id: q2
+    subtype: inference
+    stem: "Where and when will the three friends finally meet?"
+    options:
+      A: "Inside Green Bowl Cafe at 12:30 PM"
+      B: "Outside history class at 12:15 PM"
+      C: "At Noodle House at 12:20 PM"
+      D: "Across from Green Bowl Cafe at 11:15 AM"
+    answer: A
+    explanation: "They agreed on Green Bowl Cafe, and Sofia pushed the time to 12:30 because history ends at 12:20."
+    distractor_rationale:
+      B: "12:15 PM was the earlier proposed time before Sofia noted class ends at 12:20."
+      C: "They switched away from Noodle House."
+      D: "11:15 AM is never proposed."
+    tags: [inference]
+  - id: q3
+    subtype: detail
+    stem: "What time does the friends' history class finish?"
+    options:
+      A: "11:11 AM"
+      B: "12:00 PM"
+      C: "12:15 PM"
+      D: "12:20 PM"
+    answer: D
+    explanation: "Sofia wrote that history runs until 12:20."
+    distractor_rationale:
+      A: "11:11 AM is the timestamp of Sofia's text."
+      B: "Noon is not mentioned."
+      C: "12:15 was Ben's initial meeting guess."
+    tags: [detail]

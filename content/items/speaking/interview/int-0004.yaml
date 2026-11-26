@@ -1,0 +1,39 @@
+id: int-0004
+type: interview
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: campus
+  subject: study_habits
+tags: [int_personal, int_experience, int_opinion, int_hypothetical]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+scenario: >
+  You are joining an educational research interview on how students manage concentration and
+  study routines before major exams. You will have 45 seconds to answer each question.
+interviewer:
+  name: "Dr. Flores"
+questions:
+  - n: 1
+    function: personal
+    text: "Where do you prefer to study when you need to concentrate, and what makes that spot work?"
+  - n: 2
+    function: experience
+    text: "Tell me about a challenging project or exam you prepared for. Which study strategy helped you most?"
+  - n: 3
+    function: opinion
+    text: "Do students learn better in small study groups or by reviewing material alone? Why do you think so?"
+  - n: 4
+    function: hypothetical
+    text: "If colleges removed all due-date reminders from course calendars, how would students adjust their planning?"
+response_time_s: 45
+grading_notes: >
+  Check accurate time-frame switching across the four turns:
+  Q1 (personal): present-tense description of preferred study environment.
+  Q2 (experience): past narrative naming a specific test/project and concrete technique.
+  Q3 (opinion): reasoned comparison of group vs. solo study.
+  Q4 (hypothetical): conditional reasoning (`would`) exploring student self-regulation, habits,
+  or peer tools without automatic portal notifications.

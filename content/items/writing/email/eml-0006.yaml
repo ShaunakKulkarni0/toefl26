@@ -1,0 +1,37 @@
+id: eml-0006
+type: write_email
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: software_team
+tags: [email_decline]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  A senior colleague in another department, Nadia Morales, invited you to join a four-week
+  task force organizing next month's annual data analytics showcase. Because you are already
+  leading your own team's quarterly audit due on the same deadline, you cannot take on full
+  committee membership right now. Write an email to Nadia declining the role politely while
+  staying supportive.
+category: invitation
+relationship: coworker
+recipient: "Nadia Morales"
+to: "n.morales@meridiananalytics.com"
+subject: "Re: Data Analytics Showcase Organizing Task Force"
+goals:
+  - "Thank Nadia for thinking of you and briefly explain why your current quarterly audit prevents full participation."
+  - "Politely decline the four-week committee seat without undermining enthusiasm for the showcase."
+  - "Offer a smaller, realistic way you can still contribute or suggest another qualified teammate."
+register: semi_formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect tactful semi-formal professional tone. Strong responses balance warmth and clarity:
+  appreciating the invitation, citing the quarterly audit workload, clearly saying no to the
+  four-week commitment, and offering a bounded alternative (e.g., reviewing speaker bios or
+  recommending a colleague). Penalize vague refusals that leave the colleague unsure whether
+  you declined. Target 120-150 words.

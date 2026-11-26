@@ -1,0 +1,74 @@
+id: rdl-0015
+type: daily_life
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: campus
+  subject: tuition_withdrawal_policy
+tags: [inference, negative_factual, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: policy
+  render:
+    title: "Registrar Notice: Course Drop & Tuition Adjustment Policy (Effective Fall 2026)"
+    body: >
+      Under our revised policy, dropping a single elective during Week 2 reduces billed credit
+      charges by 75% ONLY when the student retains at least 12 enrolled credits afterward;
+      students dropping below full-time threshold (12 credits) receive no partial tuition credit
+      unless an approved medical withdrawal petition accompanies the request. Simply ceasing to
+      attend lectures or removing a course from the calendar app does not constitute an official
+      drop and preserves full fee liability. Lab supply deposits remain non-refundable after Day 3.
+    footer: "Supersedes the 2024 flat 80% Week-2 refund schedule."
+  word_count: 99
+questions:
+  - id: q1
+    subtype: inference
+    stem: "A student carrying 13 credits drops a 3-credit elective in Week 2 for non-medical reasons. How much tuition is refunded for that elective?"
+    options:
+      A: "80% under the Week-2 schedule"
+      B: "0%, because total credits drop below 12"
+      C: "75% of the dropped 3-credit charge"
+      D: "100% excluding the lab supply deposit"
+    answer: B
+    explanation: "Dropping 3 credits from 13 leaves 10 credits—below the 12-credit threshold—so without a medical petition, no partial tuition credit is granted."
+    distractor_rationale:
+      A: "Trap updated information: the 2024 flat 80% refund schedule was superseded."
+      C: "75% applies ONLY if the student remains at >= 12 credits afterward."
+      D: "100% refund is never available in Week 2."
+    tags: [inference, trap_updated_information]
+  - id: q2
+    subtype: detail
+    stem: "Which rule applies to lab supply deposits under this notice?"
+    options:
+      A: "They follow the 75% Week-2 adjustment rate."
+      B: "They are refunded if a student stops attending by Day 5."
+      C: "They are credited automatically to the next semester."
+      D: "They cannot be refunded once Day 3 passes."
+    answer: D
+    explanation: "The final sentence specifies lab supply deposits remain non-refundable after Day 3."
+    distractor_rationale:
+      A: "The 75% rule covers credit charges, not lab deposits."
+      B: "Stopping attendance does not constitute an official drop or generate a refund."
+      C: "No automatic rollover credit is mentioned."
+    tags: [detail]
+  - id: q3
+    subtype: negative_factual
+    stem: "Which action fails to protect a student from full tuition charges?"
+    options:
+      A: "Deleting the course solely inside a personal calendar app"
+      B: "Filing an approved medical withdrawal alongside a drop below 12 credits"
+      C: "Dropping an elective in Week 2 while staying at 15 credits"
+      D: "Filing an official drop before the registrar's deadline"
+    answer: A
+    explanation: "Simply removing a course from a calendar app or ceasing attendance does not register an official drop."
+    distractor_rationale:
+      B: "An approved medical withdrawal petition waives the 12-credit cutoff penalty."
+      C: "Staying at 15 credits qualifies for the 75% Week-2 credit reduction."
+      D: "Official registrar drops trigger applicable tuition adjustments."
+    tags: [negative_factual, trap_near_miss]

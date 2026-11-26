@@ -1,0 +1,105 @@
+id: rap-0007
+type: academic_passage
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: psychology
+tags: [main_idea, inference, vocabulary_in_context, rhetorical_purpose, negative_factual]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "The Spacing Effect in Memory Research"
+passage: |
+  Students cramming for an exam frequently assume that reading a chapter three times in one evening cements facts better than spreading those reviews across a week. Yet since Hermann Ebbinghaus's pioneering memory tests in the 1880s, hundreds of laboratory experiments have confirmed the opposite: distributed practice consistently outperforms massed repetition on delayed recall assessments. Even when total study minutes are held identical, learners who space short review sessions across days forget markedly less over the following month.
+
+  Psychologists attribute this "spacing effect" to two complementary mechanisms. First, encountering material again after partial forgetting forces the brain to work harder to reconstruct the memory trace, which strengthens neural pathways far more effectively than effortless immediate rereading. Second, each separated session occurs in slightly different mental and physical contexts, attaching multiple retrieval cues that help learners access knowledge outside a single narrow setting.
+
+  Classroom interventions reflect these findings: instructors who interleave brief cumulative review questions into weekly lectures see substantial gains on end-of-term exams without extending class hours. Nevertheless, learners regularly misjudge spacing while studying because massed cramming feels fast and fluent in the moment—an illusion of mastery that disappears once days pass.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which sentence best states the main idea of the passage?"
+    highlight: null
+    options:
+      A: "Ebbinghaus proved that reading chapters aloud prevents students from misjudging fluency."
+      B: "Cumulative final exams encourage students to cram more hours before finals week."
+      C: "Identical physical study rooms weaken neural pathways during immediate rereading."
+      D: "Spreading review sessions over time produces stronger long-term recall than cramming, despite feeling less fluent."
+    answer: D
+    explanation: "The passage establishes that distributed practice beats massed practice (paragraph 1), explains cognitive reasons (paragraph 2), and notes why learners still overlook it (paragraph 3)."
+    distractor_rationale:
+      A: "Reading aloud is never discussed in Ebbinghaus's experiments."
+      B: "Paragraph 3 discusses interleaving cumulative questions into weekly lectures, not cramming."
+      C: "Varied contexts actually add retrieval cues rather than weakening them."
+    tags: [main_idea]
+  - id: q2
+    subtype: inference
+    stem: "Why do students often continue preferring cramming over spaced study according to paragraph 3?"
+    highlight: null
+    options:
+      A: "Weekly cumulative review questions require doubling lecture hours."
+      B: "Repeated immediate reading feels smooth right away, creating false confidence."
+      C: "Spaced sessions erase mental retrieval cues formed during lectures."
+      D: "Teachers advise cramming for short-term vocabulary tests."
+    answer: B
+    explanation: "Paragraph 3 notes massed cramming feels fast and fluent in the moment, producing an illusion of mastery that later fades."
+    distractor_rationale:
+      A: "Paragraph 3 says weekly review gains occur without extending class hours."
+      C: "Spaced sessions create richer cues, not fewer."
+      D: "Instructors actively interleave distributed review instead."
+    tags: [inference]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "outperforms" in paragraph 1 is closest in meaning to'
+    highlight:
+      start_phrase: "distributed practice consistently outperforms"
+      end_phrase: "on delayed recall assessments."
+    options:
+      A: "avoids"
+      B: "imitates"
+      C: "surpasses"
+      D: "postpones"
+    answer: C
+    explanation: "Experiments show distributed practice achieves consistently higher results—surpasses—massed repetition on delayed recall."
+    distractor_rationale:
+      A: "Distributed practice compares directly against massed study rather than avoiding it."
+      B: "The two methods produce opposite, not imitative, results."
+      D: "Postponing refers to timing, not superior recall scores."
+    tags: [vocabulary_in_context]
+  - id: q4
+    subtype: rhetorical_purpose
+    stem: 'Why does the author explain "effortless immediate rereading" in paragraph 2?'
+    highlight:
+      start_phrase: "forces the brain to work harder"
+      end_phrase: "effortless immediate rereading."
+    options:
+      A: "To contrast why easy short-term repetition strengthens memory less than effortful retrieval"
+      B: "To warn readers against taking notes inside quiet classrooms"
+      C: "To argue that Ebbinghaus ignored neural pathways in 1880"
+      D: "To recommend testing students solely immediately after lectures"
+    answer: A
+    explanation: "The contrast shows that struggling slightly after partial forgetting strengthens memory traces more than easy immediate rereading."
+    distractor_rationale:
+      B: "Note-taking inside classrooms is not mentioned."
+      C: "Ebbinghaus's 1880s work is praised as pioneering."
+      D: "Testing solely right after lectures would rely on immediate fluency, not spacing."
+    tags: [rhetorical_purpose]
+  - id: q5
+    subtype: negative_factual
+    stem: "According to the passage, which statement is NOT true?"
+    highlight: null
+    options:
+      A: "Changing mental contexts across sessions supplies multiple retrieval cues."
+      B: "Spacing effect studies only work when spaced learners study twice as many total minutes."
+      C: "Adding short review questions to weekly lectures raises end-of-term scores."
+      D: "Partial forgetting makes later recall harder in a productive way."
+    answer: B
+    explanation: "Paragraph 1 explicitly specifies that spaced practice wins 'even when total study minutes are held identical.'"
+    distractor_rationale:
+      A: "Paragraph 2 confirms multiple contexts attach extra retrieval cues."
+      C: "Paragraph 3 reports substantial exam gains from interleaved weekly review."
+      D: "Paragraph 2 describes reconstructive effort after partial forgetting as beneficial."
+    tags: [negative_factual]

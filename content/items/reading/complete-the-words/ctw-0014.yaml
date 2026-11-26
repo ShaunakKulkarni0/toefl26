@@ -1,0 +1,33 @@
+id: ctw-0014
+type: complete_the_words
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: epistemology_science
+tags: [ctw_spelling_trap, ctw_morphology, ctw_coreference, ctw_conjunction_linker]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Observational anomalies rarely overturn an entrenched scientific framework on their first
+  appearance. Instead, [[practitioners]] typically [[accommodate]] discrepant [[measurements]]
+  through [[auxiliary]] hypotheses [[until]] cumulative [[inconsistencies]] render [[existing]]
+  models [[untenable]], triggering deep conceptual realignment. Historians note that [[such]] major
+  [[theoretical]] shifts seldom hinge purely on isolated bench experiments, as persuasive
+  mathematical synthesis also guides collective scholarly acceptance across modern international
+  scientific research communities worldwide.
+gap_tags:
+  0: [ctw_morphology, ctw_coreference]
+  1: [ctw_spelling_trap]
+  2: [ctw_morphology]
+  3: [ctw_content_word]
+  4: [ctw_conjunction_linker]
+  5: [ctw_spelling_trap, ctw_morphology]
+  6: [ctw_inflection]
+  7: [ctw_spelling_trap]
+  8: [ctw_morphology]
+  9: [ctw_morphology]

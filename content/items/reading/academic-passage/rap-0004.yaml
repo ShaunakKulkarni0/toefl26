@@ -1,0 +1,103 @@
+id: rap-0004
+type: academic_passage
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: academic
+  subject: geology
+tags: [main_idea, detail, vocabulary_in_context, negative_factual, inference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "How River Deltas Form"
+passage: |
+  When a fast-moving river reaches a calm lake or ocean, the sudden drop in water speed causes the river to drop the soil and sand it carries. Heavy gravel settles first near the river mouth, while lighter silt floats slightly farther outward before sinking to the floor. Over hundreds of years, these stacked mineral layers rise above the water surface to form a flat, fan-shaped landform called a delta. Because seasonal floods continually bring fresh nutrients down from upland valleys, delta plains quickly develop rich farmland and dense coastal marshes.
+
+  As sediment blocks the main river mouth, water splits into smaller branching channels that wind across the flat mudflats like tree roots. During mild dry months, these shallow streams move slowly and carry only fine clay particles. When spring snowmelt swells the river again, floodwater carves new side channels and drops thick sandbars along the outer edges of the fan.
+
+  Modern engineers closely watch delta coastlines because upstream dams often trap sediment before it can reach the sea. Without new mud arriving each spring, ocean waves gradually wear away outer marsh islands, exposing nearby harbors and towns to higher storm tides. To protect these delicate shores, coastal planners sometimes open dam gates briefly during floods so natural silt can rebuild sinking wetlands.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "What is the main topic of the passage?"
+    highlight: null
+    options:
+      A: "Why spring snowmelt harms upland mountain farms"
+      B: "How river sediment builds deltas and why dams threaten them"
+      C: "How ocean waves create deep rocky harbors near cities"
+      D: "Why coastal marshes block tree roots from spreading"
+    answer: B
+    explanation: "Paragraphs 1 and 2 explain how deposited sediment builds branching deltas, and paragraph 3 explains how upstream dams trap that sediment and trigger coastal erosion."
+    distractor_rationale:
+      A: "Spring snowmelt feeds deltas; no harm to mountain farms is discussed."
+      C: "Ocean waves wear away marsh islands rather than building rocky harbors."
+      D: "The comparison to tree roots is only an analogy for branching channels."
+    tags: [main_idea]
+  - id: q2
+    subtype: detail
+    stem: "According to paragraph 3, why do some coastal planners open dam gates during floods?"
+    highlight: null
+    options:
+      A: "To clear gravel away from river bridges"
+      B: "To push salt water farther upstream into farms"
+      C: "To deepen boat channels for cargo ships"
+      D: "To let natural silt flow down and rebuild wetlands"
+    answer: D
+    explanation: "Paragraph 3 states planners briefly open dam gates during floods so natural silt can reach the coast and rebuild sinking wetlands."
+    distractor_rationale:
+      A: "Gravel clearing near bridges is never mentioned."
+      B: "Opening flood gates releases fresh river sediment, not saltwater."
+      C: "Deepening shipping channels is not the purpose described."
+    tags: [detail]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The phrase "settles first" in paragraph 1 is closest in meaning to'
+    highlight:
+      start_phrase: "Heavy gravel settles first"
+      end_phrase: "farther outward before sinking to the floor."
+    options:
+      A: "sinks and comes to rest"
+      B: "melts rapidly"
+      C: "evaporates upward"
+      D: "turns into salt"
+    answer: A
+    explanation: "Heavy gravel drops out of slow water and rests on the bottom first, before lighter silt sinks farther out."
+    distractor_rationale:
+      B: "Rock gravel does not melt in river water."
+      C: "Sediment sinks downward rather than evaporating."
+      D: "Gravel does not dissolve into salt."
+    tags: [vocabulary_in_context]
+  - id: q4
+    subtype: negative_factual
+    stem: "According to paragraph 1 and paragraph 2, which statement about river deltas is NOT true?"
+    highlight: null
+    options:
+      A: "Heavier gravel drops closer to the river mouth than lighter silt."
+      B: "Seasonal floods deliver fresh nutrients to delta farmland."
+      C: "Main river streams never split into smaller branching channels."
+      D: "Slow dry-season streams carry mainly fine clay particles."
+    answer: C
+    explanation: "Paragraph 2 explicitly notes that sediment blocks the main mouth and causes the river to split into smaller branching channels."
+    distractor_rationale:
+      A: "Paragraph 1 confirms heavy gravel settles near the mouth while silt travels farther."
+      B: "Paragraph 1 states seasonal floods bring fresh nutrients from upland valleys."
+      D: "Paragraph 2 says mild dry-month streams carry only fine clay."
+    tags: [negative_factual]
+  - id: q5
+    subtype: inference
+    stem: "What can be inferred from paragraph 3 about a delta located downstream from several large dams?"
+    highlight: null
+    options:
+      A: "Its marsh islands will expand rapidly each summer."
+      B: "It will stop receiving any ocean waves at high tide."
+      C: "Its branching channels will turn into steep upland valleys."
+      D: "Its outer wetlands are more likely to shrink over time."
+    answer: D
+    explanation: "Paragraph 3 explains that when dams block incoming sediment, ocean waves erode outer marsh islands and wetlands sink."
+    distractor_rationale:
+      A: "Without new sediment, marsh islands erode rather than expand."
+      B: "Ocean waves still hit the coast and cause erosion."
+      C: "Dams starve deltas; they do not transform them into upland valleys."
+    tags: [inference]

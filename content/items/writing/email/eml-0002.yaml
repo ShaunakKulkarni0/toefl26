@@ -1,0 +1,37 @@
+id: eml-0002
+type: write_email
+version: 1
+difficulty: 1
+cefr: B1
+topic:
+  domain: campus
+  subject: student_clubs
+tags: [email_invitation]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  Your university photography club is organizing a Saturday morning walking tour at the city
+  botanical garden next weekend. Your friend Daniel recently bought a new camera and has been
+  looking for casual ways to practice outdoor photography. Write an email to Daniel inviting
+  him to join the group walk.
+category: invitation
+relationship: friend
+recipient: "Daniel"
+to: "daniel.cho@student.oakridge.edu"
+subject: "Saturday Photo Walk at the Botanical Garden"
+goals:
+  - "Tell Daniel when and where the photography club will meet on Saturday morning."
+  - "Mention why this walk is a great fit for practicing with his new camera."
+  - "Ask him to reply by Thursday evening so you can save him a spot and share transit details."
+register: informal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect a friendly, natural informal register suitable for a classmate or friend (e.g.,
+  "Hi Daniel," and a warm closing). Full-credit responses clearly cover all three goals:
+  concrete meeting time and location for Saturday, why the botanical garden suits testing his
+  new camera, and a clear request to reply by Thursday to confirm attendance and coordinate
+  travel. Do not penalize conversational contractions; penalize overly stiff institutional
+  language or missing any of the three goals. Target length ~110-145 words.

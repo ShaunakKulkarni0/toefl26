@@ -1,0 +1,31 @@
+id: ctw-0010
+type: complete_the_words
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: acoustics_architecture
+tags: [ctw_morphology, ctw_coreference, ctw_collocation, ctw_relative_pronoun]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: null
+text: >
+  Concert halls rely on carefully angled timber panels to balance sound clarity with musical warmth.
+  Without [[these]] reflective [[surfaces]], early [[acoustic]] waves [[would]] scatter [[unevenly]],
+  leaving [[distant]] listeners [[with]] muffled [[tones]] that [[blur]] rapid [[passages]].
+  Designers frequently test miniature scale models using ultrasonic pulses to verify how balconies
+  and recessed alcoves distribute balanced reverberation evenly across every balcony and main seating tier.
+gap_tags:
+  0: [ctw_article_determiner, ctw_coreference]
+  1: [ctw_coreference]
+  2: [ctw_collocation]
+  3: [ctw_function_word]
+  4: [ctw_morphology]
+  5: [ctw_content_word]
+  6: [ctw_preposition]
+  7: [ctw_inflection]
+  8: [ctw_content_word]
+  9: [ctw_inflection]

@@ -1,0 +1,43 @@
+id: bas-0021
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: acoustics_materials
+tags: [bas_comparative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Mia"
+  line: "Does the wool acoustic panel dampen echoes better than the foam board?"
+speaker_b:
+  name: "You"
+template:
+  - "In tests, wool felt"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "was"
+  - "significantly"
+  - "so effective"
+  - "more effective"
+  - "low echoes"
+  - "at absorbing"
+answer:
+  - "was"
+  - "significantly"
+  - "more effective"
+  - "at absorbing"
+  - "low echoes"
+alternate_answers: []
+distractors:
+  - "so effective"
+explanation: "Multi-syllable adjectives take 'more effective' (intensified by 'significantly'), rather than 'so effective' without a 'that' clause."

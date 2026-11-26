@@ -1,0 +1,57 @@
+id: rdl-0009
+type: daily_life
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: campus_book_swap
+tags: [purpose, detail, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: flyer
+  render:
+    title: "Spring Textbook Exchange Fair"
+    subtitle: "Saturday, April 11 | 10:00 AM - 2:00 PM"
+    body: >
+      Drop off gently used course books at Student Union Room 204 between Thursday and Friday to
+      receive voucher credits. Note: Our original posters listed Atrium Hall, which is closed for
+      floor refinishing, so all Saturday tables have relocated to Room 204 as well.
+    footer: "Unsold volumes donated to regional high schools."
+  word_count: 58
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Where will Saturday's book exchange tables be set up?"
+    options:
+      A: "In Atrium Hall as shown on earlier posters"
+      B: "In Student Union Room 204"
+      C: "At regional high school libraries"
+      D: "Outside the Main Bookstore entrance"
+    answer: B
+    explanation: "Although earlier posters listed Atrium Hall, all Saturday tables moved to Student Union Room 204 due to floor refinishing."
+    distractor_rationale:
+      A: "Atrium Hall is closed for floor refinishing; that location is outdated."
+      C: "Regional high schools only receive donated unsold books afterward."
+      D: "The Main Bookstore is not mentioned."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: next_action
+    stem: "What must students do before Saturday if they want voucher credits?"
+    options:
+      A: "Email a list of ISBN numbers to Atrium Hall staff"
+      B: "Wait until 2:00 PM on Saturday to claim vouchers"
+      C: "Bring fresh textbooks directly to high schools"
+      D: "Drop off used books on Thursday or Friday"
+    answer: D
+    explanation: "Students receive voucher credits by dropping off gently used books at Room 204 between Thursday and Friday."
+    distractor_rationale:
+      A: "No ISBN email requirement is stated."
+      B: "By 2:00 PM Saturday the fair ends."
+      C: "Staff donate leftover books afterward; students drop them at Room 204."
+    tags: [next_action]

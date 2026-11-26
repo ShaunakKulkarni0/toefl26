@@ -1,0 +1,94 @@
+id: rdl-0019
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: alumni_panel_setup
+tags: [inference, detail, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    title: "Alumni Career Panel Logistics"
+    participants: ["Tariq", "Nadia", "Kenji"]
+    date: "Tuesday, 1:10 PM"
+    messages:
+      - {
+          from: "Tariq",
+          time: "1:10 PM",
+          text: "Printing shop says the 80 glossy event programs won't finish until 4:15 PM—our doors open at 4:00!",
+        }
+      - {
+          from: "Nadia",
+          time: "1:14 PM",
+          text: "Don't panic. Cancel the extra glossy run if they haven't started trimming, and grab only the 20 speaker copies we ordered earlier?",
+        }
+      - {
+          from: "Tariq",
+          time: "1:16 PM",
+          text: "They already trimmed half, so we can't cancel. Good news: Kenji checked auditorium AV—the huge QR sign stands fit by the front doors for digital programs.",
+        }
+      - {
+          from: "Kenji",
+          time: "1:18 PM",
+          text: "Yep, QR posters are up! Plus Ms. Ortiz moved the alumni check-in reception to Room 110 after 5:15, not the foyer.",
+        }
+      - {
+          from: "Nadia",
+          time: "1:20 PM",
+          text: "Perfect—save the 80 printed booklets strictly for VIP guests once they arrive at 4:15.",
+        }
+  word_count: 112
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Why couldn't Tariq cancel the order for 80 glossy programs?"
+    options:
+      A: "Nadia insisted students needed paper handouts."
+      B: "The digital QR poster files failed to upload."
+      C: "Ms. Ortiz paid for them out of reception funds."
+      D: "The print shop had already cut half of the booklets."
+    answer: D
+    explanation: "Tariq reported that the shop had already trimmed half the order, making cancellation impossible."
+    distractor_rationale:
+      A: "Nadia suggested canceling if trimming hadn't started."
+      B: "QR posters are already up in the auditorium."
+      C: "No mention of Ms. Ortiz paying for printing."
+    tags: [detail]
+  - id: q2
+    subtype: inference
+    stem: "How will general attendees read the event schedule when doors open at 4:00 PM?"
+    options:
+      A: "By collecting glossy programs at 4:00 sharp"
+      B: "By scanning QR code posters near the entrance"
+      C: "By visiting Room 110 before the panel starts"
+      D: "By borrowing the 20 speaker copies"
+    answer: B
+    explanation: "Printed programs won't arrive until 4:15 (and are reserved for VIP guests), so Kenji placed QR sign stands by the front doors for digital programs."
+    distractor_rationale:
+      A: "Printed copies won't be ready at 4:00 and are saved for VIPs."
+      C: "Room 110 is only for the reception after 5:15."
+      D: "The 20 speaker copies weren't picked up as a substitute."
+    tags: [inference]
+  - id: q3
+    subtype: detail
+    stem: "Where will the post-panel reception take place after 5:15 PM?"
+    options:
+      A: "Room 110"
+      B: "The main foyer"
+      C: "The campus print shop"
+      D: "The front ticket steps"
+    answer: A
+    explanation: "Kenji warned that Ms. Ortiz moved the reception from the foyer to Room 110."
+    distractor_rationale:
+      B: "Trap updated information: the foyer was the outdated reception location."
+      C: "The print shop only prepares the programs."
+      D: "Only QR posters are near the entrance doors."
+    tags: [detail, trap_updated_information]

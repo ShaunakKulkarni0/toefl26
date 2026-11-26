@@ -709,6 +709,9 @@ export function PracticeSetup({
               </span>
             )}
           </Link>
+          <Link href="/content-health#draft-generator" className={actionBtnCls}>
+            Content &amp; Drafts
+          </Link>
           <Link href="/dashboard" className={actionBtnCls}>
             Dashboard
           </Link>
@@ -909,22 +912,13 @@ export function PracticeSetup({
                       const isDone = totalForBar > 0 && solvedCount >= totalForBar;
 
                       return (
-                        <div
+                        <article
                           key={tile.value}
-                          role="button"
-                          tabIndex={0}
-                          aria-pressed={selected}
+                          data-testid={`task-card-${tile.value}`}
                           onClick={() => handleSelectTask(tile.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              handleSelectTask(tile.value);
-                            }
-                          }}
                           className={[
                             "flex cursor-pointer flex-col justify-between gap-3 rounded-[4px]",
                             "border p-4 text-left transition-colors",
-                            focusRingCls,
                             selected
                               ? "border-[#1F3A5F] bg-[#EDF3FA]/70 ring-1 ring-[#1F3A5F]"
                               : "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] " +
@@ -1004,16 +998,23 @@ export function PracticeSetup({
                               </div>
                             </div>
 
-                            {/* Card footer: selected state + 1-click Quick Start */}
+                            {/* Card footer: accessible customize button + 1-click Quick Start */}
                             <div className="flex items-center justify-between gap-2 pt-0.5">
-                              <span
+                              <button
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectTask(tile.value);
+                                }}
                                 className={[
-                                  "text-[11px] font-medium",
+                                  "text-[11px] font-medium hover:underline",
+                                  focusRingCls,
                                   selected ? "text-[#1F3A5F]" : "text-[var(--text-secondary)]",
                                 ].join(" ")}
                               >
-                                {selected ? "Selected below" : "Click to customize"}
-                              </span>
+                                {selected ? "Selected below" : "Customize"}
+                              </button>
                               <button
                                 type="button"
                                 disabled={availableCount === 0}
@@ -1034,7 +1035,7 @@ export function PracticeSetup({
                               </button>
                             </div>
                           </div>
-                        </div>
+                        </article>
                       );
                     })}
                   </div>

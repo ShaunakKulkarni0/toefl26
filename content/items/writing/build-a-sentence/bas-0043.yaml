@@ -1,0 +1,44 @@
+id: bas-0043
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: monetary_history
+tags: [bas_conditional]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Leo"
+  line: "Did central planners foresee how rapidly small depositors would react?"
+speaker_b:
+  name: "You"
+template:
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "they would"
+  - "intervened sooner,"
+  - "Have"
+  - "Had regulators"
+  - "panics"
+  - "have prevented"
+  - "prevent"
+answer:
+  - "Had regulators"
+  - "intervened sooner,"
+  - "they would"
+  - "have prevented"
+  - "panics"
+alternate_answers: []
+distractors:
+  - "Have"
+  - "prevent"
+explanation: "Inverted third conditionals omit 'if' using 'Had + subject + past participle', paired with 'would have + past participle'."

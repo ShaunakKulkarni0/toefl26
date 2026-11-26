@@ -1,0 +1,43 @@
+id: bas-0039
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: medieval_manuscripts
+tags: [bas_modal_perfect]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+speaker_a:
+  name: "Dr. Grant"
+  line: "How did a coastal monastery preserve such delicate ink pigments?"
+speaker_b:
+  name: "You"
+template:
+  - "Archivists"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "_"
+  - "."
+chunks:
+  - "must"
+  - "sealed"
+  - "kept"
+  - "them inside"
+  - "have"
+  - "cedar chests"
+answer:
+  - "must"
+  - "have"
+  - "kept"
+  - "them inside"
+  - "cedar chests"
+alternate_answers: []
+distractors:
+  - "sealed"
+explanation: "Strong logical deduction about a past state uses 'must have + past participle' ('must have kept'); 'sealed' lacks a compatible grammatical slot here."

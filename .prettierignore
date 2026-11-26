@@ -3,6 +3,8 @@ node_modules/
 data/
 schemas/
 coverage/
+playwright-report/
+test-results/
 package-lock.json
 AGENTS.md
 BUILD.md

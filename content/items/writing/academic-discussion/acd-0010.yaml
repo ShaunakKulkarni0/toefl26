@@ -1,0 +1,46 @@
+id: acd-0010
+type: academic_discussion
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: science_funding_policy
+tags: [acd_science_ethics, acd_policy]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+course: "Research Governance & Innovation"
+professor:
+  name: "Dr. Takahashi"
+  post: >
+    National science agencies allocate most competitive grants through meticulous peer-review
+    scoring, yet critics observe that committees overwhelmingly favor safe incremental studies
+    while consuming months of researcher time writing speculative proposals. Reformers propose
+    a two-stage lottery among applications meeting a baseline rigor threshold. Would partial
+    grant lotteries improve scientific discovery, or erode public accountability?
+students:
+  - name: "Sora"
+    post: >
+      Peer-review panels rarely distinguish accurately between the top ten percent and the next
+      twenty percent of solid proposals, yet tiny score differences determine entire careers.
+      Using a lottery after baseline screening trims months of wasted polishing, curbs status bias
+      toward famous labs, and gives unconventional hypotheses a real shot.
+  - name: "Gideon"
+    post: >
+      Taxpayers fund research expecting rigorous justification that scarce funds support the
+      highest-impact public priorities, not random luck. If agencies tell lawmakers multi-million
+      awards went out by chance, legislative backing for basic science budgets could shrink
+      dramatically during tight fiscal cycles.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Modified lotteries reduce wasted proposal effort, prestige bias, and arbitrary cutoff noise while enabling bold risk-taking (Sora)."
+  - "Visible reliance on chance risks undermining legislative legitimacy and public funding support (Gideon)."
+grading_notes: >
+  C2 responses should synthesize Sora's noise/risk-aversion argument and Gideon's democratic
+  legitimacy concern without simply picking sides generically. Strong novel insights include
+  restricting lotteries solely to high-risk exploratory seed grants while keeping strict
+  review for clinical/applied infrastructure, tracking portfolio outcomes over 10-year horizons,
+  or blind-review pre-screening before randomization. Minimum 100 words.

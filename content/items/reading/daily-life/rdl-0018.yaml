@@ -1,0 +1,89 @@
+id: rdl-0018
+type: daily_life
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: laboratory_shift_swap
+tags: [inference, detail, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    title: "Greenhouse Monitoring Crew"
+    participants: ["Hannah", "Eli", "Rosa"]
+    date: "Monday, 8:40 AM"
+    messages:
+      - {
+          from: "Hannah",
+          time: "8:40 AM",
+          text: "Eli, can we trade Thursday afternoon watering for your Friday 8 AM misting shift?",
+        }
+      - {
+          from: "Eli",
+          time: "8:44 AM",
+          text: "Wait—Dr. Kim emailed five minutes ago suspending morning misting Friday because HVAC humidity sensors are being replaced.",
+        }
+      - {
+          from: "Rosa",
+          time: "8:47 AM",
+          text: "Good catch! Since Friday morning is off, I can cover Hannah's Thursday watering if Hannah logs Saturday noon temperatures.",
+        }
+      - {
+          from: "Hannah",
+          time: "8:50 AM",
+          text: "Deal! I'll put my name down for Saturday noon right now.",
+        }
+  word_count: 71
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Why does Eli not need anyone to work Friday at 8:00 AM?"
+    options:
+      A: "Dr. Kim paused Friday misting for HVAC sensor replacement."
+      B: "Rosa had already volunteered to water Friday morning."
+      C: "The greenhouse closes every Friday morning."
+      D: "Hannah asked to move misting to Saturday afternoon."
+    answer: A
+    explanation: "Eli noted Dr. Kim sent an email suspending Friday morning misting because HVAC humidity sensors are being replaced."
+    distractor_rationale:
+      B: "Rosa offered to take Thursday watering, not Friday misting."
+      C: "The suspension is due to sensor maintenance, not a routine weekly closure."
+      D: "Hannah agreed to log temperatures Saturday noon, not mist."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: inference
+    stem: "Who will actually water the plants on Thursday afternoon?"
+    options:
+      A: "Hannah"
+      B: "Eli"
+      C: "Rosa"
+      D: "Dr. Kim"
+    answer: C
+    explanation: "Rosa offered to cover Hannah's Thursday afternoon watering in exchange for Hannah logging Saturday noon temperatures."
+    distractor_rationale:
+      A: "Hannah requested coverage for Thursday afternoon."
+      B: "Eli never took Thursday; his Friday shift was canceled."
+      D: "Dr. Kim is the supervisor who canceled Friday misting."
+    tags: [inference]
+  - id: q3
+    subtype: next_action
+    stem: "What task did Hannah agree to complete over the weekend?"
+    options:
+      A: "Replacing humidity sensors with HVAC staff"
+      B: "Recording temperature readings on Saturday at noon"
+      C: "Running the Friday morning misting schedule"
+      D: "Sending an updated roster email to Dr. Kim"
+    answer: B
+    explanation: "Hannah confirmed 'I'll put my name down for Saturday noon right now' in reply to Rosa's proposal to log Saturday noon temperatures."
+    distractor_rationale:
+      A: "Technicians replace HVAC sensors, not Hannah."
+      C: "Friday morning misting was canceled."
+      D: "She is signing up for the Saturday slot, not emailing a roster."
+    tags: [next_action]

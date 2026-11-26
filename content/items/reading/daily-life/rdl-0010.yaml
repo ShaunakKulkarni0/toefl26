@@ -1,0 +1,58 @@
+id: rdl-0010
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: design_workshop_ad
+tags: [audience, inference, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: ad
+  render:
+    title: "Evening Architectural Sketching Intensive"
+    subtitle: "Midtown Arts Guild — Revised Summer Cohort"
+    body: >
+      Build confidence drawing structural perspective in ink and watercolor. Open to practicing
+      planners and advanced portfolio applicants—unlike our spring open-studio nights, absolute
+      beginners will not be admitted this session. Early tuition ($140) ends May 8 before rising
+      to $180; all drafting boards and paper are supplied.
+    footer: "Register online at midtownarts.example.org"
+  word_count: 61
+questions:
+  - id: q1
+    subtype: inference
+    stem: "Who is excluded from registering for this summer workshop?"
+    options:
+      A: "People with no prior sketching experience"
+      B: "Applicants preparing design portfolios"
+      C: "Full-time urban planners"
+      D: "Individuals registering after May 8"
+    answer: A
+    explanation: "Unlike the spring open-studio nights, the revised summer cohort explicitly excludes absolute beginners."
+    distractor_rationale:
+      B: "Advanced portfolio applicants are explicitly welcomed."
+      C: "Practicing planners are explicitly named as target attendees."
+      D: "Late registrants still qualify if they pay the $180 standard fee."
+    tags: [inference, trap_updated_information]
+  - id: q2
+    subtype: detail
+    stem: "What must participants bring or arrange on their own?"
+    options:
+      A: "Watercolor sheets and drafting boards"
+      B: "A spring studio membership card"
+      C: "Completion of registration online"
+      D: "An extra $40 supply deposit on arrival"
+    answer: C
+    explanation: "Drafting boards and paper are supplied, and learners register online via the website."
+    distractor_rationale:
+      A: "All drafting boards and paper are already supplied by the guild."
+      B: "Spring studio membership is never required."
+      D: "The $40 increase is for registration after May 8, not an arrival deposit."
+    tags: [detail, trap_near_miss]

@@ -1,0 +1,37 @@
+id: eml-0007
+type: write_email
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: municipal_transit
+tags: [email_complaint]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+situation: >
+  You hold an annual commuter rail pass that includes bike-locker access at Central Station.
+  Two weeks ago you reported a broken electronic keypad on Locker 18, and yesterday you
+  received an automated billing notice charging a $45 replacement fee while the keypad remains
+  unrepaired. Write a formal email to Metro Transit Customer Relations disputing the fee and
+  seeking a resolution.
+category: reporting_problem
+relationship: institution
+recipient: "Metro Transit Customer Relations Supervisor"
+to: "relations@metrotransit.example.org"
+subject: "Dispute of $45 Locker Charge and Unrepaired Keypad on Locker 18"
+goals:
+  - "Reference your prior maintenance report and clearly dispute the unwarranted $45 replacement charge."
+  - "Highlight that Locker 18 remains unusable despite being reported two weeks ago."
+  - "Request written confirmation waiving the fee, a repair date, or reassignment to a working bike locker."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect firm yet composed formal customer-service register. Score-5 responses concisely
+  reconstruct the timeline (report 2 weeks ago -> automated $45 charge yesterday -> lock still
+  broken), firmly reject responsibility for pre-existing hardware failure, and specify clear
+  remedies (fee waiver, repair ETA or temporary reassignment). Penalize aggressive threats or
+  omitting one of the requested remedies. Target 125-160 words.

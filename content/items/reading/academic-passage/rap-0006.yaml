@@ -1,0 +1,105 @@
+id: rap-0006
+type: academic_passage
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: history
+tags: [main_idea, rhetorical_purpose, vocabulary_in_context, negative_factual, inference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-26"
+title: "The Medieval Guild Apprenticeship System"
+passage: |
+  Between the twelfth and fifteenth centuries, European craft guilds regulated urban manufacturing from weaving and stone carving to clockmaking. To protect quality standards and limit overcrowding in local markets, guild charters forbade uncertified artisans from opening workshops or selling goods directly to citizens. Consequently, aspiring craftspeople entered a multi-year apprenticeship under an established master, trading years of unpaid or low-paid labor for shelter, technical instruction, and eventual civic standing.
+
+  Although contracts varied by trade and town, novices typically moved into the master's household in early adolescence and started with repetitive chores—sweeping floors, tending furnaces, or mixing pigments. Gradually they graduated to shaping components under supervision. Upon completing the agreed term, the trainee became a salaried journeyman free to travel between cities, learning regional techniques and earning wages while saving money toward workshop tools.
+
+  Only after producing a demanding "masterpiece" judged faultless by senior guild wardens could a journeyman attain full master status—and even then, guild councils frequently raised entrance fees to favor masters' own relatives. While critics charged that these barriers stifled competition, historians observe that guild oversight maintained remarkably durable product standards and financed municipal hospitals, orphanages, and mutual-aid funds for injured members.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best captures the main idea of the passage?"
+    highlight: null
+    options:
+      A: "Medieval guilds combined structured multi-stage craft training with strict market controls and civic mutual aid."
+      B: "Medieval apprenticeships existed primarily to prevent adolescents from moving into urban households."
+      C: "Clockmaking guilds eliminated wage labor across all fifteenth-century European cities."
+      D: "Guild wardens abolished entrance fees so every journeyman could immediately run a workshop."
+    answer: A
+    explanation: "The passage traces the apprenticeship-journeyman-master ladder (paragraphs 1-2) and weighs exclusive barriers against quality control and charitable roles (paragraph 3)."
+    distractor_rationale:
+      B: "Novices actually moved into master households as standard practice."
+      C: "Journeymen specifically worked for wages across cities."
+      D: "Paragraph 3 notes councils often raised entrance fees rather than abolishing them."
+    tags: [main_idea]
+  - id: q2
+    subtype: rhetorical_purpose
+    stem: 'Why does the author mention "municipal hospitals, orphanages, and mutual-aid funds" in paragraph 3?'
+    highlight:
+      start_phrase: "historians observe that guild oversight maintained"
+      end_phrase: "injured members."
+    options:
+      A: "To argue that craft guilds charged unreasonably low entrance fees"
+      B: "To show that medieval cities prohibited public clinics outside workshops"
+      C: "To highlight positive social functions that balanced the guilds' restrictive practices"
+      D: "To prove that master carpenters built fewer private houses than hospitals"
+    answer: C
+    explanation: "Right after noting critics who faulted anti-competitive barriers, the author mentions civic charities to show why historians view guilds more positively overall."
+    distractor_rationale:
+      A: "Paragraph 3 mentions guilds raised entrance fees, not kept them low."
+      B: "No ban on outside clinics is mentioned."
+      D: "The point concerns civic financing, not carpenter housing counts."
+    tags: [rhetorical_purpose]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "forbade" in paragraph 1 is closest in meaning to'
+    highlight:
+      start_phrase: "guild charters forbade"
+      end_phrase: "directly to citizens."
+    options:
+      A: "subsidized"
+      B: "prohibited"
+      C: "encouraged"
+      D: "reminded"
+    answer: B
+    explanation: "To protect quality and curb overcrowding, charters prohibited uncertified workers from running shops."
+    distractor_rationale:
+      A: "Subsidizing means financially supporting, opposite to barring uncertified shops."
+      C: "Guild charters restricted uncertified sellers rather than encouraging them."
+      D: "Charters laid down legal bans, not gentle reminders."
+    tags: [vocabulary_in_context]
+  - id: q4
+    subtype: negative_factual
+    stem: "According to paragraph 2, which statement about journeymen is NOT supported?"
+    highlight: null
+    options:
+      A: "They had completed their initial apprenticeship term."
+      B: "They earned regular wages for their craft work."
+      C: "They could travel to other cities to pick up regional techniques."
+      D: "They automatically gained full voting master status upon leaving home."
+    answer: D
+    explanation: "Paragraph 3 explains that a journeyman only became a master after passing a formal masterpiece inspection and paying fees."
+    distractor_rationale:
+      A: "Paragraph 2 says trainees became journeymen after completing the agreed term."
+      B: "Journeymen are described as salaried wage earners saving toward tools."
+      C: "They were free to travel between cities learning regional styles."
+    tags: [negative_factual]
+  - id: q5
+    subtype: inference
+    stem: "What does paragraph 3 suggest about journeymen without family ties to existing masters?"
+    highlight: null
+    options:
+      A: "They bypassed the masterpiece requirement altogether."
+      B: "They received priority access to zero-fee workshop charters."
+      C: "They faced steeper financial hurdles when seeking full master rank."
+      D: "They were barred from traveling between medieval towns."
+    answer: C
+    explanation: "Because councils often raised entrance fees to favor masters' relatives, outsiders without family wealth or exemptions had a harder climb."
+    distractor_rationale:
+      A: "No outsider exemption from the masterpiece test is implied."
+      B: "Preference went to masters' relatives, not outsiders."
+      D: "Traveling between towns was normal for journeymen (paragraph 2)."
+    tags: [inference]
