@@ -6,38 +6,44 @@ cefr: C1
 topic:
   domain: academic
   subject: archival_research
-tags: [bas_adverb_placement]
+tags:
+  - bas_adverb_placement
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Dr. Lin"
-  line: "Did you verify both dates in the nineteenth-century ledger?"
+  name: Dr. Lin
+  line: Did you verify both dates in the nineteenth-century ledger?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Our research assistant"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Our research assistant
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "cross-checked"
-  - "carefully"
-  - "careful"
-  - "both entries"
-  - "this morning"
-  - "had"
+  - had
+  - carefully
+  - entries
+  - cross-checked
+  - morning
+  - both
+  - this
 answer:
-  - "had"
-  - "carefully"
-  - "cross-checked"
-  - "both entries"
-  - "this morning"
+  - had
+  - carefully
+  - cross-checked
+  - both
+  - entries
+  - this
+  - morning
 alternate_answers: []
-distractors:
-  - "careful"
-explanation: "Manner adverbs ending in -ly ('carefully') modify the past participle 'cross-checked' directly after the auxiliary 'had'."
+distractors: []
+explanation: Manner adverbs ending in -ly ('carefully') modify the past participle 'cross-checked'
+  directly after the auxiliary 'had'.

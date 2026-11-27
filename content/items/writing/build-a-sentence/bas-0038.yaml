@@ -6,38 +6,42 @@ cefr: C1
 topic:
   domain: daily_life
   subject: conference_catering
-tags: [bas_modal_perfect]
+tags:
+  - bas_modal_perfect
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Ava"
-  line: "Why were there fewer vegetarian lunch boxes left at noon?"
+  name: Ava
+  line: Why were there fewer vegetarian lunch boxes left at noon?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "The coordinator"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - The coordinator
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "should"
-  - "have"
-  - "more trays"
-  - "ordered"
-  - "order"
-  - "earlier"
+  - should
+  - earlier
+  - more
+  - trays
+  - ordered
+  - have
 answer:
-  - "should"
-  - "have"
-  - "ordered"
-  - "more trays"
-  - "earlier"
+  - should
+  - have
+  - ordered
+  - more
+  - trays
+  - earlier
 alternate_answers: []
-distractors:
-  - "order"
-explanation: "Past counterfactual advice/criticism uses 'should have + past participle' ('should have ordered'), not base verb 'order'."
+distractors: []
+explanation:
+  Past counterfactual advice/criticism uses 'should have + past participle' ('should have
+  ordered'), not base verb 'order'.

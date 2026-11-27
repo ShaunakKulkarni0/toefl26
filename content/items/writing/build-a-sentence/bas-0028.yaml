@@ -6,35 +6,44 @@ cefr: C1
 topic:
   domain: daily_life
   subject: safety_protocol
-tags: [bas_negation]
+tags:
+  - bas_negation
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Clara"
-  line: "Have the safety auditors approved our revised storage checklist?"
+  name: Clara
+  line: Have the safety auditors approved our revised storage checklist?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Our director"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Our director
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "from headquarters"
-  - "yet"
-  - "hasn't received"
-  - "any reply"
-  - "no reply"
+  - any
+  - hasn't
+  - reply
+  - yet
+  - received
+  - from
+  - headquarters
 answer:
-  - "hasn't received"
-  - "any reply"
-  - "from headquarters"
-  - "yet"
+  - hasn't
+  - received
+  - any
+  - reply
+  - from
+  - headquarters
+  - yet
 alternate_answers: []
-distractors:
-  - "no reply"
-explanation: "Negative verbs ('hasn't received') take non-assertive 'any reply' and clause-final 'yet', rather than 'no reply'."
+distractors: []
+explanation: Negative verbs ('hasn't received') take non-assertive 'any reply' and clause-final
+  'yet', rather than 'no reply'.

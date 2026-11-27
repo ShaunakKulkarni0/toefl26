@@ -6,27 +6,42 @@ cefr: C1
 topic:
   domain: academic
   subject: economic_history
-tags: [ctw_morphology, ctw_coreference, ctw_preposition, ctw_relative_pronoun]
+tags:
+  - ctw_morphology
+  - ctw_coreference
+  - ctw_preposition
+  - ctw_relative_pronoun
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Standardized shipping containers transformed maritime commerce during the second half of the
+text: Standardized shipping containers transformed maritime commerce during the second half of the
   twentieth century. By [[enclosing]] diverse [[cargoes]] inside [[interchangeable]] steel
   [[boxes]], port [[crews]] dramatically [[shortened]] vessel [[turnaround]] times [[that]] had
   [[previously]] required several days of manual dockside labor. Lower [[freight]] charges
   subsequently allowed global manufacturers to disperse specialized assembly plants across distant
-  continents while maintaining predictable weekly coastal delivery schedules.
+  continents while maintaining predictable weekly coastal delivery schedules. Automated gantry
+  cranes and standardized railcars quickly adapted to these identical dimensions, unifying overland
+  and oceanic supply chains seamlessly.
 gap_tags:
-  0: [ctw_inflection]
-  1: [ctw_inflection]
-  2: [ctw_morphology]
-  3: [ctw_coreference]
-  4: [ctw_inflection]
-  5: [ctw_morphology]
-  6: [ctw_collocation]
-  7: [ctw_relative_pronoun]
-  8: [ctw_morphology]
-  9: [ctw_inflection]
+  "0":
+    - ctw_inflection
+  "1":
+    - ctw_inflection
+  "2":
+    - ctw_morphology
+  "3":
+    - ctw_coreference
+  "4":
+    - ctw_inflection
+  "5":
+    - ctw_morphology
+  "6":
+    - ctw_collocation
+  "7":
+    - ctw_relative_pronoun
+  "8":
+    - ctw_morphology
+  "9":
+    - ctw_inflection

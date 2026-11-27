@@ -6,40 +6,41 @@ cefr: C2
 topic:
   domain: daily_life
   subject: compliance_standards
-tags: [bas_inversion]
+tags:
+  - bas_inversion
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Marcus"
-  line: "Could lab technicians bypass double verification during rush hours?"
+  name: Marcus
+  line: Could lab technicians bypass double verification during rush hours?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Under no circumstances"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Under no circumstances
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "should"
-  - "staff"
-  - "skip"
-  - "staff should"
-  - "verification checks"
-  - "mandatory"
-  - "should skip"
+  - staff
+  - skip
+  - verification
+  - checks
+  - should
+  - mandatory
 answer:
-  - "should"
-  - "staff"
-  - "skip"
-  - "mandatory"
-  - "verification checks"
+  - should
+  - staff
+  - skip
+  - mandatory
+  - verification
+  - checks
 alternate_answers: []
-distractors:
-  - "staff should"
-  - "should skip"
-explanation: "Fronted negative adverbials like 'Under no circumstances' require auxiliary 'should' before the subject ('staff')."
+distractors: []
+explanation: Fronted negative adverbials like 'Under no circumstances' trigger subject-auxiliary
+  inversion with 'should' before the subject ('staff').

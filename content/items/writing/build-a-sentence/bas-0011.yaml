@@ -6,35 +6,41 @@ cefr: B1
 topic:
   domain: campus
   subject: library_books
-tags: [bas_relative_clause]
+tags:
+  - bas_relative_clause
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Leo"
-  line: "Which study guide did your roommate recommend?"
+  name: Leo
+  line: Which study guide did your roommate recommend?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "I bought"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - I bought
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "that"
-  - "our tutor"
-  - "the book"
-  - "what"
-  - "recommended"
+  - our
+  - tutor
+  - book
+  - recommended
+  - that
+  - the
 answer:
-  - "the book"
-  - "that"
-  - "our tutor"
-  - "recommended"
+  - the
+  - book
+  - that
+  - our
+  - tutor
+  - recommended
 alternate_answers: []
-distractors:
-  - "what"
-explanation: "Restrictive object relative clauses modifying a noun ('the book') use 'that' or 'which', not 'what'."
+distractors: []
+explanation: Restrictive object relative clauses modifying a noun ('the book') use 'that' or
+  'which', not 'what'.

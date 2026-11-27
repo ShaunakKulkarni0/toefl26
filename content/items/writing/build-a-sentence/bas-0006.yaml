@@ -6,36 +6,49 @@ cefr: C1
 topic:
   domain: campus
   subject: group_project
-tags: [bas_conditional]
+tags:
+  - bas_conditional
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Samir"
-  line: "Did your team finish the statistical appendix before the deadline?"
+  name: Samir
+  line: Did your team finish the statistical appendix before the deadline?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "If we"
-  - "_"
-  - "the data earlier,"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - If we
+  - _
+  - _
+  - the data earlier,
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "we"
-  - "finished on time"
-  - "had collected"
-  - "collected"
-  - "would have"
+  - on
+  - collected
+  - had
+  - finished
+  - we
+  - have
+  - would
+  - time
 answer:
-  - "had collected"
-  - "we"
-  - "would have"
-  - "finished on time"
+  - had
+  - collected
+  - we
+  - would
+  - have
+  - finished
+  - on
+  - time
 alternate_answers: []
-distractors:
-  - "collected"
-explanation: "A counterfactual past conditional pairs the past perfect ('had collected') in the 'if'-clause with 'would have' + past participle in the main clause; simple past 'collected' breaks the third-conditional frame."
+distractors: []
+explanation: A counterfactual past conditional pairs the past perfect ('had collected') in the
+  'if'-clause with 'would have' + past participle in the main clause; simple past 'collected' breaks
+  the third-conditional frame.

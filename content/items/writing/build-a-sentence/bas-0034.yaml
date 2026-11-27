@@ -6,38 +6,46 @@ cefr: C1
 topic:
   domain: campus
   subject: seminar_deadline
-tags: [bas_indirect_speech]
+tags:
+  - bas_indirect_speech
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Zoe"
-  line: "What did Professor Patel announce about the midterm essay deadline?"
+  name: Zoe
+  line: What did Professor Patel announce about the midterm essay deadline?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "She told us"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - She told us
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "submit"
-  - "that"
-  - "on Monday"
-  - "we could"
-  - "the essays"
-  - "can"
+  - submit
+  - could
+  - Monday
+  - essays
+  - we
+  - the
+  - on
+  - that
 answer:
-  - "that"
-  - "we could"
-  - "submit"
-  - "the essays"
-  - "on Monday"
+  - that
+  - we
+  - could
+  - submit
+  - the
+  - essays
+  - on
+  - Monday
 alternate_answers: []
-distractors:
-  - "can"
-explanation: "Reported speech after a past reporting verb ('told') backshifts 'can' to 'could'."
+distractors: []
+explanation: Reported speech after a past reporting verb ('told') backshifts 'can' to 'could'.

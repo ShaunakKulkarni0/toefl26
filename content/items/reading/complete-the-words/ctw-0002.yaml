@@ -6,23 +6,34 @@ cefr: C1
 topic:
   domain: academic
   subject: archaeology
-tags: [ctw_morphology, ctw_inflection, ctw_coreference, ctw_function_word]
+tags:
+  - ctw_morphology
+  - ctw_inflection
+  - ctw_coreference
+  - ctw_function_word
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Ancient ceramic vessels provide archaeologists with durable clues about prehistoric trade
-  networks across the Mediterranean basin. By [[analyzing|analysing]] microscopic [[mineral]]
-  traces [[embedded]] inside [[the]] fired [[clay]], researchers [[can]] determine [[where]]
-  an [[individual]] jar [[originated]] and [[how]] far its contents traveled. Such chemical
-  fingerprints have revealed that modest coastal settlements exchanged olive oil and salted
-  grain with distant island harbors far earlier than written records once suggested.
+text: Ancient ceramic vessels provide archaeologists with durable clues about prehistoric trade
+  networks across the Mediterranean basin. By [[analyzing|analysing]] microscopic [[mineral]] traces
+  [[embedded]] inside [[the]] fired [[clay]], researchers [[can]] determine [[where]] an
+  [[individual]] jar [[originated]] and [[how]] far its contents traveled. Such chemical
+  fingerprints have revealed that modest coastal settlements exchanged olive oil and salted grain
+  with distant island harbors far earlier than written records once suggested. Ongoing residue
+  analyses continue refining historical maps of maritime exchange routes across ancient port towns
+  and inland settlements.
 gap_tags:
-  0: [ctw_inflection]
-  2: [ctw_morphology]
-  3: [ctw_article_determiner]
-  5: [ctw_function_word]
-  6: [ctw_conjunction_linker]
-  8: [ctw_inflection]
+  "0":
+    - ctw_inflection
+  "2":
+    - ctw_morphology
+  "3":
+    - ctw_article_determiner
+  "5":
+    - ctw_function_word
+  "6":
+    - ctw_conjunction_linker
+  "8":
+    - ctw_inflection

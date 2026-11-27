@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   assembleAutoMock,
+  buildMockPlan,
   type AutoMockDefinition,
   type BlueprintConfig,
   type Difficulty,
+  type FixedMockDefinition,
   type Item,
 } from "@/core";
 
@@ -439,6 +441,29 @@ describe("assembleAutoMock", () => {
     const emptyPool: Item[] = [];
     expect(() => assembleAutoMock(baseAutoDef, blueprint, emptyPool, new Set(), 1)).toThrow(
       /Insufficient reviewed items/,
+    );
+  });
+
+  it("populates resolvedStage2 lower and upper branches for fixed mocks in buildMockPlan", () => {
+    const pool = buildRichPool();
+    const assembled = assembleAutoMock(baseAutoDef, blueprint, pool, new Set(), 42);
+    const fixedMock: FixedMockDefinition = { ...assembled.mock, kind: "fixed" };
+    const itemsById: Record<string, Item> = Object.fromEntries(
+      pool.map((item) => [item.id, item]),
+    );
+
+    const plan = buildMockPlan(fixedMock, itemsById, blueprint);
+    expect(plan.resolvedStage2?.lower.map((i) => i.id)).toEqual(
+      expect.arrayContaining(fixedMock.sections.reading.stage2_lower),
+    );
+    expect(plan.resolvedStage2?.upper.map((i) => i.id)).toEqual(
+      expect.arrayContaining(fixedMock.sections.reading.stage2_upper),
+    );
+    expect(plan.resolvedStage2?.lower).toHaveLength(
+      fixedMock.sections.reading.stage2_lower.length,
+    );
+    expect(plan.resolvedStage2?.upper).toHaveLength(
+      fixedMock.sections.reading.stage2_upper.length,
     );
   });
 });

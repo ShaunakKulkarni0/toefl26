@@ -6,28 +6,43 @@ cefr: C2
 topic:
   domain: academic
   subject: paleoclimatology
-tags: [ctw_spelling_trap, ctw_morphology, ctw_coreference, ctw_preposition]
+tags:
+  - ctw_spelling_trap
+  - ctw_morphology
+  - ctw_coreference
+  - ctw_preposition
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Ancient sediment cores preserve microscopic pollen grains that chronicle vegetation shifts over
-  millennia. Yet [[disentangling]] regional [[aridification]] from [[anthropogenic]] land
+text: Ancient sediment cores preserve microscopic pollen grains that chronicle vegetation shifts
+  over millennia. Yet [[disentangling]] regional [[aridification]] from [[anthropogenic]] land
   [[clearance]] requires [[rigorous]] calibration [[against]] independent [[isotopic]] proxies
   [[lest]] researchers [[misattribute]] natural [[oscillations]] to early agricultural expansion.
   Consequently, paleoecologists regularly combine charcoal stratigraphies with ancient lake-level
   reconstructions before proposing definitive ecological causes for prehistoric forest contraction
-  across large continental drainage basins.
+  across large continental drainage basins. Multi-proxy syntheses thus curb circular reasoning when
+  scholars evaluate early human impacts against abrupt postglacial climatic fluctuations across
+  continents.
 gap_tags:
-  0: [ctw_morphology]
-  1: [ctw_morphology]
-  2: [ctw_content_word]
-  3: [ctw_spelling_trap]
-  4: [ctw_content_word]
-  5: [ctw_preposition]
-  6: [ctw_content_word]
-  7: [ctw_conjunction_linker]
-  8: [ctw_morphology]
-  9: [ctw_spelling_trap]
+  "0":
+    - ctw_morphology
+  "1":
+    - ctw_morphology
+  "2":
+    - ctw_content_word
+  "3":
+    - ctw_spelling_trap
+  "4":
+    - ctw_content_word
+  "5":
+    - ctw_preposition
+  "6":
+    - ctw_content_word
+  "7":
+    - ctw_conjunction_linker
+  "8":
+    - ctw_morphology
+  "9":
+    - ctw_spelling_trap

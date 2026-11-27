@@ -1733,8 +1733,9 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
             title="Speaking Section"
             description={
               `In this section, you will answer ${interviewTotalQs} interview questions. ` +
-              "Each question appears briefly for you to read, followed by a tone and a " +
-              `${plan.speaking.responseTimeS}-second recording window.`
+              "Each interviewer question is spoken aloud (audio-only, matching the official " +
+              `exam), followed by a tone and a ${plan.speaking.responseTimeS}-second recording ` +
+              "window."
             }
             note={
               "There is no separate preparation timer. Recording begins and advances " +
@@ -1844,9 +1845,9 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           extraHeaderActions={skipSpeakingHeaderAction}
           sectionKey={`${sessionId}:speaking`}
           helpDirections={
-            "Read each question briefly, wait for the tone, and speak until the response timer " +
-            "reaches 00:00:00. Select Skip Speaking & Finish in the header to score completed " +
-            "sections immediately."
+            "Listen to each interviewer question (audio-only), wait for the tone, and speak " +
+            "until the response timer reaches 00:00:00. Select Skip Speaking & Finish in the " +
+            "header to score completed sections immediately."
           }
         >
           <div className="h-full overflow-y-auto">
@@ -1879,6 +1880,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
                 mode="mock"
                 readingWindowConfig={readingWindowConfig}
                 externalIntroHandled={true}
+                audioOnlyPrompt={true}
                 onPhaseChange={handleInterviewPhaseChange}
                 onRecordingComplete={(qN, payload) => void handleRecordingComplete(qN, payload)}
                 onSkipSpeaking={() => setConfirmSkipSpeakingOpen(true)}

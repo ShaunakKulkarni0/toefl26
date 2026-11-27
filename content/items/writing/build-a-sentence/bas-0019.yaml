@@ -6,35 +6,44 @@ cefr: C1
 topic:
   domain: academic
   subject: survey_sampling
-tags: [bas_quantifier]
+tags:
+  - bas_quantifier
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Dr. Rao"
-  line: "Did all forty respondents understand the revised questionnaire items?"
+  name: Dr. Rao
+  line: Did all forty respondents understand the revised questionnaire items?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Almost"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Almost
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "none of"
-  - "every"
-  - "needed"
-  - "clarification"
-  - "the forty participants"
+  - forty
+  - needed
+  - of
+  - clarification
+  - none
+  - the
+  - participants
 answer:
-  - "none of"
-  - "the forty participants"
-  - "needed"
-  - "clarification"
+  - none
+  - of
+  - the
+  - forty
+  - participants
+  - needed
+  - clarification
 alternate_answers: []
-distractors:
-  - "every"
-explanation: "'Almost none of' combines with plural definite noun phrases ('the forty participants'), whereas 'every' cannot directly precede 'the'."
+distractors: []
+explanation: "'Almost none of' combines with plural definite noun phrases ('the forty
+  participants'), whereas 'every' cannot directly precede 'the'."

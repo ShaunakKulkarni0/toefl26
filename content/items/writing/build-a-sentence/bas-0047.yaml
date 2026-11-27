@@ -6,40 +6,50 @@ cefr: C2
 topic:
   domain: academic
   subject: soil_chemistry
-tags: [bas_cleft]
+tags:
+  - bas_cleft
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Omar"
-  line: "Was nitrogen runoff the sole reason lake algae surged?"
+  name: Omar
+  line: Was nitrogen runoff the sole reason lake algae surged?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "It was"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - It was
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "what"
-  - "phosphorus buildup"
-  - "that"
-  - "accelerated"
-  - "in shallow bays"
-  - "the bloom"
-  - "which"
+  - that
+  - phosphorus
+  - the
+  - shallow
+  - bays
+  - accelerated
+  - bloom
+  - buildup
+  - in
 answer:
-  - "phosphorus buildup"
-  - "in shallow bays"
-  - "that"
-  - "accelerated"
-  - "the bloom"
+  - phosphorus
+  - buildup
+  - in
+  - shallow
+  - bays
+  - that
+  - accelerated
+  - the
+  - bloom
 alternate_answers: []
-distractors:
-  - "what"
-  - "which"
-explanation: "Standard It-cleft focus emphasizes a noun phrase with 'It was [NP] that [verb...]', avoiding 'what'."
+distractors: []
+explanation: Standard It-cleft focus emphasizes a noun phrase with 'It was [NP] that [verb...]',
+  avoiding 'what'.

@@ -6,38 +6,47 @@ cefr: C1
 topic:
   domain: campus
   subject: academic_advising
-tags: [bas_gerund_infinitive]
+tags:
+  - bas_gerund_infinitive
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Omar"
-  line: "Did you remind Jordan to sign the internship waiver today?"
+  name: Omar
+  line: Did you remind Jordan to sign the internship waiver today?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "He admitted"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - He admitted
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "the"
-  - "to forget"
-  - "forgetting"
-  - "before noon"
-  - "to submit"
-  - "signed form"
+  - noon
+  - submit
+  - forgetting
+  - to
+  - signed
+  - the
+  - before
+  - form
 answer:
-  - "forgetting"
-  - "to submit"
-  - "the"
-  - "signed form"
-  - "before noon"
+  - forgetting
+  - to
+  - submit
+  - the
+  - signed
+  - form
+  - before
+  - noon
 alternate_answers: []
-distractors:
-  - "to forget"
-explanation: "The verb 'admit' takes a gerund complement ('admitted forgetting'), while 'forget' takes an infinitive ('to submit') for an unfulfilled obligation; 'to forget' is the complement distractor."
+distractors: []
+explanation: The verb 'admit' takes a gerund complement ('admitted forgetting'), while 'forget'
+  takes an infinitive ('to submit') for an unfulfilled obligation.

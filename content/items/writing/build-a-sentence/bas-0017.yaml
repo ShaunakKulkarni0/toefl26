@@ -6,35 +6,41 @@ cefr: B1
 topic:
   domain: campus
   subject: course_supplies
-tags: [bas_quantifier]
+tags:
+  - bas_quantifier
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Sam"
-  line: "Did you get enough lab notebooks for everyone in section B?"
+  name: Sam
+  line: Did you get enough lab notebooks for everyone in section B?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "There are"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - There are
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "much"
-  - "notebooks"
-  - "on the shelf"
-  - "several"
-  - "spare"
+  - shelf
+  - the
+  - notebooks
+  - several
+  - spare
+  - on
 answer:
-  - "several"
-  - "spare"
-  - "notebooks"
-  - "on the shelf"
+  - several
+  - spare
+  - notebooks
+  - on
+  - the
+  - shelf
 alternate_answers: []
-distractors:
-  - "much"
-explanation: "Plural countable nouns like 'notebooks' take count quantifiers such as 'several' or 'many', not 'much'."
+distractors: []
+explanation: Plural countable nouns like 'notebooks' take count quantifiers such as 'several' or
+  'many', not 'much'.

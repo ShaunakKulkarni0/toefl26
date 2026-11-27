@@ -6,38 +6,50 @@ cefr: B2
 topic:
   domain: daily_life
   subject: neighborhood_cafe
-tags: [bas_relative_clause]
+tags:
+  - bas_relative_clause
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Nina"
-  line: "Why did we stop at this bakery instead of the corner cafe?"
+  name: Nina
+  line: Why did we stop at this bakery instead of the corner cafe?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "This is"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - This is
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "which"
-  - "every morning"
-  - "fresh bread"
-  - "where"
-  - "they bake"
-  - "the shop"
+  - every
+  - bread
+  - they
+  - the
+  - shop
+  - bake
+  - morning
+  - where
+  - fresh
 answer:
-  - "the shop"
-  - "where"
-  - "they bake"
-  - "fresh bread"
-  - "every morning"
+  - the
+  - shop
+  - where
+  - they
+  - bake
+  - fresh
+  - bread
+  - every
+  - morning
 alternate_answers: []
-distractors:
-  - "which"
-explanation: "When referring to an action taking place inside a location without a trailing preposition, use 'where' rather than 'which'."
+distractors: []
+explanation: When referring to an action taking place inside a location without a trailing
+  preposition, use 'where' rather than 'which'.

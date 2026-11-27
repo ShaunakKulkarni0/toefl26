@@ -7,6 +7,7 @@ import {
   computeGradeCacheKey,
   computeReadingWindowSec,
   hashStringDeterministic,
+  resolveStage2Items,
   scoreBuildASentence,
   scoreCompleteTheWords,
   scoreMultipleChoiceSet,
@@ -214,9 +215,23 @@ export function computeReportForSession(
   }
 
   const readingPath: ReadingPath = session.readingPath === "upper" ? "upper" : "lower";
-  const stage2Items: ReadingItem[] = plan.resolvedStage2
-    ? (plan.resolvedStage2[readingPath] ?? [])
-    : [];
+  let stage2Items: ReadingItem[] = plan.resolvedStage2?.[readingPath] ?? [];
+  if (stage2Items.length === 0 && session.mockId) {
+    const mockDef = index.mocksById.get(session.mockId);
+    if (mockDef && mockDef.kind === "fixed") {
+      try {
+        const itemsByIdObj: Record<string, Item> = Object.fromEntries(index.itemsById);
+        stage2Items = resolveStage2Items(
+          mockDef,
+          readingPath,
+          itemsByIdObj,
+          index.configs.blueprint ?? undefined,
+        );
+      } catch {
+        stage2Items = [];
+      }
+    }
+  }
 
   const responsesByItem = new Map<string, ResponseRow[]>();
   for (const r of responses) {

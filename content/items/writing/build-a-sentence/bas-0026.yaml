@@ -6,35 +6,41 @@ cefr: B2
 topic:
   domain: campus
   subject: lab_print
-tags: [bas_negation]
+tags:
+  - bas_negation
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Aisha"
-  line: "Can students print color posters at the basement kiosk after midnight?"
+  name: Aisha
+  line: Can students print color posters at the basement kiosk after midnight?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "No, the printer"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - No, the printer
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "anything"
-  - "nothing"
-  - "after"
-  - "ten o'clock"
-  - "doesn't print"
+  - ten
+  - doesn't
+  - after
+  - anything
+  - o'clock
+  - print
 answer:
-  - "doesn't print"
-  - "anything"
-  - "after"
-  - "ten o'clock"
+  - doesn't
+  - print
+  - anything
+  - after
+  - ten
+  - o'clock
 alternate_answers: []
-distractors:
-  - "nothing"
-explanation: "Standard English avoids double negation: pair negative 'doesn't print' with 'anything', not 'nothing'."
+distractors: []
+explanation: "Standard English avoids double negation: pair negative 'doesn't print' with
+  'anything', not 'nothing'."

@@ -25,7 +25,7 @@ questions:
     highlight: null
     options:
       A: "Thick Martian air pressure prevents sunlight from heating surface rocks."
-      B: "Robotic rovers accidentally create dust devils when driving over basalt rock."
+      B: "Thin basalt dust warms the afternoon sky faster than sunlight reaches rocky plains."
       C: "Sun-driven Martian whirlwinds reshape surface dust and unexpectedly clean rover solar panels."
       D: "Engineers avoid landing rovers anywhere near dark basalt plains on Mars."
     answer: C
@@ -41,15 +41,15 @@ questions:
     highlight: null
     options:
       A: "By blowing accumulated red dust off rover solar panels"
-      B: "By pushing stalled rovers out of deep rock craters"
+      B: "By steering robotic rovers around rocky landing zones"
       C: "By cooling overheated rover cameras at noon"
-      D: "By blocking harsh afternoon sunlight from batteries"
+      D: "By lowering wind speeds near robotic camera lenses"
     answer: A
     explanation: "Paragraph 3 states passing dust devils swept thick coats of red dust off solar panels, sharply increasing electrical output."
     distractor_rationale:
-      B: "Dust devils clean solar arrays; they do not push rovers."
+      B: "Engineers study seasonal whirlwind maps for landing selection; whirlwinds do not steer rovers."
       C: "Cooling rover cameras is not mentioned."
-      D: "Solar panels need sunlight rather than shade."
+      D: "Passing whirlwinds raise local winds to lift dust off panels rather than lowering wind speeds."
     tags: [detail]
   - id: q3
     subtype: negative_factual
@@ -91,13 +91,13 @@ questions:
     highlight: null
     options:
       A: "Shadows cool the soil so warm air stops rising strongly."
-      B: "Martian air pressure drops to zero at sunset."
+      B: "Surface winds reverse direction after stripping away bright surface dust."
       C: "Dark basalt rocks absorb too much wind energy."
-      D: "Orbital cameras frighten away thin dust clouds."
+      D: "Exposed basalt prevents fine red soil from hovering in pale air."
     answer: A
     explanation: "Paragraph 1 links formation to sun-warmed soil rising, and paragraph 2 notes whirlwinds fade as afternoon shadows cool the ground."
     distractor_rationale:
-      B: "Air pressure stays low all day rather than dropping to zero at dusk."
+      B: "Nothing suggests surface wind reversal ends dust devils."
       C: "Rocks do not absorb wind energy in that way."
-      D: "Cameras observe tracks remotely from orbit."
+      D: "Dark tracks mark exposed basalt after dust has already lifted."
     tags: [inference]

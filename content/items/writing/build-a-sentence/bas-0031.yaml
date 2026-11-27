@@ -6,38 +6,50 @@ cefr: C2
 topic:
   domain: academic
   subject: lab_calibration
-tags: [bas_causative]
+tags:
+  - bas_causative
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Dr. Ng"
-  line: "Why did the spectrometer give stable readings again today?"
+  name: Dr. Ng
+  line: Why did the spectrometer give stable readings again today?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "We finally"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - We finally
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "calibration specialist"
-  - "our optical sensors"
-  - "a"
-  - "realign"
-  - "got"
-  - "to realign"
+  - calibration
+  - to
+  - realign
+  - sensors
+  - optical
+  - our
+  - specialist
+  - a
+  - got
 answer:
-  - "got"
-  - "a"
-  - "calibration specialist"
-  - "to realign"
-  - "our optical sensors"
+  - got
+  - a
+  - calibration
+  - specialist
+  - to
+  - realign
+  - our
+  - optical
+  - sensors
 alternate_answers: []
-distractors:
-  - "realign"
-explanation: "Active causatives with 'get' require a full to-infinitive after the agent ('got a calibration specialist to realign'), unlike 'have' or 'make'."
+distractors: []
+explanation: Active causatives with 'get' require a full to-infinitive after the agent ('got a
+  calibration specialist to realign'), unlike 'have' or 'make'.

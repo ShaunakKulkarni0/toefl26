@@ -6,40 +6,47 @@ cefr: C2
 topic:
   domain: academic
   subject: policy_evaluation
-tags: [bas_phrasal_prepositional_verb]
+tags:
+  - bas_phrasal_prepositional_verb
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Dr. Patel"
-  line: "Did the council follow through on its pledge to publish audit scores?"
+  name: Dr. Patel
+  line: Did the council follow through on its pledge to publish audit scores?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "They actually"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - They actually
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "earlier assurances"
-  - "fell back"
-  - "on"
-  - "despite"
-  - "went back"
-  - "written promises"
-  - "went through"
+  - earlier
+  - on
+  - went
+  - written
+  - promises
+  - assurances
+  - despite
+  - back
 answer:
-  - "went back"
-  - "on"
-  - "earlier assurances"
-  - "despite"
-  - "written promises"
+  - went
+  - back
+  - on
+  - earlier
+  - assurances
+  - despite
+  - written
+  - promises
 alternate_answers: []
-distractors:
-  - "fell back"
-  - "went through"
-explanation: "'Go back on [assurances/a promise]' is the idiomatic phrasal-prepositional verb meaning break a commitment."
+distractors: []
+explanation: "'Go back on [assurances/a promise]' is the idiomatic phrasal-prepositional verb
+  meaning break a commitment."

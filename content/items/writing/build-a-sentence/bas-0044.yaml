@@ -6,35 +6,50 @@ cefr: C2
 topic:
   domain: academic
   subject: neuroscience_imaging
-tags: [bas_inversion]
+tags:
+  - bas_inversion
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Priya"
-  line: "When did researchers realize those brain scans contained motion noise?"
+  name: Priya
+  line: When did researchers realize those brain scans contained motion noise?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Only after"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Only after
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "did analysts"
-  - "analysts did"
-  - "notice"
-  - "the subtle artifact"
-  - "rerunning the model"
+  - artifact
+  - rerunning
+  - analysts
+  - subtle
+  - the
+  - did
+  - notice
+  - the
+  - model
 answer:
-  - "rerunning the model"
-  - "did analysts"
-  - "notice"
-  - "the subtle artifact"
+  - rerunning
+  - the
+  - model
+  - did
+  - analysts
+  - notice
+  - the
+  - subtle
+  - artifact
 alternate_answers: []
-distractors:
-  - "analysts did"
-explanation: "Fronted 'Only after + phrase' triggers subject-auxiliary inversion in the main clause ('did analysts notice'), never declarative 'analysts did'."
+distractors: []
+explanation: Fronted 'Only after + phrase' triggers subject-auxiliary inversion in the main clause
+  ('did analysts notice'), never declarative 'analysts did'.

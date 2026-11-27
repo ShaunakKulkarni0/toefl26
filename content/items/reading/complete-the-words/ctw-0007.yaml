@@ -6,26 +6,41 @@ cefr: B1
 topic:
   domain: academic
   subject: astronomy_basics
-tags: [ctw_content_word, ctw_function_word, ctw_inflection, ctw_preposition]
+tags:
+  - ctw_content_word
+  - ctw_function_word
+  - ctw_inflection
+  - ctw_preposition
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Every night, clear skies reveal hundreds of bright stars above quiet fields and hills. People
+text: Every night, clear skies reveal hundreds of bright stars above quiet fields and hills. People
   [[often]] group [[distant]] stars [[into]] simple [[patterns]] called [[constellations]] so
   [[travelers]] can [[find]] their [[direction]] after [[sunset]] without [[using]] modern maps.
   Long ago, sailors watched familiar star groups rise in the east to guide wooden boats safely
-  toward distant stone harbors and calm coastal bays long before morning dawn arrived.
+  toward distant stone harbors and calm coastal bays long before morning dawn arrived. Even today,
+  amateur astronomers learn these seasonal star charts to trace planets steadily across clear dark
+  evening skies.
 gap_tags:
-  0: [ctw_function_word]
-  1: [ctw_content_word]
-  2: [ctw_preposition]
-  3: [ctw_inflection]
-  4: [ctw_inflection]
-  5: [ctw_inflection]
-  6: [ctw_content_word]
-  7: [ctw_morphology]
-  8: [ctw_content_word]
-  9: [ctw_inflection]
+  "0":
+    - ctw_function_word
+  "1":
+    - ctw_content_word
+  "2":
+    - ctw_preposition
+  "3":
+    - ctw_inflection
+  "4":
+    - ctw_inflection
+  "5":
+    - ctw_inflection
+  "6":
+    - ctw_content_word
+  "7":
+    - ctw_morphology
+  "8":
+    - ctw_content_word
+  "9":
+    - ctw_inflection

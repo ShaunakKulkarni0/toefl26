@@ -6,35 +6,46 @@ cefr: B1
 topic:
   domain: campus
   subject: shuttle_bus
-tags: [bas_adverb_placement]
+tags:
+  - bas_adverb_placement
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Tessa"
-  line: "Does the campus shuttle arrive at North Gate on schedule?"
+  name: Tessa
+  line: Does the campus shuttle arrive at North Gate on schedule?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Yes, it"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Yes, it
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "right on time"
-  - "usually"
-  - "usual"
-  - "arrives"
-  - "at Gate Four"
+  - arrives
+  - Four
+  - Gate
+  - on
+  - usually
+  - at
+  - right
+  - time
 answer:
-  - "usually"
-  - "arrives"
-  - "at Gate Four"
-  - "right on time"
+  - usually
+  - arrives
+  - at
+  - Gate
+  - Four
+  - right
+  - on
+  - time
 alternate_answers: []
-distractors:
-  - "usual"
-explanation: "Frequency adverbs like 'usually' precede the main simple-present verb ('arrives')."
+distractors: []
+explanation: Frequency adverbs like 'usually' precede the main simple-present verb ('arrives').

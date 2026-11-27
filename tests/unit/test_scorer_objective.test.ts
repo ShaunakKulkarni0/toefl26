@@ -249,4 +249,50 @@ describe("scoreBuildASentence", () => {
       scoreBuildASentence(sampleBasItem, ["he", "didn't say", "when", "it opens", "did it"]),
     ).toBe(0);
   });
+
+  it("scores 0-distractor 7-tile items and preserves legacy multi-word DB compatibility", () => {
+    const wordTileItem: BuildASentenceItem = {
+      ...sampleBasItem,
+      template: ["Not only", "_", "_", "_", "_", "_", ",", "_", "the sensors also drifted."],
+      chunks: ["temperatures", "fluctuate", "but", "did", "baseline", "the"],
+      answer: ["did", "the", "baseline", "temperatures", "fluctuate", "but"],
+      alternate_answers: [],
+      distractors: [],
+    };
+
+    expect(
+      scoreBuildASentence(wordTileItem, [
+        "did",
+        "the",
+        "baseline",
+        "temperatures",
+        "fluctuate",
+        "but",
+      ]),
+    ).toBe(1);
+    expect(
+      scoreBuildASentence(wordTileItem, [
+        "the",
+        "did",
+        "baseline",
+        "temperatures",
+        "fluctuate",
+        "but",
+      ]),
+    ).toBe(0);
+    // Legacy 4-chunk saved response with multi-word chunks still validates cleanly
+    expect(
+      scoreBuildASentence(
+        {
+          ...sampleBasItem,
+          template: ["Could you tell me", "_", "_", "_", "_", "_", "_", "."],
+          chunks: ["posted", "be", "the", "when", "schedule", "will"],
+          answer: ["when", "the", "schedule", "will", "be", "posted"],
+          alternate_answers: [],
+          distractors: [],
+        },
+        ["when", "the schedule", "will be", "posted"],
+      ),
+    ).toBe(1);
+  });
 });

@@ -7,6 +7,6 @@ constraints:
   avoid_recently_seen_days: 14
   topic_diversity: true
   difficulty_targets:
-    router: [2, 3, 4]
+    router: [3, 4]
     stage2_lower: [1, 2, 3]
     stage2_upper: [4, 5]

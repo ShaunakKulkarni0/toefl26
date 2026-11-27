@@ -6,35 +6,40 @@ cefr: B2
 topic:
   domain: daily_life
   subject: conference_snacks
-tags: [bas_quantifier]
+tags:
+  - bas_quantifier
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Rachel"
-  line: "How much coffee is left in the reception urn?"
+  name: Rachel
+  line: How much coffee is left in the reception urn?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "There is"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - There
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "only"
-  - "left"
-  - "a little"
-  - "coffee"
-  - "a few"
+  - little
+  - coffee
+  - left
+  - is
+  - a
+  - only
 answer:
-  - "only"
-  - "a little"
-  - "coffee"
-  - "left"
+  - is
+  - only
+  - a
+  - little
+  - coffee
+  - left
 alternate_answers: []
-distractors:
-  - "a few"
-explanation: "Uncountable nouns such as 'coffee' require 'a little' rather than plural 'a few'."
+distractors: []
+explanation: Uncountable nouns such as 'coffee' require 'a little' rather than plural 'a few'.

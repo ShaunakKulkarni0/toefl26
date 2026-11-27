@@ -8,6 +8,7 @@ import { POST as attemptPost } from "@/app/api/practice/attempt/route";
 import { GET, POST } from "@/app/api/practice/items/route";
 import { PATCH as sessionPatch } from "@/app/api/sessions/[id]/route";
 import { POST as sessionsPost } from "@/app/api/sessions/route";
+import { computeReportForSession } from "@/app/api/_shared";
 import {
   ALL_KNOWN_SKILL_TAGS,
   ERROR_TAXONOMY,
@@ -20,7 +21,9 @@ import {
   type ReadingItem,
   type TaskType,
 } from "@/core";
+import { loadServerContent } from "@/server/content/content_service";
 import { closeDb } from "@/server/db/db_client";
+import { getRepository } from "@/server/db/db_repository";
 import { getGraderModeStatus } from "@/server/grader/grader_factory";
 
 interface TaskTypeProgress {
@@ -383,6 +386,10 @@ describe("mock session skip speaking completion", () => {
     };
     expect(completed.ok).toBe(true);
     expect(completed.session.status).toBe("completed");
+    expect(completed.report.reading?.router.scoredTotal).toBe(30);
+    expect(completed.report.reading?.stage2.scoredTotal).toBe(20);
+    expect(completed.report.reading?.totals.scoredTotal).toBe(50);
+    expect(completed.report.reading?.stage2.scoredCorrect).toBe(20);
     expect(completed.report.reading?.band).toBeGreaterThanOrEqual(1);
     expect(completed.report.reading?.band).toBeLessThanOrEqual(6);
     expect(completed.report.writing?.band).toBeGreaterThanOrEqual(1);
@@ -391,6 +398,27 @@ describe("mock session skip speaking completion", () => {
     expect(completed.report.overall.band).toBeGreaterThanOrEqual(1);
     expect(completed.report.overall.isPartial).toBe(true);
     expect(completed.report.overall.availableSections).toEqual(["reading", "writing"]);
+
+    // Legacy fixed-mock fallback: strip resolvedStage2 from session JSON and verify Stage 2 still scores
+    const repo = getRepository();
+    const { index } = loadServerContent();
+    const savedSession = repo.getSession(created.sessionId)!;
+    const strippedPlan = JSON.parse(savedSession.resolvedMockJson ?? "{}") as Record<
+      string,
+      unknown
+    >;
+    delete strippedPlan.resolvedStage2;
+    const legacySession = { ...savedSession, resolvedMockJson: JSON.stringify(strippedPlan) };
+    const legacyReport = computeReportForSession(
+      legacySession,
+      repo.listResponsesBySession(created.sessionId),
+      repo.listGradesBySession(created.sessionId),
+      index,
+    );
+    expect(legacyReport?.reading?.router.scoredTotal).toBe(30);
+    expect(legacyReport?.reading?.stage2.scoredTotal).toBe(20);
+    expect(legacyReport?.reading?.totals.scoredTotal).toBe(50);
+    expect(legacyReport?.reading?.stage2.scoredCorrect).toBe(20);
   });
 });
 

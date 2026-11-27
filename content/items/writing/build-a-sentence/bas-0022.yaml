@@ -6,38 +6,50 @@ cefr: C1
 topic:
   domain: daily_life
   subject: battery_longevity
-tags: [bas_comparative]
+tags:
+  - bas_comparative
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Victor"
-  line: "How does the new tablet battery compare with last year's model?"
+  name: Victor
+  line: How does the new tablet battery compare with last year's model?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Under heavy load,"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Under heavy load, the new battery
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "than"
-  - "lasts"
-  - "the new battery"
-  - "the older cell"
-  - "almost twice"
-  - "as long as"
+  - long
+  - the
+  - twice
+  - older
+  - as
+  - cell
+  - almost
+  - lasts
+  - as
 answer:
-  - "the new battery"
-  - "lasts"
-  - "almost twice"
-  - "as long as"
-  - "the older cell"
+  - lasts
+  - almost
+  - twice
+  - as
+  - long
+  - as
+  - the
+  - older
+  - cell
 alternate_answers: []
-distractors:
-  - "than"
-explanation: "Multiplier comparisons follow the structure 'twice as + adverb/adjective + as', rather than using 'than'."
+distractors: []
+explanation: Multiplier comparisons follow the structure 'twice as + adverb/adjective + as', rather
+  than using 'than'.

@@ -6,26 +6,40 @@ cefr: B1
 topic:
   domain: academic
   subject: fresh_water
-tags: [ctw_content_word, ctw_function_word, ctw_inflection, ctw_preposition]
+tags:
+  - ctw_content_word
+  - ctw_function_word
+  - ctw_inflection
+  - ctw_preposition
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Rivers carry fresh water from high mountain valleys down to farms and coastal towns. Along
-  [[the]] rocky [[banks]], small [[fish]] swim [[between]] smooth [[stones]] while [[birds]]
-  search [[near]] shallow [[pools]] for [[insects]] and [[tiny]] seeds. People have built bridges
-  and water wheels beside flowing streams for hundreds of years to mill grain, irrigate fields,
-  and support quiet daily village life across changing seasons.
+text: Rivers carry fresh water from high mountain valleys down to farms and coastal towns. Along
+  [[the]] rocky [[banks]], small [[fish]] swim [[between]] smooth [[stones]] while [[birds]] search
+  [[near]] shallow [[pools]] for [[insects]] and [[tiny]] seeds. People have built bridges and water
+  wheels beside flowing streams for hundreds of years to mill grain, irrigate fields, and support
+  quiet daily village life across changing seasons. Healthy riverside meadows also filter rainwater
+  slowly before clean mountain currents reach lakes and calm ocean bays.
 gap_tags:
-  0: [ctw_article_determiner]
-  1: [ctw_content_word]
-  2: [ctw_content_word]
-  3: [ctw_preposition]
-  4: [ctw_inflection]
-  5: [ctw_inflection]
-  6: [ctw_preposition]
-  7: [ctw_inflection]
-  8: [ctw_inflection]
-  9: [ctw_content_word]
+  "0":
+    - ctw_article_determiner
+  "1":
+    - ctw_content_word
+  "2":
+    - ctw_content_word
+  "3":
+    - ctw_preposition
+  "4":
+    - ctw_inflection
+  "5":
+    - ctw_inflection
+  "6":
+    - ctw_preposition
+  "7":
+    - ctw_inflection
+  "8":
+    - ctw_inflection
+  "9":
+    - ctw_content_word

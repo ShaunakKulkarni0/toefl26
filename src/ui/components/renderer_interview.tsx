@@ -9,6 +9,7 @@ import {
   FileText,
   RotateCcw,
   Square,
+  Volume2,
 } from "lucide-react";
 import { computeReadingWindowSec, type InterviewItem } from "@/core";
 import { EXAM_LAYOUT_CONFIG } from "@/ui/exam/layout_config";
@@ -23,6 +24,7 @@ export interface InterviewRendererProps {
   mode: "mock" | "practice";
   readingWindowConfig?: { min_s: number; max_s: number; words_per_second: number };
   externalIntroHandled?: boolean;
+  audioOnlyPrompt?: boolean;
   hideQuestionWhileRecording?: boolean;
   readingWindowOverrideSec?: number | null;
   onPhaseChange?: (info: {
@@ -98,6 +100,7 @@ export function InterviewRenderer({
   mode,
   readingWindowConfig = DEFAULT_READING_WINDOW,
   externalIntroHandled = false,
+  audioOnlyPrompt = false,
   hideQuestionWhileRecording: hideQuestionProp,
   readingWindowOverrideSec = null,
   onPhaseChange,
@@ -110,6 +113,8 @@ export function InterviewRenderer({
   const [recordingLeftSec, setRecordingLeftSec] = useState(item.response_time_s);
   const [rmsLevel, setRmsLevel] = useState(0);
   const [localHideQuestion, setLocalHideQuestion] = useState(false);
+  const [revealTextFallback, setRevealTextFallback] = useState(false);
+  const [ttsFailed, setTtsFailed] = useState(false);
   const [showTranscriptPanel, setShowTranscriptPanel] = useState(false);
   const [transcriptText, setTranscriptText] = useState("");
   const [micError, setMicError] = useState("");
@@ -121,10 +126,13 @@ export function InterviewRenderer({
   const mountedRef = useRef(true);
   const readingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const readingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ttsStartCheckTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafIdRef = useRef<number | null>(null);
+  const promptTransitionedRef = useRef(false);
+  const ttsStartedRef = useRef(false);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const analyserCtxRef = useRef<AudioContext | null>(null);
@@ -141,7 +149,18 @@ export function InterviewRenderer({
   const isHideControlled = hideQuestionProp !== undefined;
   const hideQuestionWhileRecording = isHideControlled ? hideQuestionProp : localHideQuestion;
 
+  const cancelSpeechSynthesis = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore speech synthesis cancellation errors in constrained browsers.
+      }
+    }
+  }, []);
+
   const clearAllTimers = useCallback(() => {
+    cancelSpeechSynthesis();
     if (readingIntervalRef.current !== null) {
       clearInterval(readingIntervalRef.current);
       readingIntervalRef.current = null;
@@ -149,6 +168,10 @@ export function InterviewRenderer({
     if (readingTimeoutRef.current !== null) {
       clearTimeout(readingTimeoutRef.current);
       readingTimeoutRef.current = null;
+    }
+    if (ttsStartCheckTimeoutRef.current !== null) {
+      clearTimeout(ttsStartCheckTimeoutRef.current);
+      ttsStartCheckTimeoutRef.current = null;
     }
     if (recordingIntervalRef.current !== null) {
       clearInterval(recordingIntervalRef.current);
@@ -166,7 +189,7 @@ export function InterviewRenderer({
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
     }
-  }, []);
+  }, [cancelSpeechSynthesis]);
 
   const releaseCaptureResources = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
@@ -511,9 +534,13 @@ export function InterviewRenderer({
       setQuestionIndex(qIdx);
       setMicError("");
       setMockMicModalOpen(false);
+      setRevealTextFallback(false);
+      setTtsFailed(false);
       setTranscriptText("");
       setShowTranscriptPanel(false);
       setLiveAnnouncement("");
+      promptTransitionedRef.current = false;
+      ttsStartedRef.current = false;
 
       const baseSec =
         readingWindowOverrideSec !== null && Number.isFinite(readingWindowOverrideSec)
@@ -525,6 +552,113 @@ export function InterviewRenderer({
       setReadingProgressPct(100);
       setPhase("reading");
 
+      const finishPromptAndRecord = () => {
+        if (promptTransitionedRef.current || !mountedRef.current) {
+          return;
+        }
+        promptTransitionedRef.current = true;
+        clearAllTimers();
+        setReadingProgressPct(0);
+        playCueBeep();
+        void beginRecordingForQuestion(qIdx);
+      };
+
+      const canSpeak =
+        audioOnlyPrompt &&
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window &&
+        typeof SpeechSynthesisUtterance !== "undefined";
+
+      if (canSpeak) {
+        const estimatedMs = Math.max(
+          2500,
+          Math.round(computeReadingWindowSec(q.text, readingWindowConfig) * 1000),
+        );
+        const safetyMaxMs = Math.max(estimatedMs + 6000, 15000);
+
+        readingIntervalRef.current = setInterval(() => {
+          if (!mountedRef.current) {
+            return;
+          }
+          const elapsedMs = Date.now() - startedAt;
+          const pct = Math.max(5, Math.min(100, ((estimatedMs - elapsedMs) / estimatedMs) * 100));
+          setReadingProgressPct(pct);
+        }, 50);
+
+        const utterance = new SpeechSynthesisUtterance(q.text);
+        utterance.lang = "en-US";
+        utterance.rate = 0.96;
+
+        try {
+          const voices = window.speechSynthesis.getVoices();
+          const preferredVoice =
+            voices.find((v) => v.lang.toLowerCase() === "en-us") ??
+            voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+          if (preferredVoice) {
+            utterance.voice = preferredVoice;
+          }
+        } catch {
+          // Ignore voice selection errors cleanly.
+        }
+
+        utterance.onstart = () => {
+          ttsStartedRef.current = true;
+        };
+        utterance.onend = () => {
+          finishPromptAndRecord();
+        };
+        utterance.onerror = () => {
+          if (!mountedRef.current || promptTransitionedRef.current) {
+            return;
+          }
+          setTtsFailed(true);
+          if (readingTimeoutRef.current !== null) {
+            clearTimeout(readingTimeoutRef.current);
+          }
+          readingTimeoutRef.current = setTimeout(() => {
+            finishPromptAndRecord();
+          }, windowMs);
+        };
+
+        ttsStartCheckTimeoutRef.current = setTimeout(() => {
+          ttsStartCheckTimeoutRef.current = null;
+          if (!mountedRef.current || promptTransitionedRef.current) {
+            return;
+          }
+          if (!ttsStartedRef.current && !window.speechSynthesis.speaking) {
+            setTtsFailed(true);
+            if (readingTimeoutRef.current !== null) {
+              clearTimeout(readingTimeoutRef.current);
+            }
+            readingTimeoutRef.current = setTimeout(() => {
+              finishPromptAndRecord();
+            }, windowMs);
+          }
+        }, 1800);
+
+        readingTimeoutRef.current = setTimeout(() => {
+          finishPromptAndRecord();
+        }, safetyMaxMs);
+
+        try {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        } catch {
+          setTtsFailed(true);
+          if (readingTimeoutRef.current !== null) {
+            clearTimeout(readingTimeoutRef.current);
+          }
+          readingTimeoutRef.current = setTimeout(() => {
+            finishPromptAndRecord();
+          }, windowMs);
+        }
+        return;
+      }
+
+      if (audioOnlyPrompt) {
+        setTtsFailed(true);
+      }
+
       readingIntervalRef.current = setInterval(() => {
         if (!mountedRef.current) {
           return;
@@ -535,20 +669,11 @@ export function InterviewRenderer({
       }, 50);
 
       readingTimeoutRef.current = setTimeout(() => {
-        if (readingIntervalRef.current !== null) {
-          clearInterval(readingIntervalRef.current);
-          readingIntervalRef.current = null;
-        }
-        readingTimeoutRef.current = null;
-        if (!mountedRef.current) {
-          return;
-        }
-        setReadingProgressPct(0);
-        playCueBeep();
-        void beginRecordingForQuestion(qIdx);
+        finishPromptAndRecord();
       }, windowMs);
     },
     [
+      audioOnlyPrompt,
       beginRecordingForQuestion,
       clearAllTimers,
       item.questions,
@@ -571,6 +696,8 @@ export function InterviewRenderer({
     setRmsLevel(0);
     setMicError("");
     setMockMicModalOpen(false);
+    setRevealTextFallback(false);
+    setTtsFailed(false);
     setLiveAnnouncement("");
     setTranscriptText("");
     setShowTranscriptPanel(false);
@@ -659,6 +786,11 @@ export function InterviewRenderer({
   const meterPercent = Math.min(100, Math.round(rmsLevel * 180));
   const shouldHideQuestion =
     mode === "practice" && phase === "recording" && hideQuestionWhileRecording;
+  const hideAudioOnlyText =
+    audioOnlyPrompt &&
+    (phase === "reading" || phase === "recording") &&
+    !revealTextFallback &&
+    !ttsFailed;
 
   const focusRingCls =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A5F] " +
@@ -842,22 +974,54 @@ export function InterviewRenderer({
               "bg-[var(--bg-surface)] p-4",
             ].join(" ")}
           >
-            <p
-              className={[
-                "mb-1 text-xs font-semibold uppercase tracking-wide",
-                "text-[var(--text-secondary)]",
-              ].join(" ")}
-            >
-              Question {currentQuestion.n}
-            </p>
-            {shouldHideQuestion ? (
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <p
+                className={[
+                  "text-xs font-semibold uppercase tracking-wide",
+                  "text-[var(--text-secondary)]",
+                ].join(" ")}
+              >
+                Question {currentQuestion.n}
+              </p>
+              {hideAudioOnlyText ? (
+                <button
+                  type="button"
+                  onClick={() => setRevealTextFallback(true)}
+                  className={[
+                    "rounded-[3px] border border-[var(--exam-panel-border)] bg-[var(--bg-canvas)]",
+                    "px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]",
+                    "hover:text-[var(--text-primary)]",
+                    focusRingCls,
+                  ].join(" ")}
+                >
+                  Show text (audio unavailable)
+                </button>
+              ) : null}
+            </div>
+            {hideAudioOnlyText ? (
+              <div className="flex items-center gap-2.5 py-1 text-sm text-[var(--text-secondary)]">
+                <Volume2 className="h-4 w-4 shrink-0 text-[#1F3A5F]" aria-hidden="true" />
+                <span>
+                  {phase === "reading"
+                    ? "Listen to the interviewer\u2019s question\u2026"
+                    : "Respond to the interviewer\u2019s question (audio-only prompt)."}
+                </span>
+              </div>
+            ) : shouldHideQuestion ? (
               <p className="text-sm italic text-[var(--text-secondary)]">
                 Question hidden while recording.
               </p>
             ) : (
-              <p className="text-base leading-relaxed text-[var(--text-primary)]">
-                {currentQuestion.text}
-              </p>
+              <div className="space-y-1.5">
+                {audioOnlyPrompt && ttsFailed ? (
+                  <p className="text-xs italic text-[var(--text-secondary)]">
+                    Audio playback unavailable — showing question text.
+                  </p>
+                ) : null}
+                <p className="text-base leading-relaxed text-[var(--text-primary)]">
+                  {currentQuestion.text}
+                </p>
+              </div>
             )}
           </div>
         )}
@@ -875,15 +1039,17 @@ export function InterviewRenderer({
             <div className="flex h-full flex-col justify-between">
               <div>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">
-                  Read the question
+                  {hideAudioOnlyText ? "Listen to the question" : "Read the question"}
                 </p>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  Recording begins automatically after the tone.
+                  {hideAudioOnlyText
+                    ? "Recording begins automatically after the interviewer finishes and the tone sounds."
+                    : "Recording begins automatically after the tone."}
                 </p>
               </div>
               <div
                 role="progressbar"
-                aria-label="Reading window"
+                aria-label={hideAudioOnlyText ? "Listening window" : "Reading window"}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(readingProgressPct)}

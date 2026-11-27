@@ -208,12 +208,12 @@ export const BuildASentenceItemSchema = z
       .describe("Optional alternative valid slot orderings using the same answer chunk multiset."),
     distractors: z
       .array(z.string().min(1))
-      .min(1)
-      .describe("Distractor chunks included in `chunks` (1 in exam default, up to 2 at diff 5)."),
+      .min(0)
+      .describe("Optional unused distractor chunks in `chunks` (0 for authentic 2026 TOEFL iBT)."),
     explanation: z
       .string()
       .min(1)
-      .describe("Concise grammatical explanation of the correct structure and distractor trap."),
+      .describe("Concise grammatical explanation of the target sentence structure."),
   })
   .strict()
   .describe("Writing Build a Sentence item.");

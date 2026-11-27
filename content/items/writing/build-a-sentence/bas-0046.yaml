@@ -6,38 +6,44 @@ cefr: C1
 topic:
   domain: campus
   subject: thesis_methodology
-tags: [bas_cleft]
+tags:
+  - bas_cleft
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Claire"
-  line: "Did the sample size undermine the team's sociology study?"
+  name: Claire
+  line: Did the sample size undermine the team's sociology study?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "What"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - What
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "uneven follow-up"
-  - "weakened"
-  - "was"
-  - "that"
-  - "the study"
-  - "most"
+  - most
+  - study
+  - the
+  - weakened
+  - uneven
+  - follow-up
+  - was
 answer:
-  - "weakened"
-  - "the study"
-  - "most"
-  - "was"
-  - "uneven follow-up"
+  - weakened
+  - the
+  - study
+  - most
+  - was
+  - uneven
+  - follow-up
 alternate_answers: []
-distractors:
-  - "that"
-explanation: "Wh-cleft ('pseudo-cleft') sentences follow 'What + predicate + is/was + focused element', without inserting 'that' after 'what'."
+distractors: []
+explanation: Wh-cleft ('pseudo-cleft') sentences follow 'What + predicate + is/was + focused
+  element', without inserting 'that' after 'what'.

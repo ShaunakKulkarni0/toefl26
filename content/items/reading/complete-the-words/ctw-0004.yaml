@@ -6,22 +6,32 @@ cefr: C2
 topic:
   domain: academic
   subject: cognitive_neuroscience
-tags: [ctw_spelling_trap, ctw_morphology, ctw_coreference, ctw_function_word]
+tags:
+  - ctw_spelling_trap
+  - ctw_morphology
+  - ctw_coreference
+  - ctw_function_word
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Human memory rarely functions as an exact video recording of past experience. Instead,
+text: Human memory rarely functions as an exact video recording of past experience. Instead,
   [[episodic]] recall [[entails]] an [[active]] reconstruction [[in]] which [[the]] brain
   [[assembles]] dispersed [[sensory]] fragments [[into]] one [[coherent]] mental [[narrative]].
   Because this reconstructive mechanism remains highly malleable, subtle post-event cues can
   silently modify an eyewitness account, fostering unwarranted confidence in vivid details that
-  never actually occurred during the original event.
+  never actually occurred during the original event. Consequently, courtroom procedures increasingly
+  favor early recorded interviews before repeated questioning can gradually reshape delicate witness
+  recollections.
 gap_tags:
-  0: [ctw_morphology]
-  1: [ctw_collocation]
-  3: [ctw_preposition]
-  5: [ctw_spelling_trap]
-  8: [ctw_spelling_trap]
+  "0":
+    - ctw_morphology
+  "1":
+    - ctw_collocation
+  "3":
+    - ctw_preposition
+  "5":
+    - ctw_spelling_trap
+  "8":
+    - ctw_spelling_trap

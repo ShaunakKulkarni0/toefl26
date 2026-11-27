@@ -534,13 +534,13 @@ function validateBuildASentence(
     }
   });
 
-  if (item.distractors.length !== 1 && !(item.difficulty === 5 && item.distractors.length === 2)) {
+  if (item.distractors.length > 2 || (item.distractors.length === 2 && item.difficulty < 5)) {
     issues.push({
       severity: "warning",
       file: filePath,
       line: resolveYamlPathLine(doc, lineCounter, ["distractors"]),
       code: "bas_distractor_count",
-      message: `Expected 1 distractor (or 2 at difficulty 5), found ${item.distractors.length}.`,
+      message: `Expected 0 distractors (authentic 2026 format) or 1 legacy distractor, found ${item.distractors.length}.`,
     });
   }
 }

@@ -6,35 +6,41 @@ cefr: C1
 topic:
   domain: academic
   subject: urban_tree_canopy
-tags: [bas_reduced_relative]
+tags:
+  - bas_reduced_relative
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Tariq"
-  line: "Which street data did the urban heat mapping report cite?"
+  name: Tariq
+  line: Which street data did the urban heat mapping report cite?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "It analyzed"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - It analyzed
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "across"
-  - "collected"
-  - "collecting"
-  - "sensor readings"
-  - "twelve districts"
+  - districts
+  - across
+  - readings
+  - sensor
+  - twelve
+  - collected
 answer:
-  - "sensor readings"
-  - "collected"
-  - "across"
-  - "twelve districts"
+  - sensor
+  - readings
+  - collected
+  - across
+  - twelve
+  - districts
 alternate_answers: []
-distractors:
-  - "collecting"
-explanation: "Passive reduced relative clauses use a past participle ('collected') after the noun phrase because readings are collected rather than doing the collecting."
+distractors: []
+explanation: Passive reduced relative clauses use a past participle ('collected') after the noun
+  phrase because readings are collected rather than doing the collecting.

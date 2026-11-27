@@ -49,15 +49,15 @@ questions:
     highlight: null
     options:
       A: "Clearing all mature root systems speeds up sterile seedling growth."
-      B: "Nursery seedlings should be watered with carbohydrate solutions."
-      C: "Selective logging eliminates pathogenic bacteria from hyphal paths."
+      B: "Selective logging should prioritize sterile nursery seedlings over soil preservation."
+      C: "Pathogenic bacteria only infect saplings grown in phosphorus-rich soil."
       D: "Maintaining intact native fungal biodiversity supports regrowth better than sterile replanting alone."
     answer: D
     explanation: "Paragraph 3 states that preserving diverse soil fungal communities during selective logging appears more decisive for regeneration than simply planting sterile nursery seedlings."
     distractor_rationale:
       A: "Clearing intact roots removes the beneficial native fungal diversity."
-      B: "Fungi obtain sugars directly via root symbiosis, not watering."
-      C: "Paragraph 2 says bacteria can travel along shared hyphae; logging does not erase them."
+      B: "Paragraph 3 argues preserving native soil fungi beats simply planting sterile seedlings."
+      C: "Paragraph 2 mentions pathogenic bacteria moving via shared hyphae under phosphorus limitation, not restricting them to rich soil."
     tags: [inference]
   - id: q3
     subtype: vocabulary_in_context
@@ -102,7 +102,7 @@ questions:
     options:
       A: "To compare forestry timber prices against fertilizer budgets"
       B: "To prove that fungal genotypes lack measurable genetic variation"
-      C: "To argue that mature trees deliberately charge saplings cash rent"
+      C: "To suggest mature canopy trees support shaded seedlings regardless of fungal returns"
       D: "To describe an analytical framework explaining conditional fungal resource trading"
     answer: D
     explanation: "After showing fungi allocate minerals based on host sugar returns, 'market-based biological models' names the theoretical lens ecologists use to model these asymmetric trade-offs."

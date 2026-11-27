@@ -6,35 +6,44 @@ cefr: C1
 topic:
   domain: daily_life
   subject: client_feedback
-tags: [bas_embedded_question]
+tags:
+  - bas_embedded_question
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Sonia"
-  line: "Why did our regional partner pause the warehouse expansion?"
+  name: Sonia
+  line: Why did our regional partner pause the warehouse expansion?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "No one seems sure"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - No one seems sure
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "did"
-  - "why"
-  - "postponed"
-  - "the expansion"
-  - "the regional director"
+  - director
+  - the
+  - expansion
+  - postponed
+  - regional
+  - why
+  - the
 answer:
-  - "why"
-  - "the regional director"
-  - "postponed"
-  - "the expansion"
+  - why
+  - the
+  - regional
+  - director
+  - postponed
+  - the
+  - expansion
 alternate_answers: []
-distractors:
-  - "did"
-explanation: "Inside an embedded 'why' clause following 'No one seems sure', use declarative past verb order without inserting auxiliary 'did'."
+distractors: []
+explanation: Inside an embedded 'why' clause following 'No one seems sure', use declarative past
+  verb order without inserting auxiliary 'did'.

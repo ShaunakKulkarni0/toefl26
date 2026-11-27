@@ -27,13 +27,13 @@ questions:
       A: "How underground fungal networks link forest trees and transfer nutrients and carbon"
       B: "Why parasitic fungi destroy the root systems of mature canopy trees"
       C: "How heavy logging equipment improves mineral absorption in replanted clear-cuts"
-      D: "Why temperate forests receive less sunlight than tropical rainforests"
+      D: "Why fungal filaments require direct sunlight to synthesize tree sugars"
     answer: A
     explanation: "The passage describes how mycorrhizal fungi partner with tree roots, connect multiple neighboring trees, and transfer supplemental carbon to shaded seedlings."
     distractor_rationale:
       B: "Paragraph 1 explicitly notes that most forest fungi form mutually beneficial partnerships rather than acting as parasites."
       C: "Paragraph 3 explains that heavy logging equipment can sever fungal filaments and slow seedling growth."
-      D: "Tropical rainforests are never mentioned in the passage."
+      D: "Trees produce sugars via photosynthesis in sunlit leaves, while subterranean fungi extract soil minerals."
     tags: [main_idea]
   - id: q2
     subtype: vocabulary_in_context
@@ -59,15 +59,15 @@ questions:
     highlight: null
     options:
       A: "They generate sugars directly inside dark soil layers."
-      B: "They replace the tree's leaves during winter months."
-      C: "They dissolve solid bedrock faster than rainwater."
+      B: "They convert phosphorus directly into energy-rich sugars inside the roots."
+      C: "They block neighboring roots from drawing moisture out of shared soil."
       D: "They are narrow enough to reach into tiny soil pores."
     answer: D
     explanation: "Paragraph 1 states that fungal threads are far thinner than tree roots, allowing them to penetrate tiny soil pores to extract water, phosphorus, and nitrogen."
     distractor_rationale:
       A: "Trees produce sugars in sunlit leaves via photosynthesis, not fungi in the soil."
-      B: "Winter months and leaf replacement are not mentioned."
-      C: "Bedrock dissolution is not discussed in paragraph 1."
+      B: "Fungi absorb phosphorus from soil and receive sugars from trees rather than converting minerals into sugar."
+      C: "Fungi extract water and minerals from tiny pores and connect trees rather than blocking root water uptake."
     tags: [detail]
   - id: q4
     subtype: negative_factual
@@ -93,11 +93,11 @@ questions:
       A: "A single fungal colony can connect several neighboring trees rather than just one."
       B: "Individual trees store all their photosynthetic sugars exclusively in their upper leaves."
       C: "Fungal partners stop supplying phosphorus once a tree reaches canopy height."
-      D: "Chemical compounds only move underground during severe droughts."
+      D: "Carbon compounds move strictly from shaded seedlings back into mature roots."
     answer: A
     explanation: "Botanists previously assumed the exchange happened strictly between one tree and its immediate fungal partner, until isotope tracing showed single colonies link multiple neighboring trees."
     distractor_rationale:
       B: "Trees transfer sugars downward to fungi and neighboring plants, not strictly storing them in leaves."
       C: "No halt in phosphorus supply at canopy height is mentioned."
-      D: "Droughts are never mentioned in the passage."
+      D: "Paragraph 3 notes supplemental carbon transfers toward shaded saplings rather than flowing strictly the opposite way."
     tags: [inference]

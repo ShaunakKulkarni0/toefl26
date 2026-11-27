@@ -6,38 +6,41 @@ cefr: C1
 topic:
   domain: daily_life
   subject: workplace
-tags: [bas_phrasal_prepositional_verb]
+tags:
+  - bas_phrasal_prepositional_verb
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Priya"
-  line: "Are you still planning to tolerate those late software deployments?"
+  name: Priya
+  line: Are you still planning to tolerate those late software deployments?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Honestly, I can no longer"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Honestly, I can no longer
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "with"
-  - "such frequent"
-  - "put"
-  - "for"
-  - "outages"
-  - "up"
+  - with
+  - such
+  - frequent
+  - up
+  - put
+  - outages
 answer:
-  - "put"
-  - "up"
-  - "with"
-  - "such frequent"
-  - "outages"
+  - put
+  - up
+  - with
+  - such
+  - frequent
+  - outages
 alternate_answers: []
-distractors:
-  - "for"
-explanation: "The three-word phrasal-prepositional verb 'put up with' means tolerate; substituting 'for' alters the idiom into 'put up for', which has a different meaning."
+distractors: []
+explanation: The three-word phrasal-prepositional verb 'put up with' means tolerate; substituting
+  'for' alters the idiom into 'put up for', which has a different meaning.

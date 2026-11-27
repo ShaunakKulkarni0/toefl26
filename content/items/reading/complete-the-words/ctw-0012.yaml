@@ -6,27 +6,42 @@ cefr: C1
 topic:
   domain: academic
   subject: behavioral_sleep
-tags: [ctw_morphology, ctw_coreference, ctw_function_word, ctw_collocation]
+tags:
+  - ctw_morphology
+  - ctw_coreference
+  - ctw_function_word
+  - ctw_collocation
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 title: null
-text: >
-  Circadian rhythms coordinate hormone secretion and core body temperature across roughly
-  twenty-four hours. When [[artificial]] evening [[illumination]] suppresses [[melatonin]]
-  release, [[biological]] clocks [[drift]] later, [[making]] early [[morning]] alertness
-  [[notably]] harder [[to]] sustain. Controlled [[laboratory]] trials confirm that dimming overhead
-  indoor fixtures two hours before regular bedtime restores sleep onset timing reliably without
-  requiring strict daytime caffeine elimination among healthy adult university volunteers.
+text: Circadian rhythms coordinate hormone secretion and core body temperature across roughly
+  twenty-four hours. When [[artificial]] evening [[illumination]] suppresses [[melatonin]] release,
+  [[biological]] clocks [[drift]] later, [[making]] early [[morning]] alertness [[notably]] harder
+  [[to]] sustain. Controlled [[laboratory]] trials confirm that dimming overhead indoor fixtures two
+  hours before regular bedtime restores sleep onset timing reliably without requiring strict daytime
+  caffeine elimination among healthy adult university volunteers. Practical lighting guidelines
+  based on these findings have therefore reshaped evening shift schedules across hospital wards and
+  campus dormitories.
 gap_tags:
-  0: [ctw_content_word]
-  1: [ctw_morphology]
-  2: [ctw_collocation]
-  3: [ctw_morphology]
-  4: [ctw_content_word]
-  5: [ctw_inflection]
-  6: [ctw_collocation]
-  7: [ctw_morphology]
-  8: [ctw_function_word]
-  9: [ctw_content_word]
+  "0":
+    - ctw_content_word
+  "1":
+    - ctw_morphology
+  "2":
+    - ctw_collocation
+  "3":
+    - ctw_morphology
+  "4":
+    - ctw_content_word
+  "5":
+    - ctw_inflection
+  "6":
+    - ctw_collocation
+  "7":
+    - ctw_morphology
+  "8":
+    - ctw_function_word
+  "9":
+    - ctw_content_word

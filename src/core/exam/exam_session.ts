@@ -356,6 +356,20 @@ export function buildMockPlan(
     ]),
   );
   const routerItems = orderReadingItems(routerRaw, blueprint.reading.task_order_within_module);
+  const stage2LowerRaw = mock.sections.reading.stage2_lower.map((id) =>
+    requireItem<ReadingItem>(itemsById, id, [
+      "complete_the_words",
+      "daily_life",
+      "academic_passage",
+    ]),
+  );
+  const stage2UpperRaw = mock.sections.reading.stage2_upper.map((id) =>
+    requireItem<ReadingItem>(itemsById, id, [
+      "complete_the_words",
+      "daily_life",
+      "academic_passage",
+    ]),
+  );
 
   const buildASentenceItems = mock.sections.writing.build_a_sentence.map((id) =>
     requireItem<BuildASentenceItem>(itemsById, id, "build_a_sentence"),
@@ -402,6 +416,10 @@ export function buildMockPlan(
       interviewItem,
       responseTimeS,
       prepTimeS,
+    },
+    resolvedStage2: {
+      lower: orderReadingItems(stage2LowerRaw, blueprint.reading.task_order_within_module),
+      upper: orderReadingItems(stage2UpperRaw, blueprint.reading.task_order_within_module),
     },
   };
 }

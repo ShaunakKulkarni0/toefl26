@@ -6,35 +6,44 @@ cefr: C1
 topic:
   domain: academic
   subject: art_history
-tags: [bas_reduced_relative]
+tags:
+  - bas_reduced_relative
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Elena"
-  line: "Which sculpture in the courtyard was donated by alumni?"
+  name: Elena
+  line: Which sculpture in the courtyard was donated by alumni?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "The bronze statue"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "was their gift."
+  - The bronze statue
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "fountain"
-  - "stood"
-  - "near"
-  - "standing"
-  - "the"
+  - gift
+  - fountain
+  - their
+  - the
+  - was
+  - near
+  - standing
 answer:
-  - "standing"
-  - "near"
-  - "the"
-  - "fountain"
+  - standing
+  - near
+  - the
+  - fountain
+  - was
+  - their
+  - gift
 alternate_answers: []
-distractors:
-  - "stood"
-explanation: "A reduced active relative clause ('that stands near the fountain') uses the present participle 'standing'; using finite past 'stood' creates a double-verb error before 'was'."
+distractors: []
+explanation: A reduced active relative clause ('that stands near the fountain') uses the present
+  participle 'standing'; using finite past 'stood' creates a double-verb error before 'was'.

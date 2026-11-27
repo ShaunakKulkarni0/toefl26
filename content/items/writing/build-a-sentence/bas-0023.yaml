@@ -6,34 +6,41 @@ cefr: B1
 topic:
   domain: campus
   subject: advising_office
-tags: [bas_question_formation]
+tags:
+  - bas_question_formation
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Grace"
-  line: "Our advising walk-in hours moved to the second floor today."
+  name: Grace
+  line: Our advising walk-in hours moved to the second floor today.
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "_"
-  - "_"
-  - "_"
-  - "_"
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
   - "?"
 chunks:
-  - "does"
-  - "the office"
-  - "is"
-  - "open"
-  - "What time"
+  - does
+  - open
+  - office
+  - What
+  - the
+  - time
 answer:
-  - "What time"
-  - "does"
-  - "the office"
-  - "open"
+  - What
+  - time
+  - does
+  - the
+  - office
+  - open
 alternate_answers: []
-distractors:
-  - "is"
-explanation: "Information questions in the simple present with a main action verb ('open') invert the auxiliary 'does' before the subject."
+distractors: []
+explanation:
+  Information questions in the simple present with a main action verb ('open') invert the
+  auxiliary 'does' before the subject.

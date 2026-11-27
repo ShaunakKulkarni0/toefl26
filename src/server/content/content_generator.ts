@@ -352,11 +352,11 @@ function buildOfflineDraftObject(
           line: `Did the coordinator post the updated schedule for ${subjectLabel}?`,
         },
         speaker_b: { name: "You" },
-        template: ["Could you tell me", "_", "_", "_", "_", "."],
-        chunks: ["when", "is", "posted", "the schedule", "will be"],
-        answer: ["when", "the schedule", "will be", "posted"],
+        template: ["Could", "you", "tell", "me", "_", "_", "_", "_", "_", "_", "."],
+        chunks: ["posted", "be", "the", "when", "schedule", "will"],
+        answer: ["when", "the", "schedule", "will", "be", "posted"],
         alternate_answers: [],
-        distractors: ["is"],
+        distractors: [],
         explanation:
           "Embedded questions preserve subject-before-verb order ('when the schedule will be posted').",
       };

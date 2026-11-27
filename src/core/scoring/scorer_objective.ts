@@ -86,19 +86,34 @@ export function scoreBuildASentence(
   item: BuildASentenceItem,
   placedChunks: readonly (string | null | undefined)[],
 ): number {
-  if (placedChunks.length !== item.answer.length) {
-    return 0;
-  }
   if (placedChunks.some((chunk) => typeof chunk !== "string" || chunk.trim().length === 0)) {
     return 0;
   }
 
   const normalizedUser = normalizeChunkSequence(placedChunks as string[]);
   const candidates = [item.answer, ...item.alternate_answers];
-  const matched = candidates.some((candidate) =>
-    sequencesEqual(normalizedUser, normalizeChunkSequence(candidate)),
+
+  if (placedChunks.length === item.answer.length) {
+    const matched = candidates.some((candidate) =>
+      sequencesEqual(normalizedUser, normalizeChunkSequence(candidate)),
+    );
+    return matched ? 1 : 0;
+  }
+
+  // Backward-compatible fallback for historical DB responses saved with legacy multi-word chunks.
+  const hasMultiWordLegacyChunk =
+    placedChunks.length > 0 && placedChunks.some((chunk) => /\s/.test((chunk ?? "").trim()));
+  if (!hasMultiWordLegacyChunk) {
+    return 0;
+  }
+
+  const normalizeLegacyText = (seq: readonly string[]) =>
+    normalizeChunkSequence(seq).join(" ").replace(/,/g, "").replace(/\s+/g, " ").trim();
+  const joinedUser = normalizeLegacyText(placedChunks as string[]);
+  const legacyMatched = candidates.some(
+    (candidate) => normalizeLegacyText(candidate) === joinedUser,
   );
-  return matched ? 1 : 0;
+  return legacyMatched ? 1 : 0;
 }
 
 /** Partition item results into scored and unscored totals (for pretest `unscored` mock items). */

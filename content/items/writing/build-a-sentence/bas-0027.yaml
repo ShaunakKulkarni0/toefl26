@@ -6,38 +6,43 @@ cefr: C1
 topic:
   domain: academic
   subject: climate_records
-tags: [bas_negation]
+tags:
+  - bas_negation
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Paul"
-  line: "Did earlier weather stations monitor coastal humidity consistently?"
+  name: Paul
+  line: Did earlier weather stations monitor coastal humidity consistently?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Unfortunately, records"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Unfortunately, records
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "contain"
-  - "neither"
-  - "consistent readings"
-  - "nor"
-  - "calibration dates"
-  - "or"
+  - neither
+  - calibration
+  - consistent
+  - contain
+  - nor
+  - dates
+  - readings
 answer:
-  - "contain"
-  - "neither"
-  - "consistent readings"
-  - "nor"
-  - "calibration dates"
+  - contain
+  - neither
+  - consistent
+  - readings
+  - nor
+  - calibration
+  - dates
 alternate_answers: []
-distractors:
-  - "or"
-explanation: "Correlative negation requires 'neither ... nor' rather than pairing 'neither' with 'or'."
+distractors: []
+explanation: Correlative negation requires 'neither ... nor' rather than pairing 'neither' with 'or'.

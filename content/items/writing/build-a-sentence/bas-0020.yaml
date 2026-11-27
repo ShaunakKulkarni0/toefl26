@@ -6,35 +6,41 @@ cefr: B2
 topic:
   domain: daily_life
   subject: bike_commute
-tags: [bas_comparative]
+tags:
+  - bas_comparative
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Chris"
-  line: "Is the riverfront path shorter than the hill avenue route?"
+  name: Chris
+  line: Is the riverfront path shorter than the hill avenue route?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Actually, the river path"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Actually, the river path
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "is"
-  - "the avenue"
-  - "more fast"
-  - "much faster"
-  - "than"
+  - faster
+  - much
+  - is
+  - than
+  - avenue
+  - the
 answer:
-  - "is"
-  - "much faster"
-  - "than"
-  - "the avenue"
+  - is
+  - much
+  - faster
+  - than
+  - the
+  - avenue
 alternate_answers: []
-distractors:
-  - "more fast"
-explanation: "One-syllable adjectives like 'fast' form their comparative as 'faster' (modified by 'much'), never 'more fast'."
+distractors: []
+explanation: One-syllable adjectives like 'fast' form their comparative as 'faster' (modified by
+  'much'), never 'more fast'.

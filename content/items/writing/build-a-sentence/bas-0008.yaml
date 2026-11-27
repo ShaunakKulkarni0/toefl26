@@ -6,38 +6,48 @@ cefr: C1
 topic:
   domain: daily_life
   subject: neighborhood_events
-tags: [bas_cleft]
+tags:
+  - bas_cleft
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Tessa"
-  line: "Did the rain force the street fair indoors this afternoon?"
+  name: Tessa
+  line: Did the rain force the street fair indoors this afternoon?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Actually, it was"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "."
+  - Actually, it was
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
 chunks:
-  - "that"
-  - "the delay"
-  - "what"
-  - "wind gusts"
-  - "the sudden"
-  - "caused"
+  - the
+  - that
+  - delay
+  - wind
+  - gusts
+  - caused
+  - the
+  - sudden
 answer:
-  - "the sudden"
-  - "wind gusts"
-  - "that"
-  - "caused"
-  - "the delay"
+  - the
+  - sudden
+  - wind
+  - gusts
+  - that
+  - caused
+  - the
+  - delay
 alternate_answers: []
-distractors:
-  - "what"
-explanation: "An it-cleft emphasizes a focused noun phrase using 'that' (or 'who') to introduce the relative clause ('it was the sudden wind gusts that caused...'); 'what' is nonstandard in this frame."
+distractors: []
+explanation: An it-cleft emphasizes a focused noun phrase using 'that' (or 'who') to introduce the
+  relative clause ('it was the sudden wind gusts that caused...'); 'what' is nonstandard in this
+  frame.

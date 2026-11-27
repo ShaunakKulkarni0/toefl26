@@ -6,38 +6,44 @@ cefr: C1
 topic:
   domain: campus
   subject: financial_aid
-tags: [bas_embedded_question]
+tags:
+  - bas_embedded_question
 source: original
 reviewed: true
 author: human
-created: "2026-11-26"
+created: 2026-11-26
 speaker_a:
-  name: "Marco"
-  line: "When does the scholarship committee release spring award letters?"
+  name: Marco
+  line: When does the scholarship committee release spring award letters?
 speaker_b:
-  name: "You"
+  name: You
 template:
-  - "Could you check"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
-  - "_"
+  - Could you check
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
   - "?"
 chunks:
-  - "will"
-  - "announce"
-  - "when"
-  - "the recipients"
-  - "the committee"
-  - "does"
+  - the
+  - will
+  - committee
+  - the
+  - when
+  - recipients
+  - announce
 answer:
-  - "when"
-  - "the committee"
-  - "will"
-  - "announce"
-  - "the recipients"
+  - when
+  - the
+  - committee
+  - will
+  - announce
+  - the
+  - recipients
 alternate_answers: []
-distractors:
-  - "does"
-explanation: "Indirect embedded questions retain normal subject-before-auxiliary word order ('when the committee will announce'), without 'does'."
+distractors: []
+explanation: Indirect embedded questions retain normal subject-before-auxiliary word order ('when
+  the committee will announce'), without 'does'.

@@ -23,14 +23,14 @@ sections:
     unscored: []
   writing:
     build_a_sentence:
-      - bas-0011
+      - bas-0042
       - bas-0012
       - bas-0013
-      - bas-0014
+      - bas-0045
       - bas-0015
       - bas-0016
-      - bas-0017
-      - bas-0018
+      - bas-0047
+      - bas-0038
       - bas-0019
       - bas-0020
     email: eml-0005

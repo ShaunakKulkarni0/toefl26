@@ -178,13 +178,13 @@
             "type": "string",
             "minLength": 1
           },
-          "minItems": 1,
-          "description": "Distractor chunks included in `chunks` (1 in exam default, up to 2 at diff 5)."
+          "minItems": 0,
+          "description": "Optional unused distractor chunks in `chunks` (0 for authentic 2026 TOEFL iBT)."
         },
         "explanation": {
           "type": "string",
           "minLength": 1,
-          "description": "Concise grammatical explanation of the correct structure and distractor trap."
+          "description": "Concise grammatical explanation of the target sentence structure."
         }
       },
       "required": [

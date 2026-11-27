@@ -64,16 +64,16 @@ questions:
     stem: "Why was standard X-radiography limited in studying Renaissance charcoal sketches according to paragraph 1?"
     highlight: null
     options:
-      A: "X-rays shattered fragile gesso-primed oak wood panels."
-      B: "Lead-white pigments dissolved whenever X-rays passed through varnish."
-      C: "Van Asperen de Boer patented X-rays exclusively for portrait galleries."
+      A: "Gesso-primed oak panels absorbed infrared waves before varnish layers reflected them."
+      B: "Translucent oil glazes blocked X-rays from exiting the portrait panel."
+      C: "Charcoal underdrawings dissolved chemically when mixed with lead-white paint."
       D: "X-rays mainly imaged heavy lead-white layers rather than faint carbon charcoal lines."
     answer: D
     explanation: "Paragraph 1 notes X-rays chiefly reveal dense lead-white pigments while letting fine charcoal lines pass undetected."
     distractor_rationale:
-      A: "Oak panel breakage is not mentioned."
-      B: "Lead-white stayed intact and dominated X-ray images."
-      C: "Van Asperen de Boer pioneered infrared reflectography, not X-ray patents."
+      A: "Near-infrared light actually penetrated varnish to bounce off carbon underdrawings above the gesso."
+      B: "X-rays penetrated panels readily; dense lead-white dominated their signal."
+      C: "Charcoal sketches survived intact beneath the painted layers."
     tags: [detail]
   - id: q4
     subtype: vocabulary_in_context

@@ -35,10 +35,10 @@ Required root fields:
   speaker_a ({ name, line }),
   speaker_b ({ name: "You" }),
   template (array containing fixed anchor tokens if any, "_" slots, and optional trailing "." or "?"),
-  chunks (scrambled array equal to answer + distractors as a multiset),
-  answer (ordered array of 4-6 chunks matching the number of "_" slots in template),
+  chunks (scrambled array equal to answer as a multiset),
+  answer (ordered array of 6-9 word/short chunks matching the number of "_" slots in template),
   alternate_answers (array of alternate valid orderings using the exact same chunks multiset, or []),
-  distractors (array of 1 grammatically tempting distractor, or 1-2 at difficulty 5),
+  distractors ([] — zero unused distractors in authentic 2026 TOEFL iBT format),
   explanation (1-2 sentences explaining the grammar constraint).
 
 DIFFICULTY DEFINITION FOR LEVEL {difficulty} (config/difficulty.yaml):
@@ -51,9 +51,9 @@ DIFFICULTY DEFINITION FOR LEVEL {difficulty} (config/difficulty.yaml):
 TASK RULES (Build a Sentence):
 Create one conversational turn pair targeting `{grammar_tag}`.
 Speaker A's line must be natural and <= 15 words.
-Speaker B's full reply must be 8-16 words total, built with 4-6 `"_"` slots (chunks of 1-3 words each).
-Include exactly 1 grammatically tempting distractor in `distractors` (or 2 at difficulty 5).
-`chunks` MUST equal the shuffled multiset of `[...answer, ...distractors]`.
+Speaker B's full reply must be 8-16 words total, built with 6-9 `"_"` slots (word-level or short 2-word tiles).
+Set `distractors: []` (every tile in the bank is used in the sentence).
+`chunks` MUST equal the shuffled multiset of `answer`.
 List `alternate_answers` only if a different ordering using the exact same `answer` chunks is genuinely grammatical.
 
 EXAMPLE OF A VALID ITEM:
@@ -76,7 +76,10 @@ speaker_a:
 speaker_b:
   name: "You"
 template:
-  - "Do you know"
+  - "Do"
+  - "you"
+  - "know"
+  - "_"
   - "_"
   - "_"
   - "_"
@@ -85,25 +88,25 @@ template:
   - "?"
 chunks:
   - "post"
-  - "did"
-  - "the registrar"
+  - "registrar"
+  - "the"
   - "when"
   - "it"
   - "will"
 answer:
   - "when"
-  - "the registrar"
+  - "the"
+  - "registrar"
   - "will"
   - "post"
   - "it"
 alternate_answers: []
-distractors:
-  - "did"
-explanation: "Embedded questions keep declarative subject-verb order ('when the registrar will post it') rather than inverting an auxiliary like 'did' before the subject."
+distractors: []
+explanation: "Embedded questions keep declarative subject-verb order ('when the registrar will post it') rather than inverting an auxiliary before the subject."
 
 SELF-CHECK BEFORE OUTPUT:
-- Number of `"_"` entries in `template` equals `answer.length` (between 4 and 6).
-- `chunks` contains the exact same strings (including duplicates) as `answer + distractors`.
+- Number of `"_"` entries in `template` equals `answer.length` (between 6 and 9).
+- `distractors` is `[]` and `chunks` contains the exact same strings (including duplicates) as `answer`.
 - Every sentence in `alternate_answers` uses the exact same multiset as `answer`.
 - Output valid YAML only.
 ```
