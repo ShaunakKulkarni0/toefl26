@@ -15,8 +15,11 @@ export interface GraderModeStatus {
  */
 export function getGraderModeStatus(): GraderModeStatus {
   const hasApiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
-  const requestedGemini = process.env.GRADER_MODE === "gemini";
-  const mode: "gemini" | "fake" = requestedGemini && hasApiKey ? "gemini" : "fake";
+  const rawMode = (process.env.GRADER_MODE ?? "").trim().toLowerCase();
+  const explicitlyFake = rawMode === "fake";
+  const requestedGemini = rawMode === "" || rawMode === "gemini" || rawMode === "live";
+  const mode: "gemini" | "fake" =
+    !explicitlyFake && requestedGemini && hasApiKey ? "gemini" : "fake";
   const model = mode === "gemini" ? (process.env.GEMINI_MODEL?.trim() ?? "") : "fake-grader-v1";
   return { mode, model, hasApiKey };
 }

@@ -21,6 +21,7 @@ import {
 import { loadServerContent } from "@/server/content/content_service";
 import { getRepository, type Repository } from "@/server/db/db_repository";
 import type { AudioRow, GradeRow, ResponseRow } from "@/server/db/db_schema";
+import { getGraderModeStatus } from "@/server/grader/grader_factory";
 import {
   computeReportForSession,
   gradeSingleResponse,
@@ -191,7 +192,7 @@ function buildGradeJobsMap(
     }
   }
 
-  const jobs: Record<string, { id: string; status: string; error?: string }> = {};
+  const jobs: Record<string, { id: string; status: string; model?: string; error?: string }> = {};
   for (const resp of responses) {
     const g = gradeByRespId.get(resp.id);
     if (!g) continue;
@@ -204,6 +205,7 @@ function buildGradeJobsMap(
     jobs[key] = {
       id: g.id,
       status: g.status,
+      model: g.model,
       error: g.errorMessage ?? undefined,
     };
   }
@@ -359,6 +361,7 @@ export async function GET(
       grades,
       audioRecords,
       gradeJobs,
+      graderStatus: getGraderModeStatus(),
       audioByQuestion,
       strategies,
       readingPath,

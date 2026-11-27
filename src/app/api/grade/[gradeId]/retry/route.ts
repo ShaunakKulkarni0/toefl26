@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readAudioFile } from "@/server/audio/audio_storage";
 import { loadServerContent } from "@/server/content/content_service";
 import { getRepository } from "@/server/db/db_repository";
+import { getGraderModeStatus } from "@/server/grader/grader_factory";
 import {
   getDataDir,
   gradeSingleResponse,
@@ -23,13 +24,22 @@ export async function POST(
     if (!existingGrade) {
       return jsonError(404, `Grade not found: ${gradeId}`);
     }
-    if (existingGrade.status !== "failed") {
+    const isFakeGrade = existingGrade.model === "fake-grader-v1";
+    if (existingGrade.status !== "failed" && !isFakeGrade) {
       return NextResponse.json({
         gradeId: existingGrade.id,
         status: existingGrade.status,
+        model: existingGrade.model,
         result: safeJsonParse(existingGrade.resultJson, null),
         errorMessage: existingGrade.errorMessage,
       });
+    }
+    if (isFakeGrade && getGraderModeStatus().mode !== "gemini") {
+      return jsonError(
+        400,
+        "Gemini grader is not active. Add GEMINI_API_KEY to .env (with GRADER_MODE=gemini) " +
+          "and restart the dev server.",
+      );
     }
 
     const response = repo.listAllResponses().find((r) => r.id === existingGrade.responseId);
@@ -70,6 +80,7 @@ export async function POST(
     return NextResponse.json({
       gradeId: existingGrade.id,
       status: finalRow.status,
+      model: finalRow.model,
       result: safeJsonParse(finalRow.resultJson, null),
       errorMessage: finalRow.errorMessage,
     });

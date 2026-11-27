@@ -10,6 +10,7 @@ export interface AnnotatedResponseWidgetProps {
   responseText: string;
   grade: GradeResult | null;
   status?: string;
+  model?: string;
   errorMessage?: string;
   onRetry?: () => void;
   audioSrc?: string;
@@ -230,6 +231,7 @@ export function AnnotatedResponseWidget({
   responseText,
   grade,
   status,
+  model,
   errorMessage,
   onRetry,
   audioSrc,
@@ -324,6 +326,12 @@ export function AnnotatedResponseWidget({
             </span>
             <span>·</span>
             <span>Confidence: {grade.confidence}</span>
+            {model && model !== "fake-grader-v1" && (
+              <>
+                <span>·</span>
+                <span>Grader: {model}</span>
+              </>
+            )}
             {grade.borderline && (
               <>
                 <span>·</span>
@@ -347,6 +355,36 @@ export function AnnotatedResponseWidget({
           <span className="text-sm font-medium text-[var(--text-secondary)]">/ 5</span>
         </div>
       </header>
+
+      {model === "fake-grader-v1" && (
+        <div
+          className={[
+            "flex flex-wrap items-center justify-between gap-2 rounded-[3px] border",
+            "border-[#D97706] bg-[#D97706]/10 px-3 py-2 text-xs text-[var(--text-primary)]",
+          ].join(" ")}
+        >
+          <span>
+            Graded offline with <code className="font-mono font-semibold">fake-grader-v1</code>{" "}
+            (heuristic placeholder, not Gemini).
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              disabled={status === "pending"}
+              onClick={onRetry}
+              className={[
+                "inline-flex items-center gap-1.5 rounded-[3px] bg-[#1F3A5F] px-3 py-1",
+                "text-xs font-semibold text-white hover:bg-[#172C49]",
+                "disabled:cursor-not-allowed disabled:opacity-60",
+                focusRingCls,
+              ].join(" ")}
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              {status === "pending" ? "Re-grading…" : "Re-grade with Gemini"}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 2. Inline annotated response + accessible error detail & list */}
       <section aria-labelledby={errorHeadingId} className="space-y-3">

@@ -33,7 +33,14 @@ type ReportTabId = "reading" | "writing" | "speaking" | "next_steps";
 interface GradeJobInfo {
   id: string;
   status: string;
+  model?: string;
   error?: string;
+}
+
+interface GraderStatusInfo {
+  mode: "gemini" | "fake";
+  model: string;
+  hasApiKey: boolean;
 }
 
 interface ReportSessionPayload {
@@ -45,6 +52,7 @@ interface ReportSessionPayload {
   stage2Items: ReadingItem[];
   answers: Record<string, unknown>;
   gradeJobs: Record<string, GradeJobInfo>;
+  graderStatus: GraderStatusInfo | null;
   audioByQuestion: Record<string, string>;
 }
 
@@ -147,6 +155,7 @@ function normalizePayload(rawInput: unknown): ReportSessionPayload {
         gradeJobs[key] = {
           id: rec.id,
           status: typeof rec.status === "string" ? rec.status : "completed",
+          model: typeof rec.model === "string" ? rec.model : undefined,
           error: typeof rec.error === "string" ? rec.error : undefined,
         };
       }
@@ -160,12 +169,23 @@ function normalizePayload(rawInput: unknown): ReportSessionPayload {
           gradeJobs[k] = {
             id: rec.id,
             status: typeof rec.status === "string" ? rec.status : "completed",
+            model: typeof rec.model === "string" ? rec.model : undefined,
             error: typeof rec.error === "string" ? rec.error : undefined,
           };
         }
       }
     }
   }
+
+  const graderStatusRec = asRecord(raw.graderStatus);
+  const graderStatus: GraderStatusInfo | null = graderStatusRec
+    ? {
+        mode: graderStatusRec.mode === "gemini" ? "gemini" : "fake",
+        model:
+          typeof graderStatusRec.model === "string" ? graderStatusRec.model : "fake-grader-v1",
+        hasApiKey: Boolean(graderStatusRec.hasApiKey),
+      }
+    : null;
 
   const answers = asRecord(session.answers ?? raw.answers) ?? {};
   const speakingAns = asRecord(answers.speaking);
@@ -197,6 +217,7 @@ function normalizePayload(rawInput: unknown): ReportSessionPayload {
     stage2Items,
     answers,
     gradeJobs,
+    graderStatus,
     audioByQuestion,
   };
 }
@@ -252,6 +273,7 @@ export function ReportView({ sessionId }: ReportViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ReportTabId>("reading");
   const [retryingGradeId, setRetryingGradeId] = useState<string | null>(null);
+  const [regradingAll, setRegradingAll] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
   const [openTooltipId, setOpenTooltipId] = useState<string | null>(null);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
@@ -283,13 +305,54 @@ export function ReportView({ sessionId }: ReportViewProps) {
     try {
       const res = await fetch(`/api/grade/${gradeId}/retry`, { method: "POST" });
       if (!res.ok) {
-        throw new Error(`Retry grading failed (${res.status}).`);
+        const errBody = asRecord(await res.json().catch(() => null));
+        const errMsg =
+          typeof errBody?.error === "string"
+            ? errBody.error
+            : `Retry grading failed (${res.status}).`;
+        throw new Error(errMsg);
       }
       await loadReport();
     } catch (err) {
       setRetryError(err instanceof Error ? err.message : "Retry failed.");
     } finally {
       setRetryingGradeId(null);
+    }
+  }
+
+  async function handleRegradeAllFake() {
+    if (!data) {
+      return;
+    }
+    const fakeIds = Array.from(
+      new Set(
+        Object.values(data.gradeJobs)
+          .filter((j) => j.model === "fake-grader-v1")
+          .map((j) => j.id),
+      ),
+    );
+    if (fakeIds.length === 0) {
+      return;
+    }
+    setRegradingAll(true);
+    setRetryError(null);
+    try {
+      for (const gradeId of fakeIds) {
+        const res = await fetch(`/api/grade/${gradeId}/retry`, { method: "POST" });
+        if (!res.ok) {
+          const errBody = asRecord(await res.json().catch(() => null));
+          const errMsg =
+            typeof errBody?.error === "string"
+              ? errBody.error
+              : `Re-grading failed (${res.status}).`;
+          throw new Error(errMsg);
+        }
+      }
+      await loadReport();
+    } catch (err) {
+      setRetryError(err instanceof Error ? err.message : "Re-grading failed.");
+    } finally {
+      setRegradingAll(false);
     }
   }
 
@@ -492,6 +555,51 @@ export function ReportView({ sessionId }: ReportViewProps) {
           ].join(" ")}
         >
           {retryError}
+        </div>
+      )}
+
+      {Object.values(gradeJobs).some((job) => job.model === "fake-grader-v1") && (
+        <div
+          data-print-hide="true"
+          className={[
+            "flex flex-wrap items-center justify-between gap-3 rounded-[3px] border",
+            "border-[#D97706] bg-[#D97706]/10 px-4 py-3 text-xs text-[var(--text-primary)]",
+            "print:hidden",
+          ].join(" ")}
+        >
+          {data.graderStatus?.mode === "gemini" ? (
+            <>
+              <span>
+                Some responses in this report were graded offline with{" "}
+                <code className="font-mono font-semibold">fake-grader-v1</code>.
+              </span>
+              <button
+                type="button"
+                disabled={regradingAll || retryingGradeId !== null}
+                onClick={() => void handleRegradeAllFake()}
+                className={[
+                  "rounded-[3px] bg-[#1F3A5F] px-3.5 py-1.5 text-xs font-semibold text-white",
+                  "hover:bg-[#172C49] disabled:cursor-not-allowed disabled:opacity-60",
+                ].join(" ")}
+              >
+                {regradingAll ? "Re-grading with Gemini…" : "Re-grade all with Gemini"}
+              </button>
+            </>
+          ) : (
+            <>
+              <span>
+                Some responses in this report were graded offline with{" "}
+                <code className="font-mono font-semibold">fake-grader-v1</code> because{" "}
+                <code className="font-mono font-semibold">GEMINI_API_KEY</code> is not configured.
+              </span>
+              <Link
+                href="/settings"
+                className="font-semibold text-[#1F3A5F] underline underline-offset-2"
+              >
+                Configure Gemini in Settings
+              </Link>
+            </>
+          )}
         </div>
       )}
 
@@ -1035,8 +1143,11 @@ export function ReportView({ sessionId }: ReportViewProps) {
                     taskLabel="Write an Email"
                     responseText={emailResponse}
                     grade={report.writing.email.grade}
+                    model={emailJob?.model}
                     status={
-                      emailJob && retryingGradeId === emailJob.id ? "pending" : emailJob?.status
+                      emailJob && (retryingGradeId === emailJob.id || regradingAll)
+                        ? "pending"
+                        : emailJob?.status
                     }
                     errorMessage={emailJob?.error}
                     onRetry={emailJob ? () => void handleRetryGrading(emailJob.id) : undefined}
@@ -1054,7 +1165,12 @@ export function ReportView({ sessionId }: ReportViewProps) {
                     taskLabel="Academic Discussion"
                     responseText={adResponse}
                     grade={report.writing.academicDiscussion.grade}
-                    status={adJob && retryingGradeId === adJob.id ? "pending" : adJob?.status}
+                    model={adJob?.model}
+                    status={
+                      adJob && (retryingGradeId === adJob.id || regradingAll)
+                        ? "pending"
+                        : adJob?.status
+                    }
                     errorMessage={adJob?.error}
                     onRetry={adJob ? () => void handleRetryGrading(adJob.id) : undefined}
                   />
@@ -1145,8 +1261,13 @@ export function ReportView({ sessionId }: ReportViewProps) {
                         taskLabel={label}
                         responseText={transcript}
                         grade={qScore.grade}
+                        model={job?.model}
                         audioSrc={audioSrc}
-                        status={job && retryingGradeId === job.id ? "pending" : job?.status}
+                        status={
+                          job && (retryingGradeId === job.id || regradingAll)
+                            ? "pending"
+                            : job?.status
+                        }
                         errorMessage={job?.error}
                         onRetry={job ? () => void handleRetryGrading(job.id) : undefined}
                       />

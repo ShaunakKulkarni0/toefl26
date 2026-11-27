@@ -117,6 +117,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       responseId: response.id,
       gradeId: gradeRow.id,
       status: gradeRow.status,
+      model: gradeRow.model,
       result,
       errorMessage: gradeRow.errorMessage,
       ...(gradeRow.status === "failed"

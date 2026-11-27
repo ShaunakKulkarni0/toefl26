@@ -475,6 +475,28 @@ export function SettingsView() {
             </div>
           </div>
         </div>
+
+        {graderStatus.mode === "fake" && (
+          <div className="mt-4 space-y-2 rounded border border-amber-400/60 bg-amber-50 p-4 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-100">
+            <p className="font-semibold">How to enable Gemini grading</p>
+            <ol className="list-inside list-decimal space-y-1">
+              <li>
+                Open <code className="font-mono font-semibold">.env</code> in the project root, set{" "}
+                <code className="font-mono font-semibold">GEMINI_API_KEY=&lt;your-key&gt;</code>,
+                and ensure <code className="font-mono font-semibold">GRADER_MODE=gemini</code> and{" "}
+                <code className="font-mono font-semibold">GEMINI_MODEL=gemini-2.5-pro</code>.
+              </li>
+              <li>
+                Restart the dev server (<code className="font-mono">npm run dev</code>) so the
+                server reads the updated <code className="font-mono">.env</code>.
+              </li>
+              <li>
+                Refresh this page to confirm <strong>Active Mode: GEMINI</strong>, then open any
+                past mock report and select <strong>Re-grade all with Gemini</strong>.
+              </li>
+            </ol>
+          </div>
+        )}
       </section>
 
       {/* Export / Import / Reset */}

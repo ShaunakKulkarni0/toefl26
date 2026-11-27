@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { POST as gradePost } from "@/app/api/grade/route";
+import { POST as retryPost } from "@/app/api/grade/[gradeId]/retry/route";
 import { POST as attemptPost } from "@/app/api/practice/attempt/route";
 import { GET, POST } from "@/app/api/practice/items/route";
 import { PATCH as sessionPatch } from "@/app/api/sessions/[id]/route";
@@ -20,6 +21,7 @@ import {
   type TaskType,
 } from "@/core";
 import { closeDb } from "@/server/db/db_client";
+import { getGraderModeStatus } from "@/server/grader/grader_factory";
 
 interface TaskTypeProgress {
   total: number;
@@ -389,5 +391,82 @@ describe("mock session skip speaking completion", () => {
     expect(completed.report.overall.band).toBeGreaterThanOrEqual(1);
     expect(completed.report.overall.isPartial).toBe(true);
     expect(completed.report.overall.availableSections).toEqual(["reading", "writing"]);
+  });
+});
+
+describe("grader mode status & fake-grade retry guard", () => {
+  it("resolves getGraderModeStatus accurately from GEMINI_API_KEY and GRADER_MODE", () => {
+    const prevKey = process.env.GEMINI_API_KEY;
+    const prevModel = process.env.GEMINI_MODEL;
+    const prevMode = process.env.GRADER_MODE;
+    try {
+      process.env.GEMINI_API_KEY = "test-key";
+      process.env.GEMINI_MODEL = "gemini-2.5-pro";
+      process.env.GRADER_MODE = "fake";
+      expect(getGraderModeStatus()).toEqual({
+        mode: "fake",
+        model: "fake-grader-v1",
+        hasApiKey: true,
+      });
+
+      process.env.GRADER_MODE = "gemini";
+      expect(getGraderModeStatus()).toEqual({
+        mode: "gemini",
+        model: "gemini-2.5-pro",
+        hasApiKey: true,
+      });
+
+      process.env.GRADER_MODE = "";
+      expect(getGraderModeStatus()).toEqual({
+        mode: "gemini",
+        model: "gemini-2.5-pro",
+        hasApiKey: true,
+      });
+
+      process.env.GRADER_MODE = "gemini";
+      process.env.GEMINI_API_KEY = "";
+      expect(getGraderModeStatus()).toEqual({
+        mode: "fake",
+        model: "fake-grader-v1",
+        hasApiKey: false,
+      });
+    } finally {
+      process.env.GEMINI_API_KEY = prevKey;
+      process.env.GEMINI_MODEL = prevModel;
+      process.env.GRADER_MODE = prevMode;
+    }
+  });
+
+  it("POST /api/grade/[gradeId]/retry on a fake grade returns 400 when Gemini is inactive", async () => {
+    const listRes = await GET();
+    const listData = (await listRes.json()) as PracticeGetResponse;
+    const emailItem = listData.items.find((i) => i.type === "write_email");
+    expect(emailItem).toBeDefined();
+
+    const gradeRes = await gradePost(
+      new Request("http://localhost/api/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          itemId: emailItem!.id,
+          taskType: "write_email",
+          origin: "app",
+          answer:
+            "Dear Professor,\n\nCould I reschedule tomorrow's lab presentation due to a conference " +
+            "conflict? I can present Thursday instead.\n\nBest,\nAlex",
+        }),
+      }),
+    );
+    expect(gradeRes.status).toBe(200);
+    const graded = (await gradeRes.json()) as { gradeId: string; model: string };
+    expect(graded.model).toBe("fake-grader-v1");
+
+    const retryRes = await retryPost(
+      new Request(`http://localhost/api/grade/${graded.gradeId}/retry`, { method: "POST" }),
+      { params: Promise.resolve({ gradeId: graded.gradeId }) },
+    );
+    expect(retryRes.status).toBe(400);
+    const errPayload = (await retryRes.json()) as { error: string };
+    expect(errPayload.error).toContain("GEMINI_API_KEY");
   });
 });
