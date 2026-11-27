@@ -57,6 +57,7 @@ export type GeminiGenerateContentFn = (
 export interface GeminiGraderOptions {
   apiKey?: string;
   model?: string;
+  fallbackModel?: string;
   anchors?: AnchorItem[];
   generateContentFn?: GeminiGenerateContentFn;
 }
@@ -216,6 +217,7 @@ function sleep(ms: number): Promise<void> {
  */
 export class GeminiGrader implements Grader {
   private readonly modelName: string;
+  private readonly fallbackModel: string | null;
   private readonly anchors: AnchorItem[];
   private readonly generateContentFn: GeminiGenerateContentFn;
 
@@ -231,6 +233,8 @@ export class GeminiGrader implements Grader {
       );
     }
     this.modelName = resolvedModel;
+    const rawFallback = (options.fallbackModel ?? process.env.GEMINI_FALLBACK_MODEL ?? "").trim();
+    this.fallbackModel = rawFallback && rawFallback !== resolvedModel ? rawFallback : null;
     this.anchors = options.anchors ?? [];
 
     if (options.generateContentFn) {
@@ -266,7 +270,7 @@ export class GeminiGrader implements Grader {
     }
   }
 
-  private async callWithTransportRetry(
+  private async runModelWithRetry(
     request: GeminiGenerateRequest,
   ): Promise<GeminiGenerateResponse> {
     let lastError: unknown;
@@ -287,6 +291,28 @@ export class GeminiGrader implements Grader {
     throw lastError instanceof Error ? lastError : new Error(String(lastError));
   }
 
+  private async callWithTransportRetry(
+    request: GeminiGenerateRequest,
+  ): Promise<{ response: GeminiGenerateResponse; usedModel: string }> {
+    try {
+      const response = await this.runModelWithRetry(request);
+      return { response, usedModel: request.model };
+    } catch (error) {
+      if (
+        isTransientTransportError(error) &&
+        this.fallbackModel &&
+        this.fallbackModel !== request.model
+      ) {
+        const fallbackResponse = await this.runModelWithRetry({
+          ...request,
+          model: this.fallbackModel,
+        });
+        return { response: fallbackResponse, usedModel: this.fallbackModel };
+      }
+      throw error;
+    }
+  }
+
   private async runSingleStructuredGrade(
     systemInstruction: string,
     contents: GeminiContentPart[],
@@ -301,7 +327,7 @@ export class GeminiGrader implements Grader {
 
     // Up to 2 attempts for JSON/schema validation: initial + 1 retry with error appended.
     for (let schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
-      const response = await this.callWithTransportRetry({
+      const { response, usedModel } = await this.callWithTransportRetry({
         model: this.modelName,
         systemInstruction,
         contents: currentContents,
@@ -324,7 +350,7 @@ export class GeminiGrader implements Grader {
           const processed = postProcessGradeResult(validated.data, postCtx);
           return {
             result: processed,
-            model: this.modelName,
+            model: usedModel,
             promptVersion: PROMPT_VERSION,
             latencyMs: Date.now() - start,
             tokensIn: totalTokensIn,
@@ -519,7 +545,7 @@ export class GeminiGrader implements Grader {
   async explain(input: TutorQuestionInput): Promise<TutorAnswer> {
     const start = Date.now();
     const prompt = buildTutorPrompt(input);
-    const response = await this.callWithTransportRetry({
+    const { response, usedModel } = await this.callWithTransportRetry({
       model: this.modelName,
       systemInstruction:
         "You are a calibrated TOEFL iBT tutor. Be concise, accurate, and " +
@@ -537,7 +563,7 @@ export class GeminiGrader implements Grader {
     return {
       answer,
       suggestReportItem,
-      model: this.modelName,
+      model: usedModel,
       promptVersion: PROMPT_VERSION,
       latencyMs: Date.now() - start,
       tokensIn: response.tokensIn,

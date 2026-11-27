@@ -466,5 +466,34 @@ describe("FakeGrader and GeminiGrader integration", () => {
     expect(dgRes.result.confidence).toBe("low");
     expect(dgRes.tokensIn).toBe(300);
     expect(dgRes.tokensOut).toBe(150);
+
+    // Transient 503 on primary model falls back cleanly to configured fallbackModel
+    const requestedModels: string[] = [];
+    const fallbackGrader = new GeminiGrader(graderConfigFixture, scoringConfigFixture, {
+      model: "gemini-4-hydrogen",
+      fallbackModel: "gemini-3.6-flash",
+      generateContentFn: async (req) => {
+        requestedModels.push(req.model);
+        if (req.model === "gemini-4-hydrogen") {
+          throw new Error("got status: 503 Service Unavailable");
+        }
+        return {
+          text: makeValidGradeJson(4, "Dear Professor Chen"),
+          tokensIn: 110,
+          tokensOut: 60,
+        };
+      },
+    });
+    const fbRes = await fallbackGrader.gradeEmail({
+      item: emailItemFixture,
+      responseText: "Dear Professor Chen, thank you for reviewing this request.",
+    });
+    expect(requestedModels).toEqual([
+      "gemini-4-hydrogen",
+      "gemini-4-hydrogen",
+      "gemini-3.6-flash",
+    ]);
+    expect(fbRes.model).toBe("gemini-3.6-flash");
+    expect(fbRes.result.rubric_score).toBe(4);
   });
 });

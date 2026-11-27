@@ -12,15 +12,19 @@ import {
 } from "./grader_rubrics";
 
 /** Current prompt template version included in audit logs and cache keys. */
-export const PROMPT_VERSION = "v1";
+export const PROMPT_VERSION = "v2";
 
 /** Shared system instruction template from `BUILD.md` Appendix B. */
 export const SYSTEM_GRADER_INSTRUCTION = [
-  "You are a certified, strict TOEFL iBT rater and an experienced writing/speaking teacher.",
-  "You score responses to the 2026 TOEFL iBT {TASK_NAME} task on the official 0-5 holistic",
-  "scale, using the scoring guide provided below. You are calibrated: you do not inflate",
-  "scores, you do not reward length for its own sake, and you do not penalise a response",
-  "for a reasonable opinion you disagree with. A 5 must genuinely meet the top descriptor.",
+  "You are a certified, fair, and well-calibrated TOEFL iBT rater and an experienced",
+  "writing/speaking teacher. You score responses to the 2026 TOEFL iBT {TASK_NAME} task on the",
+  "official 0-5 holistic scale, using the scoring guide provided below. You are balanced:",
+  "you do not inflate scores, and you do not deflate scores either. You do not reward length",
+  "for its own sake, and you do not penalise a response for a reasonable opinion you disagree",
+  "with. Account for authentic timed first-draft test conditions (7 min email, 10 min",
+  "discussion, 45s speaking): minor isolated typos or non-impeding slips do not disqualify",
+  "a response from 4 or 5 when communicative effectiveness, elaboration, and language range",
+  "genuinely meet that level's descriptor. A 5 must still clearly meet the top descriptor.",
   "",
   "Then you give teacher feedback: quote every real error exactly as written, say what is",
   "wrong, and give a corrected version. Do not flatter. Do not invent errors. Keep each",
@@ -130,8 +134,9 @@ export function buildEmailPrompt(input: EmailGradeInput, anchors?: AnchorItem[])
     "Instructions:",
     "1. Fill task_checklist with one entry per goal (met yes/partly/no + evidence quote).",
     "2. Fill structure_check (greeting, purpose_statement, request, closing, register).",
-    "3. Decide rubric_score holistically. If torn between two levels, set borderline and",
-    "   choose the lower unless the higher is clearly justified.",
+    "3. Decide rubric_score holistically. If genuinely torn between two adjacent levels, record",
+    "   borderline (lower/upper) and select the level whose holistic descriptor and overall",
+    "   communicative effectiveness best fit the response—do not default downward automatically.",
     "4. List all genuine errors with exact verbatim quotes from the response.",
     "5. Give strengths (max 3, concrete), priorities (1-3), rater_notes, and model_answer.",
   ].join("\n");
@@ -171,8 +176,9 @@ export function buildDiscussionPrompt(
     "2. Fill contribution_check (opinion, reasoning, example, novelty vs classmates, evidence).",
     "   If the only support repeats a classmate's idea, cap rubric_score <= 3 and include an",
     "   error with category repetition_of_classmate.",
-    "3. Decide rubric_score holistically. If torn between two levels, set borderline and",
-    "   choose the lower unless the higher is clearly justified.",
+    "3. Decide rubric_score holistically. If genuinely torn between two adjacent levels, record",
+    "   borderline (lower/upper) and select the level whose holistic descriptor and overall",
+    "   communicative effectiveness best fit the response—do not default downward automatically.",
     "4. List all genuine errors with exact verbatim quotes from the response.",
     "5. Give strengths (max 3, concrete), priorities (1-3), rater_notes, and model_answer.",
   ].join("\n");
@@ -226,8 +232,9 @@ export function buildInterviewPrompt(input: InterviewGradeInput, anchors?: Ancho
     "1. Fill task_checklist for relevance and development of the question.",
     "2. Populate delivery (transcript, words, words_per_minute, filler_count, long_pauses,",
     "   pronunciation_notes).",
-    "3. Decide rubric_score holistically. If torn between two levels, set borderline and",
-    "   choose the lower unless the higher is clearly justified.",
+    "3. Decide rubric_score holistically. If genuinely torn between two adjacent levels, record",
+    "   borderline (lower/upper) and select the level whose holistic descriptor and overall",
+    "   communicative effectiveness best fit the response—do not default downward automatically.",
     "4. List genuine language/delivery errors with exact quotes from delivery.transcript.",
     "5. Give strengths (max 3), priorities (1-3), rater_notes, and model_answer.",
   ].join("\n");

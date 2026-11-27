@@ -484,7 +484,7 @@ export function SettingsView() {
                 Open <code className="font-mono font-semibold">.env</code> in the project root, set{" "}
                 <code className="font-mono font-semibold">GEMINI_API_KEY=&lt;your-key&gt;</code>,
                 and ensure <code className="font-mono font-semibold">GRADER_MODE=gemini</code> and{" "}
-                <code className="font-mono font-semibold">GEMINI_MODEL=gemini-2.5-pro</code>.
+                <code className="font-mono font-semibold">GEMINI_MODEL=gemini-4-hydrogen</code>.
               </li>
               <li>
                 Restart the dev server (<code className="font-mono">npm run dev</code>) so the

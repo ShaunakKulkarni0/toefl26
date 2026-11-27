@@ -8,6 +8,7 @@ import {
   gradeSingleResponse,
   handleApiError,
   jsonError,
+  requireConfigs,
   safeJsonParse,
 } from "../../../_shared";
 
@@ -24,8 +25,17 @@ export async function POST(
     if (!existingGrade) {
       return jsonError(404, `Grade not found: ${gradeId}`);
     }
+    const { index } = loadServerContent();
+    const { grader: graderConfig } = requireConfigs(index);
+    const activeStatus = getGraderModeStatus();
     const isFakeGrade = existingGrade.model === "fake-grader-v1";
-    if (existingGrade.status !== "failed" && !isFakeGrade) {
+    const needsUpgrade =
+      isFakeGrade ||
+      (activeStatus.mode === "gemini" &&
+        (existingGrade.model !== activeStatus.model ||
+          existingGrade.promptVersion !== graderConfig.prompt_version));
+
+    if (existingGrade.status !== "failed" && !needsUpgrade) {
       return NextResponse.json({
         gradeId: existingGrade.id,
         status: existingGrade.status,
@@ -34,7 +44,7 @@ export async function POST(
         errorMessage: existingGrade.errorMessage,
       });
     }
-    if (isFakeGrade && getGraderModeStatus().mode !== "gemini") {
+    if (isFakeGrade && activeStatus.mode !== "gemini") {
       return jsonError(
         400,
         "Gemini grader is not active. Add GEMINI_API_KEY to .env (with GRADER_MODE=gemini) " +
@@ -47,7 +57,6 @@ export async function POST(
       return jsonError(404, `Response not found: ${existingGrade.responseId}`);
     }
 
-    const { index } = loadServerContent();
     const audioRecord = repo
       .listAudioBySession(response.sessionId)
       .find((a) => a.responseId === response.id);
