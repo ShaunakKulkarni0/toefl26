@@ -1,7 +1,7 @@
 temperature: 0.15
 top_p: 0.9
 max_output_tokens: 8192
-prompt_version: "v2"
+prompt_version: "v3"
 max_retries: 2
 backoff_ms: 1000
 timeout_ms: 60000

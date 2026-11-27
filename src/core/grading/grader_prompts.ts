@@ -12,7 +12,7 @@ import {
 } from "./grader_rubrics";
 
 /** Current prompt template version included in audit logs and cache keys. */
-export const PROMPT_VERSION = "v2";
+export const PROMPT_VERSION = "v3";
 
 /** Shared system instruction template from `BUILD.md` Appendix B. */
 export const SYSTEM_GRADER_INSTRUCTION = [
