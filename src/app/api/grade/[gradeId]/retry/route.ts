@@ -15,11 +15,23 @@ import {
 export const runtime = "nodejs";
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ gradeId: string }> },
 ): Promise<NextResponse> {
   try {
     const { gradeId } = await context.params;
+    const url = new URL(request.url);
+    const forceQuery = url.searchParams.get("force");
+    let force = forceQuery === "1" || forceQuery === "true";
+    try {
+      const rawBody = (await request.json()) as { force?: unknown } | null;
+      if (rawBody && typeof rawBody.force === "boolean") {
+        force = rawBody.force;
+      }
+    } catch {
+      // Optional JSON body; ignore empty or non-JSON bodies.
+    }
+
     const repo = getRepository();
     const existingGrade = repo.getGrade(gradeId);
     if (!existingGrade) {
@@ -35,7 +47,7 @@ export async function POST(
         (existingGrade.model !== activeStatus.model ||
           existingGrade.promptVersion !== graderConfig.prompt_version));
 
-    if (existingGrade.status !== "failed" && !needsUpgrade) {
+    if (!force && existingGrade.status !== "failed" && !needsUpgrade) {
       return NextResponse.json({
         gradeId: existingGrade.id,
         status: existingGrade.status,
@@ -44,7 +56,11 @@ export async function POST(
         errorMessage: existingGrade.errorMessage,
       });
     }
-    if (isFakeGrade && activeStatus.mode !== "gemini") {
+    if (
+      (isFakeGrade || force) &&
+      existingGrade.status !== "failed" &&
+      activeStatus.mode !== "gemini"
+    ) {
       return jsonError(
         400,
         "Gemini grader is not active. Add GEMINI_API_KEY to .env (with GRADER_MODE=gemini) " +
@@ -70,6 +86,7 @@ export async function POST(
       response,
       audioBuffer,
       audioMime: audioRecord?.mime,
+      bypassCache: force,
     });
 
     const updated = repo.updateGrade(gradeId, {

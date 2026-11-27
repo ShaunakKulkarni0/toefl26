@@ -11,6 +11,7 @@ import {
   Info,
   Loader2,
   Printer,
+  RotateCcw,
   XCircle,
 } from "lucide-react";
 import {
@@ -303,7 +304,11 @@ export function ReportView({ sessionId }: ReportViewProps) {
     setRetryingGradeId(gradeId);
     setRetryError(null);
     try {
-      const res = await fetch(`/api/grade/${gradeId}/retry`, { method: "POST" });
+      const res = await fetch(`/api/grade/${gradeId}/retry`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: true }),
+      });
       if (!res.ok) {
         const errBody = asRecord(await res.json().catch(() => null));
         const errMsg =
@@ -320,25 +325,29 @@ export function ReportView({ sessionId }: ReportViewProps) {
     }
   }
 
-  async function handleRegradeAllFake() {
+  async function handleRegradeAll(onlyFake: boolean) {
     if (!data) {
       return;
     }
-    const fakeIds = Array.from(
+    const targetIds = Array.from(
       new Set(
         Object.values(data.gradeJobs)
-          .filter((j) => j.model === "fake-grader-v1")
+          .filter((j) => (onlyFake ? j.model === "fake-grader-v1" : true))
           .map((j) => j.id),
       ),
     );
-    if (fakeIds.length === 0) {
+    if (targetIds.length === 0) {
       return;
     }
     setRegradingAll(true);
     setRetryError(null);
     try {
-      for (const gradeId of fakeIds) {
-        const res = await fetch(`/api/grade/${gradeId}/retry`, { method: "POST" });
+      for (const gradeId of targetIds) {
+        const res = await fetch(`/api/grade/${gradeId}/retry`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ force: true }),
+        });
         if (!res.ok) {
           const errBody = asRecord(await res.json().catch(() => null));
           const errMsg =
@@ -526,6 +535,19 @@ export function ReportView({ sessionId }: ReportViewProps) {
         </div>
 
         <div data-print-hide="true" className="flex flex-wrap items-center gap-2 print:hidden">
+          {Object.keys(gradeJobs).length > 0 && (
+            <button
+              type="button"
+              disabled={regradingAll || retryingGradeId !== null}
+              onClick={() => void handleRegradeAll(false)}
+              className={[btnOutlineCls, "disabled:cursor-not-allowed disabled:opacity-60"].join(
+                " ",
+              )}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{regradingAll ? "Re-grading…" : "Re-grade All"}</span>
+            </button>
+          )}
           <button type="button" onClick={() => window.print()} className={btnOutlineCls}>
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Print / Save PDF</span>
@@ -576,7 +598,7 @@ export function ReportView({ sessionId }: ReportViewProps) {
               <button
                 type="button"
                 disabled={regradingAll || retryingGradeId !== null}
-                onClick={() => void handleRegradeAllFake()}
+                onClick={() => void handleRegradeAll(true)}
                 className={[
                   "rounded-[3px] bg-[#1F3A5F] px-3.5 py-1.5 text-xs font-semibold text-white",
                   "hover:bg-[#172C49] disabled:cursor-not-allowed disabled:opacity-60",

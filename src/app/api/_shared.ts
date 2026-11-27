@@ -361,8 +361,9 @@ export async function gradeSingleResponse(params: {
   response: ResponseRow;
   audioBuffer?: Buffer;
   audioMime?: string;
+  bypassCache?: boolean;
 }): Promise<GradeRow> {
-  const { repo, index, response, audioBuffer, audioMime } = params;
+  const { repo, index, response, audioBuffer, audioMime, bypassCache = false } = params;
   const item = index.itemsById.get(response.itemId);
   const graderStatus = getGraderModeStatus();
 
@@ -393,7 +394,7 @@ export async function gradeSingleResponse(params: {
     payloadHash,
   });
 
-  const cached = repo.getGradeByCacheKey(cacheKey);
+  const cached = !bypassCache ? repo.getGradeByCacheKey(cacheKey) : undefined;
   if (cached && cached.status === "succeeded") {
     return repo.createGrade({
       responseId: response.id,

@@ -343,16 +343,36 @@ export function AnnotatedResponseWidget({
           </div>
         </div>
 
-        <div
-          className={[
-            "flex items-baseline gap-1 rounded-[3px] border",
-            "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] px-4 py-2",
-          ].join(" ")}
-        >
-          <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
-            {grade.rubric_score}
-          </span>
-          <span className="text-sm font-medium text-[var(--text-secondary)]">/ 5</span>
+        <div className="flex items-center gap-2">
+          {onRetry && model !== "fake-grader-v1" && (
+            <button
+              type="button"
+              disabled={status === "pending"}
+              onClick={onRetry}
+              className={[
+                "inline-flex items-center gap-1.5 rounded-[3px] border",
+                "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] px-2.5 py-1.5",
+                "text-xs font-medium text-[var(--text-primary)]",
+                "hover:bg-[var(--bg-surface)] disabled:cursor-not-allowed disabled:opacity-60",
+                "print:hidden",
+                focusRingCls,
+              ].join(" ")}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{status === "pending" ? "Re-grading…" : "Re-grade"}</span>
+            </button>
+          )}
+          <div
+            className={[
+              "flex items-baseline gap-1 rounded-[3px] border",
+              "border-[var(--exam-panel-border)] bg-[var(--bg-canvas)] px-4 py-2",
+            ].join(" ")}
+          >
+            <span className="text-3xl font-bold tabular-nums text-[var(--text-primary)]">
+              {grade.rubric_score}
+            </span>
+            <span className="text-sm font-medium text-[var(--text-secondary)]">/ 5</span>
+          </div>
         </div>
       </header>
 
