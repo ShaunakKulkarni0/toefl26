@@ -432,6 +432,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
   const [timingsMs, setTimingsMs] = useState<Record<string, number>>({});
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
+  const [confirmSkipSpeakingOpen, setConfirmSkipSpeakingOpen] = useState(false);
   const [timeUpStep, setTimeUpStep] = useState<TimedMockStep | null>(null);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [completeDone, setCompleteDone] = useState(false);
@@ -714,6 +715,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
 
   const transitionToStep = useCallback((nextStep: MockStepId, slotIndex = 0) => {
     setConfirmSubmitOpen(false);
+    setConfirmSkipSpeakingOpen(false);
     setTimeUpStep(null);
     setActionError(null);
     setPointer((prev) => ({
@@ -971,10 +973,37 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
 
   const inputsLocked = timeUpStep !== null || isTransitioning;
 
+  const skipSpeakingHeaderAction = (
+    <button
+      type="button"
+      onClick={() => setConfirmSkipSpeakingOpen(true)}
+      className={
+        "flex h-8 items-center rounded-[4px] border border-white/30 bg-transparent " +
+        "px-3 text-xs font-medium text-[var(--exam-header-fg)] hover:bg-white/10 sm:text-sm"
+      }
+    >
+      Skip Speaking &amp; Finish
+    </button>
+  );
+
   const renderModals = () => (
     <>
       <ResumeModal open={resumeModalOpen} onContinue={() => setResumeModalOpen(false)} />
       <TimeUpModal open={timeUpStep !== null} onContinue={handleTimeUpContinue} />
+      <ConfirmLeaveModal
+        open={confirmSkipSpeakingOpen}
+        title="Skip Speaking & View Results?"
+        description={
+          "Your Reading and Writing responses are already saved and will be scored now. " +
+          "Speaking will be marked as not completed on your score report."
+        }
+        confirmLabel="Finish & Score Now"
+        onReturn={() => setConfirmSkipSpeakingOpen(false)}
+        onContinue={() => {
+          setConfirmSkipSpeakingOpen(false);
+          void handleCompleteMock();
+        }}
+      />
     </>
   );
 
@@ -1616,6 +1645,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           canGoNext={true}
           nextLabel="Continue"
           onNext={() => transitionToStep("speaking_mic_check", 0)}
+          extraHeaderActions={skipSpeakingHeaderAction}
         >
           <div className="h-full overflow-y-auto px-6 py-12">
             <div className="mx-auto max-w-[720px] space-y-4 text-[var(--exam-text)]">
@@ -1647,6 +1677,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           canGoNext={true}
           nextLabel="Continue"
           onNext={() => transitionToStep("speaking_intro", 0)}
+          extraHeaderActions={skipSpeakingHeaderAction}
           helpDirections={
             "Test your microphone and confirm recording works before the Speaking section."
           }
@@ -1695,6 +1726,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           canGoNext={true}
           nextLabel="Continue"
           onNext={() => transitionToStep("speaking_interview_intro", 0)}
+          extraHeaderActions={skipSpeakingHeaderAction}
           helpDirections="Read the Speaking section directions, then select Continue."
         >
           <SectionDirectionsScreen
@@ -1733,6 +1765,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           canGoNext={true}
           nextLabel="Continue"
           onNext={() => transitionToStep("speaking_interview", 0)}
+          extraHeaderActions={skipSpeakingHeaderAction}
           helpDirections={
             "Review the interviewer scenario, then select Continue to begin Question 1."
           }
@@ -1785,7 +1818,7 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
 
   // 14. Speaking Interview (auto-paced)
   if (pointer.step === "speaking_interview") {
-    const isRecording = interviewPhaseInfo.phase === "recording";
+    const isRecording = !resumeModalOpen && interviewPhaseInfo.phase === "recording";
     const activeQNum = Math.min(interviewPhaseInfo.questionIndex + 1, interviewTotalQs);
     const overrideTimerText =
       isRecording && interviewPhaseInfo.recordingLeftSec !== null
@@ -1808,10 +1841,12 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
           canGoBack={false}
           canGoNext={false}
           onNext={() => undefined}
+          extraHeaderActions={skipSpeakingHeaderAction}
           sectionKey={`${sessionId}:speaking`}
           helpDirections={
             "Read each question briefly, wait for the tone, and speak until the response timer " +
-            "reaches 00:00:00."
+            "reaches 00:00:00. Select Skip Speaking & Finish in the header to score completed " +
+            "sections immediately."
           }
         >
           <div className="h-full overflow-y-auto">
@@ -1826,14 +1861,29 @@ export function MockRunner({ sessionId }: MockRunnerProps) {
                 {actionError}
               </div>
             ) : null}
-            <InterviewRenderer
-              item={plan.speaking.interviewItem}
-              mode="mock"
-              readingWindowConfig={readingWindowConfig}
-              externalIntroHandled={true}
-              onPhaseChange={handleInterviewPhaseChange}
-              onRecordingComplete={(qN, payload) => void handleRecordingComplete(qN, payload)}
-            />
+            {resumeModalOpen ? (
+              <div className="flex h-full items-center justify-center p-6 text-center">
+                <div
+                  className={[
+                    "max-w-md rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--exam-bg)] p-6 text-sm text-[var(--exam-text-muted)]",
+                  ].join(" ")}
+                >
+                  Select Resume to continue the Speaking section, or Skip Speaking &amp; Finish in
+                  the header.
+                </div>
+              </div>
+            ) : (
+              <InterviewRenderer
+                item={plan.speaking.interviewItem}
+                mode="mock"
+                readingWindowConfig={readingWindowConfig}
+                externalIntroHandled={true}
+                onPhaseChange={handleInterviewPhaseChange}
+                onRecordingComplete={(qN, payload) => void handleRecordingComplete(qN, payload)}
+                onSkipSpeaking={() => setConfirmSkipSpeakingOpen(true)}
+              />
+            )}
           </div>
         </ExamShell>
         {renderModals()}

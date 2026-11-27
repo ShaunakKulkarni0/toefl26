@@ -5,12 +5,18 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { POST as gradePost } from "@/app/api/grade/route";
 import { POST as attemptPost } from "@/app/api/practice/attempt/route";
 import { GET, POST } from "@/app/api/practice/items/route";
+import { PATCH as sessionPatch } from "@/app/api/sessions/[id]/route";
+import { POST as sessionsPost } from "@/app/api/sessions/route";
 import {
   ALL_KNOWN_SKILL_TAGS,
   ERROR_TAXONOMY,
   TASK_TYPES,
   getSkillTagMeta,
+  parseCtwText,
   type BuildASentenceItem,
+  type MockPlan,
+  type MockScoreReport,
+  type ReadingItem,
   type TaskType,
 } from "@/core";
 import { closeDb } from "@/server/db/db_client";
@@ -276,5 +282,112 @@ describe("grade API payload normalization", () => {
       }),
     );
     expect(emptyRes.status).toBe(400);
+  });
+});
+
+function buildReadingAnswersPayload(items: readonly ReadingItem[]) {
+  const completeTheWords: Record<string, string[]> = {};
+  const multipleChoice: Record<string, Record<string, "A" | "B" | "C" | "D">> = {};
+  for (const item of items) {
+    if (item.type === "complete_the_words") {
+      completeTheWords[item.id] = parseCtwText(item.text).gaps.map((g) =>
+        (g.acceptedAnswers[0] ?? "").slice(g.visible.length),
+      );
+    } else {
+      const qs: Record<string, "A" | "B" | "C" | "D"> = {};
+      for (const q of item.questions) {
+        qs[q.id] = q.answer;
+      }
+      multipleChoice[item.id] = qs;
+    }
+  }
+  return { completeTheWords, multipleChoice };
+}
+
+describe("mock session skip speaking completion", () => {
+  it("completes and scores Reading + Writing immediately when Speaking is skipped", async () => {
+    const createRes = await sessionsPost(
+      new Request("http://localhost/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "mock", mockId: "mock-01" }),
+      }),
+    );
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as { sessionId: string; plan: MockPlan };
+    expect(created.sessionId).toBeTruthy();
+
+    const routerAnswers = buildReadingAnswersPayload(created.plan.reading.routerItems);
+    const routerRes = await sessionPatch(
+      new Request(`http://localhost/api/sessions/${created.sessionId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "finish_reading_router",
+          answers: { reading: routerAnswers },
+        }),
+      }),
+      { params: Promise.resolve({ id: created.sessionId }) },
+    );
+    expect(routerRes.status).toBe(200);
+    const routerData = (await routerRes.json()) as { stage2Items: ReadingItem[] };
+    const stage2Answers = buildReadingAnswersPayload(routerData.stage2Items);
+
+    const buildASentence: Record<string, string[]> = {};
+    for (const bas of created.plan.writing.buildASentenceItems) {
+      buildASentence[bas.id] = [...bas.answer];
+    }
+
+    const completeRes = await sessionPatch(
+      new Request(`http://localhost/api/sessions/${created.sessionId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "complete",
+          currentPointer: { step: "test_end", slotIndex: 0, moduleStartedAtMs: {} },
+          answers: {
+            reading: {
+              completeTheWords: {
+                ...routerAnswers.completeTheWords,
+                ...stage2Answers.completeTheWords,
+              },
+              multipleChoice: {
+                ...routerAnswers.multipleChoice,
+                ...stage2Answers.multipleChoice,
+              },
+            },
+            writing: {
+              buildASentence,
+              email:
+                "Dear Professor Rivera,\n\nI am writing to confirm our research presentation " +
+                "time and request feedback on our preliminary dataset.\n\nBest,\nJordan",
+              academicDiscussion:
+                "Public study spaces remain essential because they offer structured peer " +
+                "accountability and reliable quiet zones that many shared apartments lack. " +
+                "Extending late-night library hours directly supports working students.",
+            },
+            speaking: { completedQuestions: [], audioIds: {}, transcripts: {} },
+          },
+        }),
+      }),
+      { params: Promise.resolve({ id: created.sessionId }) },
+    );
+    expect(completeRes.status).toBe(200);
+
+    const completed = (await completeRes.json()) as {
+      ok: boolean;
+      session: { status: string };
+      report: MockScoreReport;
+    };
+    expect(completed.ok).toBe(true);
+    expect(completed.session.status).toBe("completed");
+    expect(completed.report.reading?.band).toBeGreaterThanOrEqual(1);
+    expect(completed.report.reading?.band).toBeLessThanOrEqual(6);
+    expect(completed.report.writing?.band).toBeGreaterThanOrEqual(1);
+    expect(completed.report.writing?.band).toBeLessThanOrEqual(6);
+    expect(completed.report.speaking?.band).toBeNull();
+    expect(completed.report.overall.band).toBeGreaterThanOrEqual(1);
+    expect(completed.report.overall.isPartial).toBe(true);
+    expect(completed.report.overall.availableSections).toEqual(["reading", "writing"]);
   });
 });

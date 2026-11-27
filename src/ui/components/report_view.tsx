@@ -1065,84 +1065,98 @@ export function ReportView({ sessionId }: ReportViewProps) {
         </section>
 
         {/* Panel 3: Speaking */}
-        <section
-          id="panel-speaking"
-          role="tabpanel"
-          aria-labelledby="tab-speaking"
-          className={[
-            panelCls,
-            "print-expand space-y-5",
-            activeTab === "speaking" ? "block" : "hidden print:block",
-          ].join(" ")}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-                Speaking* (Interview only)
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Take an Interview only; Listen &amp; Repeat is not assessed.
-              </p>
-            </div>
-            {report.speaking && (
-              <span
-                className={[
-                  "rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
-                  "px-3 py-1.5 text-xs font-semibold tabular-nums text-[var(--text-primary)]",
-                ].join(" ")}
-              >
-                Raw total: {report.speaking.interview.rawTotal} /{" "}
-                {report.speaking.interview.maxRawTotal}
-              </span>
-            )}
-          </div>
+        {(() => {
+          const speakingWasSkipped = Boolean(
+            report.speaking &&
+            report.speaking.band === null &&
+            report.speaking.interview.questionScores.every((q) => q.grade === null) &&
+            Object.keys(audioByQuestion).length === 0 &&
+            !Object.keys(gradeJobs).some((k) => k.startsWith("interview_") || k.startsWith("q")),
+          );
+          return (
+            <section
+              id="panel-speaking"
+              role="tabpanel"
+              aria-labelledby="tab-speaking"
+              className={[
+                panelCls,
+                "print-expand space-y-5",
+                activeTab === "speaking" ? "block" : "hidden print:block",
+              ].join(" ")}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                    Speaking* (Interview only)
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Take an Interview only; Listen &amp; Repeat is not assessed.
+                  </p>
+                </div>
+                {report.speaking && !speakingWasSkipped && (
+                  <span
+                    className={[
+                      "rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]",
+                      "px-3 py-1.5 text-xs font-semibold tabular-nums text-[var(--text-primary)]",
+                    ].join(" ")}
+                  >
+                    Raw total: {report.speaking.interview.rawTotal} /{" "}
+                    {report.speaking.interview.maxRawTotal}
+                  </span>
+                )}
+              </div>
 
-          {!report.speaking ? (
-            <p className="text-sm text-[var(--text-secondary)]">
-              Speaking section was not completed in this session.
-            </p>
-          ) : (
-            <div className="space-y-5">
-              {report.speaking.interview.questionScores.map((qScore) => {
-                const interviewItem = itemsById[report.speaking?.interview.itemId ?? ""];
-                const qPrompt =
-                  interviewItem?.type === "interview"
-                    ? interviewItem.questions.find((q) => q.n === qScore.questionN)?.text
-                    : undefined;
-                const audioId = audioByQuestion[String(qScore.questionN)];
-                const audioSrc = audioId ? `/api/audio/${audioId}` : undefined;
-                const job =
-                  gradeJobs[`interview_q${qScore.questionN}`] ??
-                  gradeJobs[`q${qScore.questionN}`] ??
-                  gradeJobs[String(qScore.questionN)];
-                const gradeRec = qScore.grade as unknown as Record<string, unknown> | null;
-                const transcript =
-                  qScore.grade?.delivery?.transcript ??
-                  (typeof gradeRec?.transcript === "string" ? gradeRec.transcript : null) ??
-                  (typeof speakingTranscripts[String(qScore.questionN)] === "string"
-                    ? String(speakingTranscripts[String(qScore.questionN)])
-                    : "");
+              {!report.speaking || speakingWasSkipped ? (
+                <div className={subCardCls}>
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    Speaking section was skipped in this session. Your Reading and Writing scores
+                    are included in your partial overall band estimate.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {report.speaking.interview.questionScores.map((qScore) => {
+                    const interviewItem = itemsById[report.speaking?.interview.itemId ?? ""];
+                    const qPrompt =
+                      interviewItem?.type === "interview"
+                        ? interviewItem.questions.find((q) => q.n === qScore.questionN)?.text
+                        : undefined;
+                    const audioId = audioByQuestion[String(qScore.questionN)];
+                    const audioSrc = audioId ? `/api/audio/${audioId}` : undefined;
+                    const job =
+                      gradeJobs[`interview_q${qScore.questionN}`] ??
+                      gradeJobs[`q${qScore.questionN}`] ??
+                      gradeJobs[String(qScore.questionN)];
+                    const gradeRec = qScore.grade as unknown as Record<string, unknown> | null;
+                    const transcript =
+                      qScore.grade?.delivery?.transcript ??
+                      (typeof gradeRec?.transcript === "string" ? gradeRec.transcript : null) ??
+                      (typeof speakingTranscripts[String(qScore.questionN)] === "string"
+                        ? String(speakingTranscripts[String(qScore.questionN)])
+                        : "");
 
-                const label = qPrompt
-                  ? `Question ${qScore.questionN}: ${qPrompt}`
-                  : `Question ${qScore.questionN}`;
+                    const label = qPrompt
+                      ? `Question ${qScore.questionN}: ${qPrompt}`
+                      : `Question ${qScore.questionN}`;
 
-                return (
-                  <AnnotatedResponseWidget
-                    key={qScore.questionN}
-                    taskLabel={label}
-                    responseText={transcript}
-                    grade={qScore.grade}
-                    audioSrc={audioSrc}
-                    status={job && retryingGradeId === job.id ? "pending" : job?.status}
-                    errorMessage={job?.error}
-                    onRetry={job ? () => void handleRetryGrading(job.id) : undefined}
-                  />
-                );
-              })}
-            </div>
-          )}
-        </section>
+                    return (
+                      <AnnotatedResponseWidget
+                        key={qScore.questionN}
+                        taskLabel={label}
+                        responseText={transcript}
+                        grade={qScore.grade}
+                        audioSrc={audioSrc}
+                        status={job && retryingGradeId === job.id ? "pending" : job?.status}
+                        errorMessage={job?.error}
+                        onRetry={job ? () => void handleRetryGrading(job.id) : undefined}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          );
+        })()}
 
         {/* Panel 4: Next steps */}
         <section

@@ -34,6 +34,7 @@ export interface InterviewRendererProps {
     questionN: number,
     payload: { blob?: Blob; transcript?: string; durationMs: number; rmsPeak: number },
   ) => void;
+  onSkipSpeaking?: () => void;
 }
 
 interface QuestionRecordSummary {
@@ -101,6 +102,7 @@ export function InterviewRenderer({
   readingWindowOverrideSec = null,
   onPhaseChange,
   onRecordingComplete,
+  onSkipSpeaking,
 }: InterviewRendererProps) {
   const [phase, setPhase] = useState<QuestionPhase>(externalIntroHandled ? "reading" : "intro");
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -131,9 +133,10 @@ export function InterviewRenderer({
   const rmsPeakRef = useRef(0);
   const recordingStartedAtRef = useRef(0);
   const playbackUrlRef = useRef<string | null>(null);
-  const lastItemIdRef = useRef<string | null>(null);
   const onPhaseChangeRef = useRef(onPhaseChange);
   onPhaseChangeRef.current = onPhaseChange;
+  const onRecordingCompleteRef = useRef(onRecordingComplete);
+  onRecordingCompleteRef.current = onRecordingComplete;
 
   const isHideControlled = hideQuestionProp !== undefined;
   const hideQuestionWhileRecording = isHideControlled ? hideQuestionProp : localHideQuestion;
@@ -210,14 +213,6 @@ export function InterviewRenderer({
     releaseCaptureResources();
     revokePlaybackUrl();
   }, [clearAllTimers, releaseCaptureResources, revokePlaybackUrl]);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      cleanupAll();
-    };
-  }, [cleanupAll]);
 
   useEffect(() => {
     onPhaseChangeRef.current?.({
@@ -441,7 +436,7 @@ export function InterviewRenderer({
               hasAudio: true,
             },
           }));
-          onRecordingComplete?.(q.n, payload);
+          onRecordingCompleteRef.current?.(q.n, payload);
 
           if (mode === "mock") {
             setPhase("saving");
@@ -496,7 +491,6 @@ export function InterviewRenderer({
       item.questions,
       item.response_time_s,
       mode,
-      onRecordingComplete,
       releaseCaptureResources,
       revokePlaybackUrl,
     ],
@@ -569,33 +563,29 @@ export function InterviewRenderer({
   startReadingForQuestionRef.current = startReadingForQuestion;
 
   useEffect(() => {
-    if (lastItemIdRef.current !== item.id) {
-      lastItemIdRef.current = item.id;
+    mountedRef.current = true;
+    cleanupAll();
+    setQuestionIndex(0);
+    setReadingProgressPct(100);
+    setRecordingLeftSec(item.response_time_s);
+    setRmsLevel(0);
+    setMicError("");
+    setMockMicModalOpen(false);
+    setLiveAnnouncement("");
+    setTranscriptText("");
+    setShowTranscriptPanel(false);
+    setPlaybackUrl(null);
+    setSummaries({});
+    if (externalIntroHandled) {
+      startReadingForQuestionRef.current(0);
+    } else {
+      setPhase("intro");
+    }
+    return () => {
+      mountedRef.current = false;
       cleanupAll();
-      setQuestionIndex(0);
-      setReadingProgressPct(100);
-      setRecordingLeftSec(item.response_time_s);
-      setRmsLevel(0);
-      setMicError("");
-      setMockMicModalOpen(false);
-      setLiveAnnouncement("");
-      setTranscriptText("");
-      setShowTranscriptPanel(false);
-      setPlaybackUrl(null);
-      setSummaries({});
-      if (externalIntroHandled) {
-        startReadingForQuestion(0);
-      } else {
-        setPhase("intro");
-      }
-    }
-  }, [cleanupAll, externalIntroHandled, item.id, item.response_time_s, startReadingForQuestion]);
-
-  useEffect(() => {
-    if (externalIntroHandled && phase === "intro") {
-      startReadingForQuestion(0);
-    }
-  }, [externalIntroHandled, phase, startReadingForQuestion]);
+    };
+  }, [cleanupAll, externalIntroHandled, item.id, item.response_time_s]);
 
   function handleStopRecordingEarly() {
     if (mode !== "practice") {
@@ -645,7 +635,7 @@ export function InterviewRenderer({
       },
     }));
 
-    onRecordingComplete?.(currentQuestion.n, {
+    onRecordingCompleteRef.current?.(currentQuestion.n, {
       transcript: trimmed,
       durationMs,
       rmsPeak,
@@ -1146,7 +1136,19 @@ export function InterviewRenderer({
                 </p>
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex items-center justify-end gap-2">
+              {onSkipSpeaking ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMockMicModalOpen(false);
+                    onSkipSpeaking();
+                  }}
+                  className={secondaryBtnCls}
+                >
+                  Skip Speaking &amp; Finish
+                </button>
+              ) : null}
               <button type="button" onClick={handleRetryMockMic} className={primaryBtnCls}>
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 Try again

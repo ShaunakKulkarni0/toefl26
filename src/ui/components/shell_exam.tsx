@@ -48,6 +48,7 @@ export interface ExamShellProps {
   onJumpToItem?: (index: number) => void;
   helpDirections?: string;
   sectionKey?: string;
+  extraHeaderActions?: ReactNode;
   practiceStripSlot?: ReactNode;
   children: ReactNode;
 }
@@ -251,12 +252,16 @@ export function ConfirmLeaveModal({
   open,
   title,
   unansweredCount,
+  description,
+  confirmLabel,
   onReturn,
   onContinue,
 }: {
   open: boolean;
   title?: string;
   unansweredCount?: number;
+  description?: string;
+  confirmLabel?: string;
   onReturn: () => void;
   onContinue: () => void;
 }) {
@@ -275,11 +280,13 @@ export function ConfirmLeaveModal({
         {title ?? "Confirm Navigation"}
       </h2>
       <p className="mt-3 text-[15px] leading-relaxed text-[var(--exam-text-muted)]">
-        {typeof unansweredCount === "number" && unansweredCount > 0
-          ? `You have ${unansweredCount} unanswered ` +
-            `${unansweredCount === 1 ? "question" : "questions"}. ` +
-            "Are you sure you want to continue?"
-          : "Once you leave this screen, you may not be able to return."}
+        {description
+          ? description
+          : typeof unansweredCount === "number" && unansweredCount > 0
+            ? `You have ${unansweredCount} unanswered ` +
+              `${unansweredCount === 1 ? "question" : "questions"}. ` +
+              "Are you sure you want to continue?"
+            : "Once you leave this screen, you may not be able to return."}
       </p>
       <div className="mt-6 flex items-center justify-end gap-3">
         <button
@@ -302,7 +309,7 @@ export function ConfirmLeaveModal({
             "text-sm font-medium text-white hover:opacity-95"
           }
         >
-          Continue
+          {confirmLabel ?? "Continue"}
         </button>
       </div>
     </ExamModalDialog>
@@ -703,6 +710,7 @@ export function ExamShell({
   onJumpToItem,
   helpDirections,
   sectionKey,
+  extraHeaderActions,
   practiceStripSlot,
   children,
 }: ExamShellProps) {
@@ -967,6 +975,7 @@ export function ExamShell({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {extraHeaderActions}
             {showReviewButton ? (
               <button
                 type="button"
