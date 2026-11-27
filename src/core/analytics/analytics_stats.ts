@@ -418,3 +418,175 @@ export function computeDailyActivity28d(
 
   return days;
 }
+
+/** Canonical TOEFL 2026 task type identifiers ordered across Reading, Writing, and Speaking. */
+export type CoreTaskType =
+  | "complete_the_words"
+  | "daily_life"
+  | "academic_passage"
+  | "build_a_sentence"
+  | "write_email"
+  | "academic_discussion"
+  | "interview";
+
+/** Readiness and volume standing for a single TOEFL 2026 task type. */
+export interface TaskTypeStanding {
+  taskType: CoreTaskType;
+  section: "reading" | "writing" | "speaking";
+  kind: "objective" | "constructed";
+  attempts: number;
+  readinessPct: number | null;
+  metricLabel: string;
+  detailLabel: string;
+}
+
+/** Top 3 focus and Top 3 safest task-type standings across all 7 question types. */
+export interface TaskTypeStandingsResult {
+  all: TaskTypeStanding[];
+  needsWork: TaskTypeStanding[];
+  safest: TaskTypeStanding[];
+}
+
+const CANONICAL_TASK_META: ReadonlyArray<{
+  taskType: CoreTaskType;
+  section: "reading" | "writing" | "speaking";
+  kind: "objective" | "constructed";
+}> = [
+  { taskType: "complete_the_words", section: "reading", kind: "objective" },
+  { taskType: "daily_life", section: "reading", kind: "objective" },
+  { taskType: "academic_passage", section: "reading", kind: "objective" },
+  { taskType: "build_a_sentence", section: "writing", kind: "objective" },
+  { taskType: "write_email", section: "writing", kind: "constructed" },
+  { taskType: "academic_discussion", section: "writing", kind: "constructed" },
+  { taskType: "interview", section: "speaking", kind: "constructed" },
+];
+
+/**
+ * Rank all 7 TOEFL 2026 task types into Top 3 needing focus (`needsWork`) and Top 3 safest
+ * right now (`safest`), with zero overlap and never marking untested tasks as safe.
+ */
+export function computeTaskTypeStandings(
+  objectiveRecords: readonly ObjectiveAttemptRecord[],
+  constructedTrends: readonly ConstructedTrendSummary[],
+): TaskTypeStandingsResult {
+  const objectiveBuckets = new Map<string, { items: number; correct: number; total: number }>();
+  for (const record of objectiveRecords) {
+    const { correct, total } = resolveRecordCounts(record);
+    const prev = objectiveBuckets.get(record.taskType) ?? { items: 0, correct: 0, total: 0 };
+    objectiveBuckets.set(record.taskType, {
+      items: prev.items + 1,
+      correct: prev.correct + correct,
+      total: prev.total + total,
+    });
+  }
+
+  const trendByType = new Map<string, ConstructedTrendSummary>();
+  for (const trend of constructedTrends) {
+    trendByType.set(trend.taskType, trend);
+  }
+
+  const scored = CANONICAL_TASK_META.map((meta, orderIdx) => {
+    if (meta.kind === "objective") {
+      const bucket = objectiveBuckets.get(meta.taskType);
+      const total = bucket?.total ?? 0;
+      const correct = bucket?.correct ?? 0;
+      const itemAttempts = bucket?.items ?? 0;
+
+      if (total === 0) {
+        return {
+          standing: {
+            taskType: meta.taskType,
+            section: meta.section,
+            kind: meta.kind,
+            attempts: 0,
+            readinessPct: null,
+            metricLabel: "Not practiced",
+            detailLabel: "0 attempts",
+          } satisfies TaskTypeStanding,
+          sortScore: -1,
+          orderIdx,
+        };
+      }
+
+      const rawPct = Math.round((correct / total) * 100);
+      const sortScore = computeSmoothedAccuracy(correct, total) * 100;
+      return {
+        standing: {
+          taskType: meta.taskType,
+          section: meta.section,
+          kind: meta.kind,
+          attempts: total,
+          readinessPct: rawPct,
+          metricLabel: `${rawPct}%`,
+          detailLabel: `${correct}/${total} correct (${itemAttempts} ${
+            itemAttempts === 1 ? "item" : "items"
+          })`,
+        } satisfies TaskTypeStanding,
+        sortScore,
+        orderIdx,
+      };
+    }
+
+    const trend = trendByType.get(meta.taskType);
+    if (!trend || trend.count === 0) {
+      return {
+        standing: {
+          taskType: meta.taskType,
+          section: meta.section,
+          kind: meta.kind,
+          attempts: 0,
+          readinessPct: null,
+          metricLabel: "Not practiced",
+          detailLabel: "0 graded",
+        } satisfies TaskTypeStanding,
+        sortScore: -1,
+        orderIdx,
+      };
+    }
+
+    const sortScore = (trend.averageScore / 5) * 100;
+    const readinessPct = Math.round(sortScore);
+    return {
+      standing: {
+        taskType: meta.taskType,
+        section: meta.section,
+        kind: meta.kind,
+        attempts: trend.count,
+        readinessPct,
+        metricLabel: `${trend.averageScore.toFixed(1)} / 5`,
+        detailLabel: `Est. band ${trend.averageBand.toFixed(1)} · ${trend.count} graded`,
+      } satisfies TaskTypeStanding,
+      sortScore,
+      orderIdx,
+    };
+  });
+
+  const needsWorkSorted = [...scored].sort((a, b) => {
+    const aUntested = a.standing.attempts === 0 ? 0 : 1;
+    const bUntested = b.standing.attempts === 0 ? 0 : 1;
+    if (aUntested !== bUntested) return aUntested - bUntested;
+    if (a.sortScore !== b.sortScore) return a.sortScore - b.sortScore;
+    if (a.standing.attempts !== b.standing.attempts)
+      return a.standing.attempts - b.standing.attempts;
+    return a.orderIdx - b.orderIdx;
+  });
+  const needsWork = needsWorkSorted.slice(0, 3).map((entry) => entry.standing);
+  const needsWorkSet = new Set(needsWork.map((item) => item.taskType));
+
+  const safestSorted = scored
+    .filter((entry) => entry.standing.attempts > 0 && !needsWorkSet.has(entry.standing.taskType))
+    .sort((a, b) => {
+      if (b.sortScore !== a.sortScore) return b.sortScore - a.sortScore;
+      if (b.standing.attempts !== a.standing.attempts) {
+        return b.standing.attempts - a.standing.attempts;
+      }
+      return a.orderIdx - b.orderIdx;
+    });
+  const safest = safestSorted.slice(0, 3).map((entry) => entry.standing);
+
+  return {
+    all: scored.map((entry) => entry.standing),
+    needsWork,
+    safest,
+  };
+}

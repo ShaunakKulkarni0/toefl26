@@ -8,6 +8,7 @@ import {
   computeDifficultyHeatmap,
   computeSmoothedAccuracy,
   computeTagStats,
+  computeTaskTypeStandings,
   computeTopWeaknesses,
   computeWilsonLowerBound90,
   type ErrorLogAttemptInput,
@@ -268,5 +269,175 @@ describe("analytics_error_log_and_recommendations", () => {
     expect(recs[0]?.tag).toBe("ctw_preposition");
     expect(recs[1]?.tag).toBe("scanning");
     expect(recs[2]?.taskType).toBe("write_email");
+  });
+
+  it("ranks all 7 task types into non-overlapping Top 3 needsWork and safest", () => {
+    const empty = computeTaskTypeStandings([], []);
+    expect(empty.needsWork).toHaveLength(3);
+    expect(empty.safest).toEqual([]);
+
+    const now = Date.UTC(2026, 4, 20);
+    const mixed = computeTaskTypeStandings(
+      [
+        {
+          itemId: "rdl-1",
+          taskType: "daily_life",
+          tags: ["detail"],
+          difficulty: 2,
+          isCorrect: true,
+          correctCount: 9,
+          totalCount: 10,
+          timeSpentMs: 40_000,
+          timestampMs: now,
+        },
+        {
+          itemId: "rap-1",
+          taskType: "academic_passage",
+          tags: ["inference"],
+          difficulty: 3,
+          isCorrect: true,
+          correctCount: 8,
+          totalCount: 10,
+          timeSpentMs: 80_000,
+          timestampMs: now,
+        },
+        {
+          itemId: "bas-1",
+          taskType: "build_a_sentence",
+          tags: ["bas_relative_clause"],
+          difficulty: 2,
+          isCorrect: true,
+          correctCount: 17,
+          totalCount: 20,
+          timeSpentMs: 15_000,
+          timestampMs: now,
+        },
+        {
+          itemId: "ctw-1",
+          taskType: "complete_the_words",
+          tags: ["ctw_inflection"],
+          difficulty: 3,
+          isCorrect: false,
+          correctCount: 7,
+          totalCount: 10,
+          timeSpentMs: 40_000,
+          timestampMs: now,
+        },
+      ],
+      computeConstructedTrends([
+        {
+          attemptId: "e-1",
+          itemId: "eml-0001",
+          taskType: "write_email",
+          timestampMs: now,
+          rubricScore: 3,
+          estimatedTaskBand: 4.0,
+        },
+        {
+          attemptId: "d-1",
+          itemId: "acd-0001",
+          taskType: "academic_discussion",
+          timestampMs: now,
+          rubricScore: 3,
+          estimatedTaskBand: 4.0,
+        },
+      ]),
+    );
+
+    expect(mixed.needsWork.map((x) => x.taskType)).toEqual([
+      "interview",
+      "write_email",
+      "academic_discussion",
+    ]);
+    expect(mixed.safest.map((x) => x.taskType)).toEqual([
+      "daily_life",
+      "build_a_sentence",
+      "academic_passage",
+    ]);
+
+    const overlap = mixed.needsWork.filter((n) =>
+      mixed.safest.some((s) => s.taskType === n.taskType),
+    );
+    expect(overlap).toHaveLength(0);
+
+    const allTested = computeTaskTypeStandings(
+      [
+        {
+          itemId: "rdl-1",
+          taskType: "daily_life",
+          tags: ["detail"],
+          difficulty: 2,
+          isCorrect: true,
+          correctCount: 10,
+          totalCount: 10,
+          timeSpentMs: 40_000,
+          timestampMs: now,
+        },
+        {
+          itemId: "rap-1",
+          taskType: "academic_passage",
+          tags: ["inference"],
+          difficulty: 3,
+          isCorrect: true,
+          correctCount: 9,
+          totalCount: 10,
+          timeSpentMs: 80_000,
+          timestampMs: now,
+        },
+        {
+          itemId: "bas-1",
+          taskType: "build_a_sentence",
+          tags: ["bas_relative_clause"],
+          difficulty: 2,
+          isCorrect: true,
+          correctCount: 18,
+          totalCount: 20,
+          timeSpentMs: 15_000,
+          timestampMs: now,
+        },
+        {
+          itemId: "ctw-1",
+          taskType: "complete_the_words",
+          tags: ["ctw_inflection"],
+          difficulty: 3,
+          isCorrect: false,
+          correctCount: 6,
+          totalCount: 10,
+          timeSpentMs: 40_000,
+          timestampMs: now,
+        },
+      ],
+      computeConstructedTrends([
+        {
+          attemptId: "e-1",
+          itemId: "eml-0001",
+          taskType: "write_email",
+          timestampMs: now,
+          rubricScore: 2,
+          estimatedTaskBand: 3.0,
+        },
+        {
+          attemptId: "d-1",
+          itemId: "acd-0001",
+          taskType: "academic_discussion",
+          timestampMs: now,
+          rubricScore: 4,
+          estimatedTaskBand: 5.0,
+        },
+        {
+          attemptId: "i-1",
+          itemId: "int-0001",
+          taskType: "interview",
+          timestampMs: now,
+          rubricScore: 2,
+          estimatedTaskBand: 3.0,
+        },
+      ]),
+    );
+    expect(allTested.needsWork).toHaveLength(3);
+    expect(allTested.safest).toHaveLength(3);
+    expect(allTested.needsWork.map((x) => x.taskType)).toContain("write_email");
+    expect(allTested.needsWork.map((x) => x.taskType)).toContain("interview");
+    expect(allTested.safest.map((x) => x.taskType)).toContain("daily_life");
   });
 });

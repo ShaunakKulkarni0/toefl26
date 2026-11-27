@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { computeConstructedTrends, computeTaskTypeStandings } from "@/core";
+import { buildObjectiveAttemptRecords, getAggregatedErrorRows } from "@/app/api/_shared";
 import { loadServerContent } from "@/server/content/content_service";
 import { getRepository } from "@/server/db/db_repository";
+import { TaskFocusSummaryWidget } from "@/ui/components/widget_task_focus_summary";
 
 export const dynamic = "force-dynamic";
 
@@ -82,6 +85,16 @@ export default function HomePage() {
   const mockSessions = repo.listSessions("mock");
   const activeMock = mockSessions.find((session) => session.status === "in_progress") ?? null;
   const daysToTest = computeDaysToTestDay(settings.testDate);
+  const allResponses = repo.listAllResponses();
+  const hasAttemptData = allResponses.length > 0;
+  const taskStandings = hasAttemptData
+    ? computeTaskTypeStandings(
+        buildObjectiveAttemptRecords(allResponses, index),
+        computeConstructedTrends(
+          getAggregatedErrorRows(allResponses, repo.listAllGrades()).constructedRecords,
+        ),
+      )
+    : null;
 
   const secondaryLinks = [
     {
@@ -214,6 +227,8 @@ export default function HomePage() {
           </Link>
         ))}
       </section>
+
+      {taskStandings ? <TaskFocusSummaryWidget standings={taskStandings} /> : null}
 
       <section aria-label="Secondary utilities" className="space-y-2">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

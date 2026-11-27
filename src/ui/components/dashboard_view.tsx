@@ -39,7 +39,9 @@ import type {
   ErrorLogRow,
   PracticeRecommendation,
   TagStat,
+  TaskTypeStandingsResult,
 } from "@/core/analytics";
+import { TaskFocusSummaryWidget } from "./widget_task_focus_summary";
 
 interface MockHistoryEntry {
   sessionId?: string;
@@ -98,6 +100,7 @@ interface AnalyticsPayload {
   dailyActivity?: DailyActivityDay[];
   timeManagement?: TimeManagementSummary | null;
   recommendations?: PracticeRecommendation[];
+  taskStandings?: TaskTypeStandingsResult;
   dueReviewCount?: number;
 }
 
@@ -662,6 +665,9 @@ export function DashboardView() {
           )}
         </div>
       </section>
+
+      {/* Top 3 Work On Most & Top 3 Safest Question Types */}
+      {data?.taskStandings ? <TaskFocusSummaryWidget standings={data.taskStandings} /> : null}
 
       {/* Strengths / Weaknesses / Speed issues */}
       <section aria-labelledby="skills-heading" className="space-y-3">

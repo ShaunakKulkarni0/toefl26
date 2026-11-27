@@ -5,6 +5,7 @@ import {
   computeDailyActivity28d,
   computeDifficultyHeatmap,
   computeTagStats,
+  computeTaskTypeStandings,
   computeTopWeaknesses,
 } from "@/core";
 import { loadServerContent } from "@/server/content/content_service";
@@ -40,6 +41,7 @@ export async function GET(): Promise<NextResponse> {
     const constructedTrends = computeConstructedTrends(constructedRecords);
     const topWeaknesses = computeTopWeaknesses(errorLog, tagStats, now);
     const recommendations = buildRecommendations(tagStats, errorLog, constructedTrends);
+    const taskStandings = computeTaskTypeStandings(objRecords, constructedTrends);
 
     const dailyActivity = computeDailyActivity28d(
       responses.map((r) => ({ timestampMs: r.createdAt, timeSpentMs: r.timeMs })),
@@ -185,6 +187,7 @@ export async function GET(): Promise<NextResponse> {
       activity28d: dailyActivity,
       timeManagement,
       recommendations,
+      taskStandings,
     });
   } catch (err) {
     return handleApiError(err);
