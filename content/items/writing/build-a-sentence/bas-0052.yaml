@@ -1,0 +1,44 @@
+id: bas-0052
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: daily_life
+  subject: water_meters
+tags: [bas_passive]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Omar
+  line: Do technicians inspect the apartment building water meters every year?
+speaker_b:
+  name: You
+template:
+  - Yes, every floor
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - each autumn.
+chunks:
+  - city
+  - licensed
+  - is
+  - by
+  - plumbers
+  - inspected
+answer:
+  - is
+  - inspected
+  - by
+  - licensed
+  - city
+  - plumbers
+alternate_answers: []
+distractors: []
+explanation: Passive voice requires 'be' + past participle ('is inspected') followed by a 'by' agent phrase for the performers of the action.

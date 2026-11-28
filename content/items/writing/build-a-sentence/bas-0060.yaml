@@ -1,0 +1,50 @@
+id: bas-0060
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: optical_mirrors
+tags: [bas_causative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Jonas
+  line: Did your physics lab polish those curved telescope lenses yourselves?
+speaker_b:
+  name: You
+template:
+  - No, we
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - both
+  - workshop
+  - to
+  - got
+  - lenses
+  - an
+  - coat
+  - optical
+answer:
+  - got
+  - an
+  - optical
+  - workshop
+  - to
+  - coat
+  - both
+  - lenses
+alternate_answers: []
+distractors: []
+explanation: Active causative constructions with 'get' require a full to-infinitive after the agent ('got an optical workshop to coat both lenses').

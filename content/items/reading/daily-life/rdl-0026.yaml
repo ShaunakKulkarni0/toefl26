@@ -1,0 +1,58 @@
+id: rdl-0026
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: archive_loan_rules
+tags: [detail, inference, trap_near_miss]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: policy
+  render:
+    title: "Special Collections Map Room: Imaging Policy"
+    subtitle: "Alden Rare Book Library"
+    body: >
+      Folios dated prior to 1850 cannot leave the glass reading cradles and may not be placed
+      under personal smartphone clamps. Researchers needing high-resolution scans must submit
+      folio call numbers at least four business days ahead so conservation staff can mount the
+      maps on the overhead cold-light scanner.
+    footer: "Handheld flashless photos remain allowed for post-1850 survey sheets."
+  word_count: 66
+questions:
+  - id: q1
+    subtype: inference
+    stem: "What can be inferred about a researcher who arrives unannounced needing scans of an 1812 harbor map?"
+    options:
+      A: "Conservation staff will immediately place the map under a smartphone clamp."
+      B: "The researcher can photograph it handheld without flash right away."
+      C: "The scan cannot be performed the same day because four business days of advance notice are required."
+      D: "The researcher may check the 1812 folio out overnight on a reading cradle."
+    answer: C
+    explanation: "Because maps dated before 1850 require conservation mounting on the cold-light scanner with requests submitted at least four business days ahead, walk-in scans cannot be done immediately."
+    distractor_rationale:
+      A: "Personal smartphone clamps are prohibited on pre-1850 folios."
+      B: "Handheld photos are only permitted for post-1850 survey sheets."
+      D: "Pre-1850 folios cannot leave the glass reading cradles."
+    tags: [inference, trap_near_miss]
+  - id: q2
+    subtype: detail
+    stem: "When are handheld flashless photographs permitted in the Map Room?"
+    options:
+      A: "For all eighteenth-century coastal atlases inside cradles"
+      B: "For post-1850 survey sheets"
+      C: "Only when conservation staff attach personal clamps"
+      D: "Whenever the overhead cold-light scanner is offline"
+    answer: B
+    explanation: "The footer specifies that handheld flashless photos remain allowed for post-1850 survey sheets."
+    distractor_rationale:
+      A: "Eighteenth-century maps predate 1850 and require the overhead scanner."
+      C: "Clamps are banned on pre-1850 maps rather than attached by staff."
+      D: "No scanner outage exception is stated."
+    tags: [detail]

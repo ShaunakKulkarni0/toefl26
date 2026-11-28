@@ -1,0 +1,43 @@
+id: int-0009
+type: interview
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: urban_green_spaces
+tags: [int_personal, int_experience, int_opinion, int_societal]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+scenario: >
+  You are taking part in an urban design interview examining how neighborhood residents value
+  city parks, community gardens, and shaded public plazas. The interviewer will ask four
+  questions aloud, one after another, and you will have 45 seconds to answer each.
+interviewer:
+  name: "Ms. Takahashi"
+questions:
+  - n: 1
+    function: personal
+    text: "To start, how often do you spend time in a local park or outdoor green area, and what activities usually bring you there?"
+  - n: 2
+    function: experience
+    text: "Could you tell me about a specific memory of an outdoor public space that stood out to you or made an ordinary day better?"
+  - n: 3
+    function: opinion
+    text: "Some municipal planners prefer building compact pocket parks across many blocks rather than investing in one large central park. Which approach do you favor, and why?"
+  - n: 4
+    function: societal
+    text: "Looking ahead twenty years as summers grow warmer, how will urban green infrastructure affect public health and daily city life?"
+response_time_s: 45
+grading_notes: >
+  Evaluate four 45-second spoken responses following the official Q1-Q4 functional sequence:
+  Q1 (personal): concrete personal habits/frequency of visiting parks rather than vague claims.
+  Q2 (experience): clear past-tense narrative describing one outdoor space, why it stood out,
+  and its concrete personal effect.
+  Q3 (opinion): reasoned comparison of distributed neighborhood pocket parks vs. large central
+  parks with clear trade-offs (accessibility, biodiversity, recreation space, maintenance cost).
+  Q4 (societal): future-oriented analysis of urban heat islands, cooling canopies, mental/cardiac
+  health, and equitable neighborhood access over 20 years. Reward sustained elaboration, natural
+  pace, accurate tense control, and varied C1 vocabulary.

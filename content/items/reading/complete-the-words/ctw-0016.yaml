@@ -1,0 +1,34 @@
+id: ctw-0016
+type: complete_the_words
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: renewable_grid
+tags: [ctw_content_word, ctw_function_word, ctw_morphology]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: null
+text: >-
+  Utility grids must continuously balance electricity generation with fluctuating consumer demand
+  across regional transmission lines. As [[solar]] output [[varies]] with [[passing]] cloud
+  [[cover]], utility [[battery]] banks [[store]] surplus [[energy]] and [[stabilize]] grid
+  [[frequency]] within [[tight]] limits. Operators rely on automated inverter controls to dispatch
+  millisecond frequency adjustments whenever sudden storm fronts sweep across interconnected coastal
+  wind corridors. Consequently, coordinated storage networks reduce costly backup turbine idling
+  while keeping sensitive hospital equipment and industrial factories running steadily throughout peak
+  demand hours.
+gap_tags:
+  0: [ctw_content_word]
+  1: [ctw_inflection]
+  2: [ctw_morphology]
+  3: [ctw_content_word]
+  4: [ctw_content_word]
+  5: [ctw_content_word]
+  6: [ctw_content_word]
+  7: [ctw_morphology]
+  8: [ctw_content_word]
+  9: [ctw_content_word]

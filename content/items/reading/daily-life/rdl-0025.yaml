@@ -1,0 +1,78 @@
+id: rdl-0025
+type: daily_life
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: intern_housing_check_in
+tags: [audience, detail, negative_factual]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: email
+  render:
+    from: "Summer Residential Life <housing@oakridge.edu>"
+    to: "Visiting Summer Research Interns"
+    subject: "Arrival Key Pickup & Meal Card Activation"
+    date: "May 28"
+    body: >
+      Welcome to Oakridge Campus Housing! Before arriving next Monday for your ten-week lab
+      internship, please review the check-in logistics below so your room key and dining pass
+      are ready at the front desk.
+    bullets:
+      - "Key Desk Hours: Cedar Hall lobby operates 8:00 AM–8:00 PM; late arrivals after 8:00 PM collect envelopes at Campus Safety."
+      - "Linen Packs: Standard rooms include bare mattresses only; request a rental sheet pack online by Thursday if needed."
+      - "Meal Cards: Activated automatically within two hours of presenting photo ID at Cedar Hall."
+    footer: "Questions about parking permits should go directly to transit@oakridge.edu."
+  word_count: 109
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Where should an intern arriving at 9:30 PM on Monday pick up a room key?"
+    options:
+      A: "At the Cedar Hall front desk"
+      B: "Inside the campus dining hall"
+      C: "From the transit parking office"
+      D: "At Campus Safety"
+    answer: D
+    explanation: "Cedar Hall's key desk closes at 8:00 PM, so arrivals after 8:00 PM collect key envelopes at Campus Safety."
+    distractor_rationale:
+      A: "Cedar Hall lobby desk closes at 8:00 PM."
+      B: "Dining halls do not distribute housing keys."
+      C: "Transit handles parking permits, not after-hours housing keys."
+    tags: [detail]
+  - id: q2
+    subtype: negative_factual
+    stem: "According to the email, all of the following are true EXCEPT"
+    options:
+      A: "Interns arriving after 8:00 PM use Campus Safety."
+      B: "Beds come pre-made with rental sheets automatically."
+      C: "Photo ID triggers meal card activation within two hours."
+      D: "Parking questions belong to a separate email address."
+    answer: B
+    explanation: "Standard rooms include bare mattresses only unless an intern requests a rental sheet pack online by Thursday."
+    distractor_rationale:
+      A: "Explicitly stated in the Key Desk Hours bullet."
+      C: "Meal cards activate within two hours of showing photo ID."
+      D: "Footer directs parking questions to transit@oakridge.edu."
+    tags: [negative_factual]
+  - id: q3
+    subtype: audience
+    stem: "Who is the primary intended audience for this message?"
+    options:
+      A: "Full-time residential custodians scheduling floor cleaning"
+      B: "Visiting summer research interns moving into campus housing"
+      C: "Senior faculty members renewing year-round parking permits"
+      D: "Campus safety officers updating overnight patrol logs"
+    answer: B
+    explanation: "The To field addresses Visiting Summer Research Interns preparing for a ten-week lab internship."
+    distractor_rationale:
+      A: "Custodians are not mentioned."
+      C: "Parking inquiries are only a footnote to interns."
+      D: "Campus Safety merely holds late-arrival envelopes."
+    tags: [audience]

@@ -1,0 +1,34 @@
+id: ctw-0019
+type: complete_the_words
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: quantum_metrology
+tags: [ctw_content_word, ctw_function_word, ctw_preposition, ctw_morphology]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: null
+text: >-
+  Optical atomic clocks measure time intervals by counting trillions of laser oscillations locked
+  to narrow atomic transitions. Because [[general]] relativity [[predicts]] that [[clocks]] tick
+  [[slightly]] faster [[at]] higher [[altitudes]], researchers [[can]] detect [[minute]] elevation
+  [[changes]] from [[frequency]] shifts. By linking twin strontium lattices across fiber-optic
+  cables spanning mountainous terrain, metrology laboratories now resolve height differences of
+  barely a few centimeters in real time. Such relativistic geodesy promises continuous monitoring of
+  magma chambers beneath active volcanoes alongside sharper early warnings for subtle continental
+  aquifer depletion.
+gap_tags:
+  0: [ctw_content_word]
+  1: [ctw_inflection]
+  2: [ctw_inflection]
+  3: [ctw_morphology]
+  4: [ctw_preposition]
+  5: [ctw_inflection]
+  6: [ctw_function_word]
+  7: [ctw_content_word]
+  8: [ctw_inflection]
+  9: [ctw_content_word]

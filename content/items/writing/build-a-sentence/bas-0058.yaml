@@ -1,0 +1,47 @@
+id: bas-0058
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: data_backup
+tags: [bas_gerund_infinitive]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Priya
+  line: Did everyone finish migrating the lab archives before updating the server?
+speaker_b:
+  name: You
+template:
+  - Most assistants avoided
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - verifying
+  - older
+  - every
+  - before
+  - deleting
+  - backup
+  - folders
+answer:
+  - deleting
+  - older
+  - folders
+  - before
+  - verifying
+  - every
+  - backup
+alternate_answers: []
+distractors: []
+explanation: Both 'avoid' and the preposition 'before' require gerund ('-ing') complements ('avoided deleting... before verifying...').

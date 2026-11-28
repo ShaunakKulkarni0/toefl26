@@ -1,0 +1,58 @@
+id: rdl-0022
+type: daily_life
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: campus_makerspace
+tags: [purpose, detail, trap_surface_match]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: notice
+  render:
+    title: "Engineering Makerspace: Resin Printer Policy"
+    subtitle: "Design Lab Operations"
+    body: >
+      Starting Monday, students wishing to reserve the high-resolution resin printers must
+      complete a twenty-minute safety badge quiz online before booking bench time. Standard
+      PLA filament printers remain open to all certified members without the supplemental badge.
+      Resin cartridges are billed at cost per milliliter through student print accounts.
+    footer: "Lab inquiries: makerspace@oakridge.edu"
+  word_count: 61
+questions:
+  - id: q1
+    subtype: detail
+    stem: "Who must complete the twenty-minute online safety badge quiz starting Monday?"
+    options:
+      A: "All engineering students entering the building"
+      B: "Students booking the high-resolution resin printers"
+      C: "Instructors supervising standard PLA filament sessions"
+      D: "Graduate assistants refilling student print accounts"
+    answer: B
+    explanation: "The notice states the new quiz applies to students wishing to reserve the high-resolution resin printers."
+    distractor_rationale:
+      A: "Only resin-printer users require the supplemental quiz."
+      C: "Standard PLA printers stay open without the supplemental badge."
+      D: "Student print accounts bill cartridges rather than requiring assistant quizzes."
+    tags: [detail]
+  - id: q2
+    subtype: negative_factual
+    stem: "What is true about the standard PLA filament printers according to the notice?"
+    options:
+      A: "They remain available to certified members without the extra badge."
+      B: "They will be removed during Monday's equipment upgrade."
+      C: "They require per-milliliter resin billing for every print job."
+      D: "They are restricted strictly to makerspace staff on weekdays."
+    answer: A
+    explanation: "The notice confirms standard PLA filament printers remain open to all certified members without the supplemental badge."
+    distractor_rationale:
+      B: "No equipment removal is mentioned."
+      C: "Per-milliliter billing applies to resin cartridges, not PLA filament."
+      D: "Certified student members retain access."
+    tags: [negative_factual, trap_surface_match]

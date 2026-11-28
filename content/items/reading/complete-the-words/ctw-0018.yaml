@@ -1,0 +1,33 @@
+id: ctw-0018
+type: complete_the_words
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: composting_basics
+tags: [ctw_content_word, ctw_function_word, ctw_preposition]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: null
+text: >-
+  Municipal composting programs turn kitchen scraps and fallen leaves into rich soil conditioner for
+  public parks. Inside [[warm]] garden [[heaps]], helpful [[microbes]] break [[down]] soft
+  [[plant]] fibers [[while]] turning [[damp]] yard [[waste]] into [[crumbly]] dark [[compost]].
+  Crew workers turn each long row with tractor loaders every week so fresh oxygen reaches deep
+  inside the pile and prevents sour smells. Once the finished material cools to air temperature,
+  city gardeners spread it beneath young trees to hold spring moisture steady through dry summer
+  weeks.
+gap_tags:
+  0: [ctw_content_word]
+  1: [ctw_inflection]
+  2: [ctw_inflection]
+  3: [ctw_preposition]
+  4: [ctw_content_word]
+  5: [ctw_function_word]
+  6: [ctw_content_word]
+  7: [ctw_content_word]
+  8: [ctw_morphology]
+  9: [ctw_content_word]

@@ -5,6 +5,7 @@ import {
   computeDailyActivity28d,
   computeDifficultyHeatmap,
   computeTagStats,
+  computeTaskTypeProgressSeries,
   computeTaskTypeStandings,
   computeTopWeaknesses,
 } from "@/core";
@@ -32,16 +33,37 @@ export async function GET(): Promise<NextResponse> {
     const grades = repo.listAllGrades();
     const dueReviewCount = repo.listDueReviewItems(now).length;
 
+    const sessionLabels = new Map<string, string>();
+    for (const sess of sessions) {
+      if (sess.mode === "mock") {
+        const mockMatch = sess.mockId?.match(/^mock-(\d+)$/i);
+        if (mockMatch?.[1]) {
+          sessionLabels.set(sess.id, `Mock ${Number.parseInt(mockMatch[1], 10)}`);
+        } else if (sess.mockId?.startsWith("auto")) {
+          sessionLabels.set(sess.id, "Auto Mock");
+        } else {
+          sessionLabels.set(sess.id, sess.mockId || "Mock");
+        }
+      } else {
+        sessionLabels.set(sess.id, "Practice");
+      }
+    }
+
     const targetPaceByType = getTargetPaceByType(index);
-    const objRecords = buildObjectiveAttemptRecords(responses, index);
+    const objRecords = buildObjectiveAttemptRecords(responses, index, sessionLabels);
     const tagStats = computeTagStats(objRecords, targetPaceByType);
     const heatmap = computeDifficultyHeatmap(objRecords);
 
-    const { constructedRecords, errorLog } = getAggregatedErrorRows(responses, grades);
+    const { constructedRecords, errorLog } = getAggregatedErrorRows(
+      responses,
+      grades,
+      sessionLabels,
+    );
     const constructedTrends = computeConstructedTrends(constructedRecords);
     const topWeaknesses = computeTopWeaknesses(errorLog, tagStats, now);
     const recommendations = buildRecommendations(tagStats, errorLog, constructedTrends);
     const taskStandings = computeTaskTypeStandings(objRecords, constructedTrends);
+    const taskProgress = computeTaskTypeProgressSeries(objRecords, constructedRecords);
 
     const dailyActivity = computeDailyActivity28d(
       responses.map((r) => ({ timestampMs: r.createdAt, timeSpentMs: r.timeMs })),
@@ -188,6 +210,7 @@ export async function GET(): Promise<NextResponse> {
       timeManagement,
       recommendations,
       taskStandings,
+      taskProgress,
     });
   } catch (err) {
     return handleApiError(err);

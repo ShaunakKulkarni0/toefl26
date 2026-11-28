@@ -1,0 +1,51 @@
+id: bas-0055
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: robotic_rovers
+tags: [bas_conditional]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Nadia
+  line: How did your robotics team finish the navigation tests before midnight?
+speaker_b:
+  name: You
+template:
+  - If our
+  - _
+  - _
+  - _
+  - ","
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - stalled
+  - have
+  - we
+  - sensor
+  - early
+  - drifted
+  - would
+  - had
+answer:
+  - sensor
+  - had
+  - drifted
+  - we
+  - would
+  - have
+  - stalled
+  - early
+alternate_answers: []
+distractors: []
+explanation: Third-conditional counterfactuals pair 'had + past participle' in the if-clause with 'would have + past participle' in the result clause.

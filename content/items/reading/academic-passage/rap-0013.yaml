@@ -1,0 +1,105 @@
+id: rap-0013
+type: academic_passage
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: academic
+  subject: hydrology
+tags: [main_idea, detail, vocabulary_in_context, rhetorical_purpose, inference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: "Subterranean Aquifers and Karst Springs"
+passage: |
+  Beneath weathered limestone plateaus, slightly acidic rainwater percolates through hairline fractures over millennia, dissolving soluble calcium carbonate into sprawling networks of subterranean conduits. Unlike uniform sand aquifers where groundwater oozes predictably through microscopic pores, karst aquifers channel flow rapidly through enlarged caverns and sinkholes. Consequently, surface streams draining a ridge can vanish abruptly underground and emerge kilometers away as cold, crystal-clear springs feeding lowland wetlands.
+
+  Because karst conduits transmit storm runoff almost instantaneously, water tables inside limestone basins fluctuate sharply within hours of intense rainfall. Hydrologists monitor these underground highways by injecting harmless fluorescent dyes into upland sinkholes and logging tracer arrival times at downstream spring vents. Such dye traces frequently reveal unexpected drainage divides beneath surface hills, demonstrating that underground basins rarely align neatly with visible watershed ridges on topographic maps.
+
+  This rapid subsurface connectivity poses steep pollution hazards for rural towns drawing drinking water from spring-fed wells. Whereas deep sandstone strata filter out agricultural nitrates and septic bacteria gradually through fine mineral grains, open karst tunnels carry untreated barnyard runoff directly to tap outlets without natural microbial attenuation. Therefore, modern groundwater protection ordinances strictly restrict fertilizer spreading around upland sinkholes even miles from municipal pumping stations.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best expresses the main idea of the passage?"
+    highlight: null
+    options:
+      A: "Surface topographic maps reliably predict both sandstone and karst watershed boundaries."
+      B: "Limestone karst systems move groundwater rapidly through dissolved tunnels, creating distinct mapping challenges and contamination risks."
+      C: "Fluorescent tracer dyes gradually seal hairline fractures inside aging municipal drinking wells."
+      D: "Deep sandstone strata carry agricultural nitrates faster than open limestone caverns."
+    answer: B
+    explanation: "Paragraph 1 defines dissolved karst conduits and rapid spring discharge, paragraph 2 explains dye tracing across misaligned underground divides, and paragraph 3 addresses rapid contamination risks requiring sinkhole setbacks."
+    distractor_rationale:
+      A: "Paragraph 2 shows underground karst basins rarely align cleanly with visible watershed ridges."
+      C: "Harmless fluorescent dyes trace flow timing rather than sealing rock fractures."
+      D: "Sandstone filters contaminants gradually, whereas open karst tunnels transmit them rapidly."
+    tags: [main_idea]
+  - id: q2
+    subtype: rhetorical_purpose
+    stem: 'Why does the author compare karst tunnels with "deep sandstone strata" in paragraph 3?'
+    highlight:
+      start_phrase: "Whereas deep sandstone strata filter out"
+      end_phrase: "natural microbial attenuation."
+    options:
+      A: "To show why limestone aquifers hold significantly less rainwater during winter storms"
+      B: "To prove that fluorescent dyes only work inside porous sandstone formations"
+      C: "To recommend replacing upland municipal pumping stations with deep river wells"
+      D: "To explain why open limestone conduits fail to naturally filter surface pollutants"
+    answer: D
+    explanation: "Contrasting fine sandstone grains (which filter bacteria gradually) against open karst tunnels clarifies why karst spring wells receive untreated runoff rapidly."
+    distractor_rationale:
+      A: "Water capacity during winter storms is not the point of the filtration comparison."
+      B: "Dye tracing is discussed for limestone caverns in paragraph 2, not sandstone."
+      C: "Protection ordinances restrict upland fertilizer spreading rather than advocating river wells."
+    tags: [rhetorical_purpose]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "attenuation" in paragraph 3 is closest in meaning to'
+    highlight:
+      start_phrase: "without natural microbial attenuation."
+      end_phrase: "municipal pumping stations."
+    options:
+      A: "reduction"
+      B: "acceleration"
+      C: "observation"
+      D: "extraction"
+    answer: A
+    explanation: "Because open tunnels bypass fine mineral filtering, pollutants travel without natural microbial attenuation—meaning reduction or weakening."
+    distractor_rationale:
+      B: "Open tunnels speed transport; natural filtering weakens or reduces microbes."
+      C: "Hydrologists observe flow via dyes, not natural attenuation."
+      D: "Extraction refers to pumping water, not filtering bacteria."
+    tags: [vocabulary_in_context]
+  - id: q4
+    subtype: detail
+    stem: "According to paragraph 2, what have dye-tracing studies revealed about karst regions?"
+    highlight: null
+    options:
+      A: "Limestone water tables stay constant throughout heavy summer storms."
+      B: "Fluorescent dyes permanently discolor lowland drinking springs."
+      C: "Underground drainage divides often differ from surface watershed boundaries."
+      D: "Sinkholes prevent upland surface streams from flowing underground."
+    answer: C
+    explanation: "Paragraph 2 explains dye traces reveal unexpected drainage divides beneath hills, proving underground basins rarely match visible topographic ridges."
+    distractor_rationale:
+      A: "Water tables fluctuate sharply within hours of intense rainfall."
+      B: "Dyes are explicitly described as harmless tracers."
+      D: "Sinkholes actively channel surface runoff underground."
+    tags: [detail]
+  - id: q5
+    subtype: inference
+    stem: "Why might regulating fertilizer use only near a town's pumping well fail in a karst basin?"
+    highlight: null
+    options:
+      A: "Sandstone strata dissolve whenever commercial fertilizers enter spring vents."
+      B: "Distant upland sinkholes can funnel runoff rapidly through tunnels straight to the well."
+      C: "Fluorescent dyes degrade faster around polluted municipal water stations."
+      D: "Surface rainwater evaporates before reaching limestone hairline fractures."
+    answer: B
+    explanation: "Combining paragraph 1 (sinkholes channel flow kilometers underground) and paragraph 3 (open tunnels deliver runoff unfiltered, prompting rules miles away around upland sinkholes) yields B."
+    distractor_rationale:
+      A: "Limestone dissolves slowly in acidic rain over millennia, not sandstone dissolving from fertilizer."
+      C: "Dye degradation near stations is never mentioned."
+      D: "Rainwater actively percolates and drives rapid water-table spikes."
+    tags: [inference]

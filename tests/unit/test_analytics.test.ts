@@ -8,6 +8,7 @@ import {
   computeDifficultyHeatmap,
   computeSmoothedAccuracy,
   computeTagStats,
+  computeTaskTypeProgressSeries,
   computeTaskTypeStandings,
   computeTopWeaknesses,
   computeWilsonLowerBound90,
@@ -439,5 +440,133 @@ describe("analytics_error_log_and_recommendations", () => {
     expect(allTested.needsWork.map((x) => x.taskType)).toContain("write_email");
     expect(allTested.needsWork.map((x) => x.taskType)).toContain("interview");
     expect(allTested.safest.map((x) => x.taskType)).toContain("daily_life");
+  });
+
+  it("builds chronological per-task progress series with session grouping and deltas", () => {
+    const empty = computeTaskTypeProgressSeries([], []);
+    expect(empty).toHaveLength(7);
+    expect(empty.every((s) => s.points.length === 0 && s.latestPct === null)).toBe(true);
+
+    const t1 = Date.UTC(2026, 4, 1, 10, 0, 0);
+    const t2 = Date.UTC(2026, 4, 2, 10, 0, 0);
+    const series = computeTaskTypeProgressSeries(
+      [
+        // Session s1: 2 bas items (1/2 = 50%)
+        {
+          itemId: "bas-0001",
+          taskType: "build_a_sentence",
+          tags: ["bas_embedded_question"],
+          difficulty: 2,
+          isCorrect: true,
+          correctCount: 1,
+          totalCount: 1,
+          timeSpentMs: 10_000,
+          timestampMs: t1,
+          sessionId: "s1",
+          sessionLabel: "Mock 1",
+        },
+        {
+          itemId: "bas-0002",
+          taskType: "build_a_sentence",
+          tags: ["bas_passive"],
+          difficulty: 3,
+          isCorrect: false,
+          correctCount: 0,
+          totalCount: 1,
+          timeSpentMs: 12_000,
+          timestampMs: t1 + 1000,
+          sessionId: "s1",
+          sessionLabel: "Mock 1",
+        },
+        // Session s2: 2 bas items (2/2 = 100%)
+        {
+          itemId: "bas-0011",
+          taskType: "build_a_sentence",
+          tags: ["bas_relative_clause"],
+          difficulty: 3,
+          isCorrect: true,
+          correctCount: 1,
+          totalCount: 1,
+          timeSpentMs: 9_000,
+          timestampMs: t2,
+          sessionId: "s2",
+          sessionLabel: "Mock 2",
+        },
+        {
+          itemId: "bas-0012",
+          taskType: "build_a_sentence",
+          tags: ["bas_conditional"],
+          difficulty: 4,
+          isCorrect: true,
+          correctCount: 1,
+          totalCount: 1,
+          timeSpentMs: 11_000,
+          timestampMs: t2 + 1000,
+          sessionId: "s2",
+          sessionLabel: "Mock 2",
+        },
+      ],
+      [
+        {
+          attemptId: "e-1",
+          itemId: "eml-0001",
+          taskType: "write_email",
+          timestampMs: t1,
+          rubricScore: 3,
+          estimatedTaskBand: 4.0,
+          sessionId: "s1",
+          sessionLabel: "Mock 1",
+        },
+        {
+          attemptId: "e-2",
+          itemId: "eml-0005",
+          taskType: "write_email",
+          timestampMs: t2,
+          rubricScore: 4,
+          estimatedTaskBand: 5.0,
+          sessionId: "s2",
+          sessionLabel: "Mock 2",
+        },
+        // Interview questions in same session average into 1 session point
+        {
+          attemptId: "i-1",
+          itemId: "int-0001",
+          taskType: "interview",
+          timestampMs: t1,
+          rubricScore: 3,
+          estimatedTaskBand: 4.0,
+          sessionId: "s1",
+          sessionLabel: "Mock 1",
+        },
+        {
+          attemptId: "i-2",
+          itemId: "int-0001",
+          taskType: "interview",
+          timestampMs: t1 + 5000,
+          rubricScore: 4,
+          estimatedTaskBand: 5.0,
+          sessionId: "s1",
+          sessionLabel: "Mock 1",
+        },
+      ],
+    );
+
+    const bas = series.find((s) => s.taskType === "build_a_sentence")!;
+    expect(bas.points).toHaveLength(2);
+    expect(bas.points[0]?.scorePct).toBe(50);
+    expect(bas.points[0]?.label).toBe("Mock 1");
+    expect(bas.points[1]?.scorePct).toBe(100);
+    expect(bas.deltaPct).toBe(50);
+
+    const email = series.find((s) => s.taskType === "write_email")!;
+    expect(email.points).toHaveLength(2);
+    expect(email.points[0]?.rawScore).toBe(3);
+    expect(email.points[1]?.rawScore).toBe(4);
+    expect(email.deltaPct).toBe(20);
+
+    const ivw = series.find((s) => s.taskType === "interview")!;
+    expect(ivw.points).toHaveLength(1);
+    expect(ivw.points[0]?.rawScore).toBe(3.5);
+    expect(ivw.points[0]?.itemCount).toBe(2);
   });
 });

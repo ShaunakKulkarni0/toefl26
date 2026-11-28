@@ -1,0 +1,41 @@
+id: eml-0011
+type: write_email
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: lab_equipment_repair
+tags: [email_request]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+situation: >
+  You are a graduate lab assistant preparing samples for next Friday's senior thesis
+  demonstration in the Environmental Chemistry Wing. Two of the benchtop centrifuges are
+  emitting loud grinding noises and shutting off mid-cycle, leaving only one working unit
+  shared by fourteen students. Write a formal email to the Department Facilities Coordinator
+  requesting urgent inspection and temporary backup access.
+category: request
+relationship: institution
+recipient: "Department Facilities Coordinator"
+to: "chem-facilities@oakridge.edu"
+subject: "Urgent Maintenance Request: Benchtop Centrifuges in Wing B"
+goals:
+  - "Report the mechanical failures affecting the two Wing B benchtop centrifuges and their exact symptoms."
+  - "Explain how running fourteen senior thesis students on a single working unit threatens next Friday's demonstration schedule."
+  - "Request priority repair scheduling and ask for temporary clearance to use spare units in an adjacent research lab."
+register: formal
+time_limit_s: 420
+model_answers: []
+grading_notes: >
+  Expect a courteous, formal institutional email addressed to the Department Facilities Coordinator
+  with an appropriate salutation and professional sign-off. Full credit (score 5) requires
+  clearly addressing all three goals: (1) naming the specific hardware malfunction (two Wing B
+  benchtop centrifuges grinding loudly and shutting off mid-cycle, leaving 1 functional machine);
+  (2) explaining the bottleneck for 14 students ahead of next Friday's senior thesis
+  demonstration; and (3) requesting priority technician inspection plus temporary access to
+  backup centrifuges in an adjacent lab. Penalize casual register, missing any of the 3 goals,
+  or failing to propose an interim workaround. Target ~120-150 words across clear, cohesive
+  paragraphs.

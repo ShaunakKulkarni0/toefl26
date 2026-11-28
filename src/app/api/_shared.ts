@@ -508,6 +508,7 @@ export async function gradeSingleResponse(params: {
 export function buildObjectiveAttemptRecords(
   responses: readonly ResponseRow[],
   index: ContentIndex,
+  sessionLabels?: ReadonlyMap<string, string>,
 ): ObjectiveAttemptRecord[] {
   const records: ObjectiveAttemptRecord[] = [];
   for (const r of responses) {
@@ -553,6 +554,8 @@ export function buildObjectiveAttemptRecords(
       timestampMs: r.createdAt,
       correctCount,
       totalCount,
+      sessionId: r.sessionId,
+      sessionLabel: sessionLabels?.get(r.sessionId),
     });
   }
   return records;
@@ -561,6 +564,7 @@ export function buildObjectiveAttemptRecords(
 export function buildConstructedAnalyticsData(
   responses: readonly ResponseRow[],
   grades: readonly GradeRow[],
+  sessionLabels?: ReadonlyMap<string, string>,
 ): {
   constructedRecords: ConstructedGradeRecord[];
   errorAttempts: ErrorLogAttemptInput[];
@@ -596,6 +600,8 @@ export function buildConstructedAnalyticsData(
       estimatedTaskBand: parsed.estimated_task_band,
       dimensionScores: parsed.dimension_scores,
       wordCount,
+      sessionId: r.sessionId,
+      sessionLabel: sessionLabels?.get(r.sessionId),
     });
 
     errorAttempts.push({
@@ -614,8 +620,13 @@ export function buildConstructedAnalyticsData(
 export function getAggregatedErrorRows(
   responses: readonly ResponseRow[],
   grades: readonly GradeRow[],
+  sessionLabels?: ReadonlyMap<string, string>,
 ) {
-  const { constructedRecords, errorAttempts } = buildConstructedAnalyticsData(responses, grades);
+  const { constructedRecords, errorAttempts } = buildConstructedAnalyticsData(
+    responses,
+    grades,
+    sessionLabels,
+  );
   const errorLog = aggregateErrorLog(errorAttempts);
   return { constructedRecords, errorLog };
 }

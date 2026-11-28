@@ -1,0 +1,50 @@
+id: bas-0059
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: daily_life
+  subject: architectural_zoning
+tags: [bas_indirect_speech]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Hannah
+  line: What did the zoning board chair ask the developers after their presentation?
+speaker_b:
+  name: You
+template:
+  - She asked
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - along
+  - would
+  - revised
+  - daylight
+  - whether
+  - sidewalks
+  - setbacks
+  - preserve
+answer:
+  - whether
+  - revised
+  - setbacks
+  - would
+  - preserve
+  - daylight
+  - along
+  - sidewalks
+alternate_answers: []
+distractors: []
+explanation: Reported yes/no questions use 'whether' + subject + backshifted modal/verb in statement order ('whether revised setbacks would preserve daylight along sidewalks').

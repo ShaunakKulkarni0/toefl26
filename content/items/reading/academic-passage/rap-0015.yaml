@@ -1,0 +1,113 @@
+id: rap-0015
+type: academic_passage
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: economic_sociology
+tags:
+  [
+    main_idea,
+    inference,
+    vocabulary_in_context,
+    sentence_function,
+    negative_factual,
+    trap_near_miss,
+  ]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: "Informal Credit Networks in Early Modern Trade"
+passage: |
+  Conventional economic histories long equated commercial credit expansion with chartered banks issuing standardized notes backed by state law. Yet ledger studies of seventeenth- and eighteenth-century Atlantic port towns show that daily commerce ran overwhelmingly on informal book credit—personal promises recorded between shopkeepers, shipbuilders, and artisanal suppliers rather than formal bank loans. Because gold and silver coinage remained chronically scarce across provincial harbors, merchants routinely settled months of overlapping debts solely by balancing entries in bound notebooks.
+
+  Such uncollateralized credit thrived not from naive optimism, but through dense reputational enforcement embedded inside tightly knit guild and parish ties. Defaulting on a single rope maker or grain factor could immediately sever a trader's access to warehouse leases, dock labor, and marine insurance across an entire coastal network. Paradoxically, while strict personal accountability curbed opportunistic fraud locally, relying on closed social circles also systematically excluded newcomers, unmarried women, and migratory laborers lacking established family endorsements.
+
+  Crucially, these informal ledgers laid institutional groundwork rather than merely obstructing modern finance. When provincial chambers of commerce and early joint-stock banks later codified standardized promissory notes, they adopted discount conventions, grace periods, and creditworthiness screening first refined inside face-to-face merchant networks. Recognizing this continuity challenges sharp textbook divisions between "traditional" personal exchange and "rational" bureaucratic markets.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "Which statement best captures the central thesis of the passage?"
+    highlight: null
+    options:
+      A: "Early modern commerce relied heavily on reputation-bound informal book credit whose practices directly shaped later formal banking institutions."
+      B: "Chartered banks eliminated informal notebook accounting during the seventeenth century by supplying plentiful gold coinage."
+      C: "Unmarried women and migratory laborers dominated eighteenth-century Atlantic credit circles through parish endorsements."
+      D: "Informal merchant credit collapsed rapidly wherever provincial chambers of commerce introduced standardized promissory notes."
+    answer: A
+    explanation: "Paragraph 1 documents widespread book credit amid coin shortages, paragraph 2 examines reputational enforcement and exclusion, and paragraph 3 shows how formal banks inherited informal screening and contract norms."
+    distractor_rationale:
+      B: "Near-miss: coinage was chronically scarce, and book credit powered daily trade instead of chartered bank notes."
+      C: "Near-miss: closed social circles systematically excluded newcomers, unmarried women, and migratory laborers."
+      D: "Paragraph 3 emphasizes institutional continuity rather than rapid collapse."
+    tags: [main_idea, trap_near_miss]
+  - id: q2
+    subtype: sentence_function
+    stem: "How does paragraph 3 develop the passage's argument?"
+    highlight:
+      start_phrase: "Recognizing this continuity challenges"
+      end_phrase: "bureaucratic markets."
+    options:
+      A: "By detailing the legal statutes that outlawed handwritten merchant notebooks in Atlantic harbors"
+      B: "By calculating average interest rates charged by colonial shipbuilders on promissory notes"
+      C: "By demonstrating that formal banking practices grew out of informal credit conventions rather than replacing an obsolete system cleanly"
+      D: "By arguing that modern bureaucratic banks depend exclusively on parish membership records"
+    answer: C
+    explanation: "Paragraph 3 shows early banks borrowed discount conventions, grace periods, and screening directly from informal merchant ledgers, challenging textbook dichotomies."
+    distractor_rationale:
+      A: "No statutory ban on notebooks is discussed."
+      B: "Exact colonial interest rate calculations are absent."
+      D: "Formal banks adapted informal techniques into standardized instruments rather than requiring parish records."
+    tags: [sentence_function, trap_near_miss]
+  - id: q3
+    subtype: vocabulary_in_context
+    stem: 'The word "chronically" in paragraph 1 is closest in meaning to'
+    highlight:
+      start_phrase: "coinage remained chronically scarce"
+      end_phrase: "across provincial harbors,"
+    options:
+      A: "seasonally"
+      B: "persistently"
+      C: "accidentally"
+      D: "legally"
+    answer: B
+    explanation: "Coinage was persistently or continually scarce in provincial harbors, forcing merchants to balance ongoing notebook credit."
+    distractor_rationale:
+      A: "Shortages were systemic rather than tied only to specific seasons."
+      C: "Coin scarcity was an enduring economic constraint, not an isolated accident."
+      D: "Scarcity reflected physical coin supply, not legal prohibition."
+    tags: [vocabulary_in_context]
+  - id: q4
+    subtype: negative_factual
+    stem: "According to paragraph 2, which outcome could result from failing to repay a local creditor in a port network?"
+    highlight: null
+    options:
+      A: "Losing access to local warehouse leases"
+      B: "Being barred from essential dockside labor"
+      C: "Facing cuts in coastal marine insurance availability"
+      D: "Receiving automatic loan guarantees from regional guilds"
+    answer: D
+    explanation: "Defaulting severed access to warehouse leases, dock labor, and marine insurance; guilds enforced exclusion rather than guaranteeing defaulters."
+    distractor_rationale:
+      A: "Paragraph 2 explicitly lists warehouse leases among severed resources."
+      B: "Dock labor is explicitly named as cut off after default."
+      C: "Marine insurance access across the coastal network was lost upon default."
+    tags: [negative_factual, trap_near_miss]
+  - id: q5
+    subtype: inference
+    stem: "Why did closed reputational networks produce both efficiency and inequality according to paragraph 2?"
+    highlight: null
+    options:
+      A: "Guild elders taxed rope makers higher rates than imported bank notes."
+      B: "Notebook accounting worked accurately only during mild Atlantic summers."
+      C: "Trust mechanisms relying on established local ties deterred insider fraud while shutting out unanchored outsiders."
+      D: "Provincial magistrates forced unmarried women to hold silver coins instead of ledgers."
+    answer: C
+    explanation: "Paragraph 2 highlights this exact paradox: dense parish/guild accountability curbed fraud locally yet excluded newcomers, unmarried women, and mobile workers without endorsements."
+    distractor_rationale:
+      A: "No differential guild tax on rope makers is mentioned."
+      B: "Summer weather is unrelated to reputational enforcement."
+      D: "Exclusion came from closed social networks, not silver-holding laws."
+    tags: [inference, trap_near_miss]

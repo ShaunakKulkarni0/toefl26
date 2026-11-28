@@ -1,0 +1,58 @@
+id: rdl-0024
+type: daily_life
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: daily_life
+  subject: botanical_conservatory
+tags: [purpose, detail]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+variant: short
+time_limit_s: 90
+stimulus:
+  genre: sign
+  render:
+    title: "Tropical Palm House Detour"
+    subtitle: "Conservatory Visitor Notice"
+    body: >
+      Technicians are recalibrating overhead misting nozzles inside the main Palm Pavilion
+      between 1:00 PM and 3:30 PM today. Please enter the Orchid Gallery using the West Garden
+      brick walkway rather than the glass rotunda doors. The Desert Cactus Wing stays open all
+      afternoon.
+    footer: "Guided garden tours resume at 4:00 PM."
+  word_count: 55
+questions:
+  - id: q1
+    subtype: detail
+    stem: "How should visitors reach the Orchid Gallery between 1:00 PM and 3:30 PM?"
+    options:
+      A: "Through the main Palm Pavilion misting hall"
+      B: "By waiting inside the glass rotunda doors"
+      C: "Via the West Garden brick walkway"
+      D: "Only during the 4:00 PM guided tour"
+    answer: C
+    explanation: "The sign instructs visitors to use the West Garden brick walkway to enter the Orchid Gallery."
+    distractor_rationale:
+      A: "The Palm Pavilion is undergoing misting calibration until 3:30 PM."
+      B: "Visitors are directed away from the glass rotunda doors."
+      D: "Tours resume at 4:00 PM, but the Orchid Gallery remains reachable via the brick walkway."
+    tags: [detail]
+  - id: q2
+    subtype: purpose
+    stem: "Why was this visitor sign posted?"
+    options:
+      A: "To cancel all visits to the Desert Cactus Wing"
+      B: "To guide visitors around afternoon maintenance in the Palm Pavilion"
+      C: "To announce permanent changes to conservatory ticket prices"
+      D: "To recruit extra technicians for orchid watering"
+    answer: B
+    explanation: "The notice explains why the main Palm Pavilion is temporarily bypassed from 1:00 to 3:30 PM and gives the detour route."
+    distractor_rationale:
+      A: "The Desert Cactus Wing remains open all afternoon."
+      C: "Ticket prices are not mentioned."
+      D: "Work is handled by existing technicians without recruitment."
+    tags: [purpose]

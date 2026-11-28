@@ -1,0 +1,44 @@
+id: bas-0051
+type: build_a_sentence
+version: 1
+difficulty: 3
+cefr: C1
+topic:
+  domain: campus
+  subject: observatory_tours
+tags: [bas_embedded_question]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Maya
+  line: Did the planetarium guide announce when tonight's telescope viewing starts?
+speaker_b:
+  name: You
+template:
+  - Do you remember
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - "?"
+chunks:
+  - dome
+  - tonight
+  - the
+  - opens
+  - when
+  - rooftop
+answer:
+  - when
+  - the
+  - rooftop
+  - dome
+  - opens
+  - tonight
+alternate_answers: []
+distractors: []
+explanation: Embedded questions following 'Do you remember' use declarative subject-verb order ('when the rooftop dome opens tonight') rather than auxiliary inversion.

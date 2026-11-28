@@ -1,0 +1,51 @@
+id: acd-0011
+type: academic_discussion
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: public_transit_fare_policy
+tags: [acd_policy]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+course: "Public Economics"
+professor:
+  name: "Dr. Okafor"
+  post: >
+    Several metropolitan transit agencies have recently eliminated bus fares entirely to boost
+    ridership and reduce urban car emissions, financing operations purely through municipal taxes.
+    Critics counter that fare-free buses drain capital budgets needed for faster routes and more
+    frequent service, which actually matter more to commuters than ticket prices. Should cities
+    prioritize zero-fare public transit, or invest farebox revenue directly into expanding service
+    frequency and reliability?
+students:
+  - name: "Priya"
+    post: >
+      Abolishing bus fares removes immediate administrative friction and delivers instant financial
+      relief to low-income households who spend a large share of wages on daily commutes. In
+      addition, eliminating onboard ticket validation speeds up boarding at busy downtown stops,
+      cutting dwell times without buying expensive new payment hardware.
+  - name: "Owen"
+    post: >
+      Ticket price rarely persuades suburban drivers to leave their cars if buses arrive only once
+      every forty minutes or stall behind single-occupancy traffic. Retaining modest fares with
+      targeted passes for low-income riders preserves steady operating revenue to fund five-minute
+      headways, dedicated bus lanes, and dependable evening schedules that attract far more drivers.
+min_words: 100
+time_limit_s: 600
+ideas_already_used:
+  - "Zero fares provide direct relief to low-income riders and eliminate boarding delays from ticket checks (Priya)."
+  - "Service frequency and reliability attract more car commuters than free tickets on slow routes (Owen)."
+  - "Means-tested passes preserve equity while keeping farebox revenue for dedicated lanes and five-minute headways (Owen)."
+grading_notes: >
+  Reward C1-C2 responses (>= 100 words) that directly address Dr. Okafor's policy trade-off and
+  advance the discussion beyond Priya's affordability/boarding-speed argument and Owen's
+  frequency/means-tested-pass counterargument. Strong novel contributions could analyze
+  mode-shift elasticity vs. pedestrian diversion (free rides converting walkers rather than
+  drivers), regional tax-base volatility during recessions when fare revenue disappears,
+  congestion-pricing cross-subsidies, vehicle wear and overcrowding/security perceptions on
+  zero-fare lines, or distance-tiered peak pricing. Penalize mere summary of Priya and Owen or
+  unelaborated opinion statements.

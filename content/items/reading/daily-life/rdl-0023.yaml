@@ -1,0 +1,82 @@
+id: rdl-0023
+type: daily_life
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: symposium_catering
+tags: [detail, inference, next_action, trap_updated_information]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+variant: text_chain
+time_limit_s: 180
+stimulus:
+  genre: text_chain
+  render:
+    participants: ["Nadia", "Sam", "Clara"]
+    messages:
+      - from: Nadia
+        time: "13:10"
+        text: "Quick check for tomorrow's keynote reception: catering expects 5:30 PM drop-off at Atrium North."
+      - from: Sam
+        time: "13:14"
+        text: "Did they confirm the nut-free pastry trays separately? Last semester two trays got mixed up."
+      - from: Clara
+        time: "13:18"
+        text: "Events office just reassigned our reception to Faculty Lounge 302 because Atrium North's projector rig ran late."
+      - from: Nadia
+        time: "13:21"
+        text: "Good catch! Also shift the catering drop-off window to 5:45 PM so the service elevator is clear."
+      - from: Sam
+        time: "13:25"
+        text: "Confirmed with catering—5:45 PM at Faculty Lounge 302, and nut-free platters are sealed in blue lids."
+  word_count: 84
+questions:
+  - id: q1
+    subtype: detail
+    stem: "When and where will the catering order actually arrive?"
+    options:
+      A: "At 5:30 PM in Atrium North"
+      B: "At 5:45 PM in Atrium North"
+      C: "At 5:45 PM in Faculty Lounge 302"
+      D: "At 5:30 PM in Faculty Lounge 302"
+    answer: C
+    explanation: "Clara moved the venue to Faculty Lounge 302 and Nadia updated drop-off to 5:45 PM, both confirmed by Sam."
+    distractor_rationale:
+      A: "Both 5:30 PM and Atrium North were superseded by updates."
+      B: "Atrium North was replaced because the projector rig ran late."
+      D: "5:30 PM was shifted to 5:45 PM to avoid elevator congestion."
+    tags: [detail, trap_updated_information]
+  - id: q2
+    subtype: inference
+    stem: "Why does Sam specifically ask about sealing the nut-free pastry trays?"
+    options:
+      A: "Because Faculty Lounge 302 prohibits warm buffet dishes"
+      B: "To prevent a repeat of a previous mix-up during an earlier event"
+      C: "Because catering refused to use the service elevator after 5:45 PM"
+      D: "To save blue lids for next semester's keynote reception"
+    answer: B
+    explanation: "Sam mentions that two trays were mixed up last semester, explaining why he verifies sealed separate packaging."
+    distractor_rationale:
+      A: "No buffet prohibition in Room 302 is mentioned."
+      C: "The elevator was cleared by moving drop-off to 5:45 PM."
+      D: "Blue lids distinguish allergen-safe trays during this event."
+    tags: [inference]
+  - id: q3
+    subtype: next_action
+    stem: "How will volunteers easily identify the nut-free platters upon delivery?"
+    options:
+      A: "By looking for trays sealed under blue lids"
+      B: "By checking beside the Atrium North projector rig"
+      C: "By opening unlabeled pastry boxes at 5:30 PM"
+      D: "By asking the Faculty Lounge custodian for receipts"
+    answer: A
+    explanation: "Sam confirms that catering sealed all nut-free platters in blue lids."
+    distractor_rationale:
+      B: "Atrium North is no longer the reception location."
+      C: "Delivery was moved to 5:45 PM and allergen trays are sealed and color-coded."
+      D: "Receipts and custodians are not mentioned."
+    tags: [next_action]

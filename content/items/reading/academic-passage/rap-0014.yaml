@@ -1,0 +1,103 @@
+id: rap-0014
+type: academic_passage
+version: 1
+difficulty: 2
+cefr: B2
+topic:
+  domain: academic
+  subject: marine_ecology
+tags: [main_idea, detail, vocabulary_in_context, negative_factual, inference]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: "Sea Otters and Kelp Canopy Recovery"
+passage: |
+  Along cool rocky coastlines of the North Pacific, dense underwater forests of giant kelp create shelter for hundreds of fish, crab, and snail species. These swaying brown algae grow rapidly in sunny shallow water, yet their fragile holdfasts depend on natural predators keeping hungry plant-eaters in check. Chief among those grazers is the purple sea urchin, a spiky marine animal that feeds steadily along the ocean floor.
+
+  During the nineteenth century, fur traders hunted sea otters nearly to extinction across long stretches of coast. Without otters diving daily to crack open urchins, sea urchin populations exploded and mowed down whole kelp beds, leaving empty stretches of bare rock known as urchin barrens. Marine researchers soon recognized that removing one key predator could reshape an entire coastal food web dramatically.
+
+  In regions where sea otters later returned under legal protection, divers recorded a striking ecological rebound. Hungry otters thinned dense urchin swarms within several years, allowing young kelp blades to sprout back toward the surface. Beyond reviving marine wildlife habitats, restored kelp canopies absorb coastal wave energy during winter storms and lock carbon inside fast-growing plant tissues.
+questions:
+  - id: q1
+    subtype: main_idea
+    stem: "What is the main topic of the passage?"
+    highlight: null
+    options:
+      A: "Why purple sea urchins prefer bare rock habitats over dense underwater kelp beds"
+      B: "How commercial fishing boats protect fragile brown algae from winter ocean storms"
+      C: "How sea otters control sea urchin populations and help restore coastal kelp ecosystems"
+      D: "Why giant kelp stops growing when coastal water temperatures stay cool"
+    answer: C
+    explanation: "Paragraph 1 introduces kelp forests and urchin grazing, paragraph 2 explains kelp collapse after otter hunting, and paragraph 3 shows ecosystem recovery following otter protection."
+    distractor_rationale:
+      A: "Urchin barrens formed after urchins grazed down kelp, not out of initial preference."
+      B: "Restored kelp canopies themselves absorb wave energy; fishing boats are not mentioned."
+      D: "Cool North Pacific waters actually support thriving kelp forests."
+    tags: [main_idea]
+  - id: q2
+    subtype: inference
+    stem: "What can be inferred from paragraph 3 about coastlines with healthy returning kelp canopies?"
+    highlight: null
+    options:
+      A: "Nearby shorelines experience slightly gentler wave impacts during winter storms."
+      B: "Purple sea urchins disappear permanently from the North Pacific Ocean."
+      C: "Fish and crab species leave shallow reefs once kelp blocks sunlight."
+      D: "Legal otter protection stops giant kelp from absorbing carbon."
+    answer: A
+    explanation: "Paragraph 3 states that restored kelp canopies absorb coastal wave energy during winter storms."
+    distractor_rationale:
+      B: "Otters thin dense swarms rather than wiping out urchins completely."
+      C: "Kelp forests provide vital shelter for fish and crabs (paragraph 1)."
+      D: "Fast-growing kelp actively locks carbon inside plant tissues."
+    tags: [inference]
+  - id: q3
+    subtype: negative_factual
+    stem: "According to paragraph 1 and paragraph 2, all of the following occurred after sea otters declined EXCEPT:"
+    highlight: null
+    options:
+      A: "Sea urchin numbers multiplied rapidly without natural predators."
+      B: "Feeding urchins cleared wide sections of giant kelp forests."
+      C: "Stretches of bare sea floor known as urchin barrens appeared."
+      D: "Giant kelp holdfasts drove purple urchins out of shallow water."
+    answer: D
+    explanation: "Urchins mowed down the kelp beds once otters were hunted away; kelp never drove urchins out."
+    distractor_rationale:
+      A: "Paragraph 2 notes sea urchin populations exploded when otters declined."
+      B: "Urchins mowed down whole kelp beds."
+      C: "Empty stretches of bare rock are called urchin barrens."
+    tags: [negative_factual]
+  - id: q4
+    subtype: detail
+    stem: "According to paragraph 2, what originally caused sea otter populations to fall sharply?"
+    highlight: null
+    options:
+      A: "Rising numbers of crabs and snails competing for food"
+      B: "Heavy nineteenth-century hunting by commercial fur traders"
+      C: "Winter storms tearing loose fragile kelp holdfasts"
+      D: "Sudden expansion of bare rock reefs across northern bays"
+    answer: B
+    explanation: "Paragraph 2 explicitly states fur traders hunted sea otters nearly to extinction during the nineteenth century."
+    distractor_rationale:
+      A: "Crabs and snails depend on kelp shelter rather than hunting otters."
+      C: "Storms are discussed in paragraph 3 regarding kelp damping waves."
+      D: "Urchin barrens resulted from otter decline, not the reverse."
+    tags: [detail]
+  - id: q5
+    subtype: vocabulary_in_context
+    stem: 'The word "rebound" in paragraph 3 is closest in meaning to'
+    highlight:
+      start_phrase: "divers recorded a striking ecological rebound."
+      end_phrase: "sprout back toward the surface."
+    options:
+      A: "recovery"
+      B: "shortage"
+      C: "departure"
+      D: "division"
+    answer: A
+    explanation: "When otters returned and thinned urchins, young kelp sprouted back—a strong ecological recovery."
+    distractor_rationale:
+      B: "Shortage contradicts the growth of new kelp blades and wildlife habitat."
+      C: "Otters returned rather than departing."
+      D: "Division does not fit ecosystem restoration."
+    tags: [vocabulary_in_context]

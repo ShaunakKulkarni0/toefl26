@@ -1,0 +1,82 @@
+id: rdl-0027
+type: daily_life
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: daily_life
+  subject: coastal_ferry_passes
+tags: [detail, inference, negative_factual, trap_near_miss]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+variant: long
+time_limit_s: 180
+stimulus:
+  genre: webpage
+  render:
+    title: "Sound Transit Ferry: Monthly Pass & Weather Rules"
+    subtitle: "Harbor Commuter Guide"
+    body: >
+      Unlimited 30-day commuter ferry passes activate on first dock scan rather than purchase date,
+      providing an unactivated pass remains refundable within fourteen days less a $5 processing
+      fee. Once scanned, passes cannot be refunded for unused days unless Coast Guard gale
+      warnings halt service for more than two consecutive weekday crossings.
+    headers: ["Pass Tier", "Included Baggage", "Bicycle Rules"]
+    rows:
+      - ["Walk-On Monthly", "Two carry-on bags", "$2 surcharge per boarding"]
+      - [
+          "Bike-Plus Monthly",
+          "Two carry-on bags + 1 standard bike",
+          "Priority deck rack; e-bikes under 25 kg",
+        ]
+      - ["Off-Peak 10-Ride", "Two carry-on bags", "Valid weekdays 9:30 AM–3:30 PM only"]
+    footer: "Cargo tricycles require commercial freight booking regardless of pass tier."
+  word_count: 114
+questions:
+  - id: q1
+    subtype: inference
+    stem: "Under which circumstance could an already-activated monthly commuter pass qualify for a partial refund?"
+    options:
+      A: "A rider cancels travel plans ten days after activating the pass at the terminal."
+      B: "A Walk-On Monthly holder pays repeated $2 bicycle boarding surcharges."
+      C: "Coast Guard gale warnings suspend ferry sailings across three straight weekday crossings."
+      D: "A commuter boards with a 28 kg electric bicycle outside off-peak hours."
+    answer: C
+    explanation: "Activated passes are nonrefundable unless Coast Guard gale warnings halt service for more than two consecutive weekday crossings (i.e., three or more)."
+    distractor_rationale:
+      A: "Only unactivated passes are refundable within 14 days."
+      B: "$2 bicycle surcharges are standard Walk-On policy, not refund grounds."
+      D: "E-bikes are capped under 25 kg on Bike-Plus passes."
+    tags: [inference, trap_near_miss]
+  - id: q2
+    subtype: negative_factual
+    stem: "According to the ferry guide, which statement is NOT permitted or accurate?"
+    options:
+      A: "Buying a pass and returning it unactivated five days later minus a $5 fee"
+      B: "Boarding a 22 kg electric bike using the priority rack on a Bike-Plus pass"
+      C: "Using an Off-Peak 10-Ride pass for a 5:15 PM weekday rush-hour sailing"
+      D: "Carrying two carry-on bags aboard with a Walk-On Monthly pass"
+    answer: C
+    explanation: "The Off-Peak 10-Ride pass is valid on weekdays only between 9:30 AM and 3:30 PM, excluding 5:15 PM rush hour."
+    distractor_rationale:
+      A: "Unactivated passes are refundable within 14 days less $5."
+      B: "E-bikes under 25 kg qualify on the Bike-Plus Monthly tier."
+      D: "Walk-On Monthly explicitly includes two carry-on bags."
+    tags: [negative_factual, trap_near_miss]
+  - id: q3
+    subtype: detail
+    stem: "What must a commuter with a cargo tricycle arrange before traveling?"
+    options:
+      A: "Purchase of a Bike-Plus Monthly pass only"
+      B: "Payment of a standard $2 deck boarding surcharge"
+      C: "Separate commercial freight booking regardless of pass type"
+      D: "Weekday boarding strictly between 9:30 AM and 3:30 PM"
+    answer: C
+    explanation: "The footer specifies that cargo tricycles require commercial freight booking regardless of pass tier."
+    distractor_rationale:
+      A: "Bike-Plus covers 1 standard bike or qualifying e-bike, not cargo tricycles."
+      B: "$2 per boarding applies to standard bicycles on Walk-On Monthly."
+      D: "Off-peak timing does not exempt cargo tricycles from freight booking."
+    tags: [detail]

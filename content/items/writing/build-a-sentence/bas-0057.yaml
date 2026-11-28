@@ -1,0 +1,50 @@
+id: bas-0057
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: daily_life
+  subject: commuter_rail
+tags: [bas_cleft]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Trevor
+  line: Did frozen overhead switches cause yesterday's morning commuter rail delay?
+speaker_b:
+  name: You
+template:
+  - Actually, it was
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - westbound
+  - signal
+  - that
+  - an
+  - trains
+  - outage
+  - halted
+  - unexpected
+answer:
+  - an
+  - unexpected
+  - signal
+  - outage
+  - that
+  - halted
+  - westbound
+  - trains
+alternate_answers: []
+distractors: []
+explanation: An it-cleft highlights a specific causal noun phrase using 'It was [NP] that [verb...]' ('that halted westbound trains').

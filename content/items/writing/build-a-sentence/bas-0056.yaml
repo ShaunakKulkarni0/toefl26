@@ -1,0 +1,50 @@
+id: bas-0056
+type: build_a_sentence
+version: 1
+difficulty: 5
+cefr: C2
+topic:
+  domain: academic
+  subject: pharmaceutical_trials
+tags: [bas_inversion]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Prof. Reid
+  line: When did the clinical analysts detect the subtle dosage anomaly?
+speaker_b:
+  name: You
+template:
+  - Seldom
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - baseline
+  - such
+  - observed
+  - have
+  - auditors
+  - variance
+  - clinical
+  - narrow
+answer:
+  - have
+  - clinical
+  - auditors
+  - observed
+  - such
+  - narrow
+  - baseline
+  - variance
+alternate_answers: []
+distractors: []
+explanation: Fronted negative or restrictive adverbs such as 'Seldom' trigger subject-auxiliary inversion ('Seldom have clinical auditors observed...').

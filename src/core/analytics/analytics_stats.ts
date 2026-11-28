@@ -16,6 +16,8 @@ export interface ObjectiveAttemptRecord {
   timestampMs: number;
   correctCount?: number;
   totalCount?: number;
+  sessionId?: string;
+  sessionLabel?: string;
 }
 
 /** Input shape required by `classifySkillStat`. */
@@ -63,6 +65,8 @@ export interface ConstructedGradeRecord {
   estimatedTaskBand: number;
   dimensionScores?: Readonly<Record<string, number | null | undefined>>;
   wordCount?: number;
+  sessionId?: string;
+  sessionLabel?: string;
 }
 
 /** Single chronological point in a constructed-response trend series. */
@@ -589,4 +593,174 @@ export function computeTaskTypeStandings(
     needsWork,
     safest,
   };
+}
+
+/** Single chronological data point for the per-task progress line chart. */
+export interface TaskProgressPoint {
+  index: number;
+  timestampMs: number;
+  label: string;
+  scorePct: number;
+  rawScore: number;
+  maxScore: number;
+  estimatedBand?: number;
+  itemCount: number;
+  detailLabel: string;
+}
+
+/** Chronological progress time series for one canonical 2026 TOEFL iBT task type. */
+export interface TaskProgressSeries {
+  taskType: CoreTaskType;
+  section: "reading" | "writing" | "speaking";
+  kind: "objective" | "constructed";
+  points: TaskProgressPoint[];
+  latestPct: number | null;
+  deltaPct: number | null;
+}
+
+/**
+ * Build chronological per-task progress series across all 7 TOEFL 2026 task types.
+ * Objective attempts sharing a `(taskType, sessionId)` are aggregated into a single session
+ * point; interview question grades sharing a `sessionId` are averaged into one session point.
+ */
+export function computeTaskTypeProgressSeries(
+  objectiveRecords: readonly ObjectiveAttemptRecord[],
+  constructedRecords: readonly ConstructedGradeRecord[],
+): TaskProgressSeries[] {
+  return CANONICAL_TASK_META.map((meta) => {
+    if (meta.kind === "objective") {
+      const grouped = new Map<
+        string,
+        {
+          correct: number;
+          total: number;
+          itemCount: number;
+          timestampMs: number;
+          label: string;
+        }
+      >();
+
+      objectiveRecords.forEach((rec, idx) => {
+        if (rec.taskType !== meta.taskType) {
+          return;
+        }
+        const { correct, total } = resolveRecordCounts(rec);
+        const key = rec.sessionId ? `sess:${rec.sessionId}` : `solo:${idx}:${rec.itemId}`;
+        const existing = grouped.get(key);
+        if (existing) {
+          existing.correct += correct;
+          existing.total += total;
+          existing.itemCount += 1;
+          if (rec.timestampMs > existing.timestampMs) {
+            existing.timestampMs = rec.timestampMs;
+          }
+          if (!existing.label && rec.sessionLabel) {
+            existing.label = rec.sessionLabel;
+          }
+        } else {
+          grouped.set(key, {
+            correct,
+            total,
+            itemCount: 1,
+            timestampMs: rec.timestampMs,
+            label: rec.sessionLabel || "Practice",
+          });
+        }
+      });
+
+      const sorted = [...grouped.values()].sort((a, b) => a.timestampMs - b.timestampMs);
+      const points: TaskProgressPoint[] = sorted.map((group, idx) => {
+        const scorePct = group.total > 0 ? Math.round((group.correct / group.total) * 100) : 0;
+        return {
+          index: idx + 1,
+          timestampMs: group.timestampMs,
+          label: group.label,
+          scorePct,
+          rawScore: group.correct,
+          maxScore: group.total,
+          itemCount: group.itemCount,
+          detailLabel: `${group.correct}/${group.total} (${scorePct}%)`,
+        };
+      });
+
+      const first = points[0];
+      const last = points[points.length - 1];
+      return {
+        taskType: meta.taskType,
+        section: meta.section,
+        kind: meta.kind,
+        points,
+        latestPct: last ? last.scorePct : null,
+        deltaPct: points.length >= 2 && first && last ? last.scorePct - first.scorePct : null,
+      };
+    }
+
+    const filtered = constructedRecords.filter((rec) => rec.taskType === meta.taskType);
+    const grouped = new Map<
+      string,
+      {
+        sumScore: number;
+        sumBand: number;
+        count: number;
+        timestampMs: number;
+        label: string;
+      }
+    >();
+
+    filtered.forEach((rec, idx) => {
+      const groupBySession = meta.taskType === "interview" && Boolean(rec.sessionId);
+      const key = groupBySession ? `sess:${rec.sessionId}` : `attempt:${rec.attemptId || idx}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.sumScore += rec.rubricScore;
+        existing.sumBand += rec.estimatedTaskBand;
+        existing.count += 1;
+        if (rec.timestampMs > existing.timestampMs) {
+          existing.timestampMs = rec.timestampMs;
+        }
+        if (!existing.label && rec.sessionLabel) {
+          existing.label = rec.sessionLabel;
+        }
+      } else {
+        grouped.set(key, {
+          sumScore: rec.rubricScore,
+          sumBand: rec.estimatedTaskBand,
+          count: 1,
+          timestampMs: rec.timestampMs,
+          label: rec.sessionLabel || "Practice",
+        });
+      }
+    });
+
+    const sorted = [...grouped.values()].sort((a, b) => a.timestampMs - b.timestampMs);
+    const points: TaskProgressPoint[] = sorted.map((group, idx) => {
+      const avgScore = group.sumScore / Math.max(1, group.count);
+      const avgBand = group.sumBand / Math.max(1, group.count);
+      const roundedScore = Number(avgScore.toFixed(1));
+      const roundedBand = Number(avgBand.toFixed(1));
+      const scorePct = Math.round((avgScore / 5) * 100);
+      return {
+        index: idx + 1,
+        timestampMs: group.timestampMs,
+        label: group.label,
+        scorePct,
+        rawScore: roundedScore,
+        maxScore: 5,
+        estimatedBand: roundedBand,
+        itemCount: group.count,
+        detailLabel: `${roundedScore.toFixed(1)}/5 · Band ${roundedBand.toFixed(1)}`,
+      };
+    });
+
+    const first = points[0];
+    const last = points[points.length - 1];
+    return {
+      taskType: meta.taskType,
+      section: meta.section,
+      kind: meta.kind,
+      points,
+      latestPct: last ? last.scorePct : null,
+      deltaPct: points.length >= 2 && first && last ? last.scorePct - first.scorePct : null,
+    };
+  });
 }

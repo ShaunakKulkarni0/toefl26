@@ -1,0 +1,33 @@
+id: ctw-0017
+type: complete_the_words
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: bioacoustics
+tags: [ctw_content_word, ctw_function_word, ctw_preposition, ctw_morphology]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+title: null
+text: >-
+  Baleen whales rely on low-frequency acoustic calls to locate mates and coordinate foraging across
+  vast ocean basins. However, [[rising]] cargo [[vessel]] traffic [[fills]] coastal [[shipping]]
+  corridors [[with]] persistent [[engine]] rumble [[that]] overlaps [[directly]] with [[these]]
+  vital [[social]] frequencies. Marine biologists deploying hydrophone arrays have documented how
+  blue and humpback whales raise their vocal amplitude or shift calling hours toward quieter
+  pre-dawn intervals. Even modest vessel speed reductions along seasonal migration lanes markedly
+  expand effective communication ranges without disrupting global maritime supply chains.
+gap_tags:
+  0: [ctw_morphology]
+  1: [ctw_content_word]
+  2: [ctw_inflection]
+  3: [ctw_morphology]
+  4: [ctw_preposition]
+  5: [ctw_content_word]
+  6: [ctw_function_word]
+  7: [ctw_morphology]
+  8: [ctw_function_word]
+  9: [ctw_content_word]

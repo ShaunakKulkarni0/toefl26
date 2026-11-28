@@ -1,0 +1,47 @@
+id: bas-0054
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: academic
+  subject: glaciology_cores
+tags: [bas_reduced_relative]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Dr. Lin
+  line: Which sediment layer gave your research team the clearest climate signal?
+speaker_b:
+  name: You
+template:
+  - The ash
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - pollen
+  - ancient
+  - deposited
+  - clear
+  - above
+  - preserved
+  - peat
+answer:
+  - deposited
+  - above
+  - ancient
+  - peat
+  - preserved
+  - clear
+  - pollen
+alternate_answers: []
+distractors: []
+explanation: A passive reduced relative clause uses the past participle ('deposited above ancient peat') to modify the subject noun phrase before the main finite verb ('preserved').

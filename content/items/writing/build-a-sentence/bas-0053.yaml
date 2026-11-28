@@ -1,0 +1,47 @@
+id: bas-0053
+type: build_a_sentence
+version: 1
+difficulty: 4
+cefr: C1
+topic:
+  domain: campus
+  subject: grant_proposals
+tags: [bas_modal_perfect]
+source: original
+reviewed: true
+author: human
+created: "2026-11-28"
+speaker_a:
+  name: Elena
+  line: Why didn't the steering committee review our equipment request yesterday?
+speaker_b:
+  name: You
+template:
+  - Our coordinator
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - _
+  - .
+chunks:
+  - budget
+  - have
+  - signed
+  - earlier
+  - should
+  - the
+  - uploaded
+answer:
+  - should
+  - have
+  - uploaded
+  - the
+  - signed
+  - budget
+  - earlier
+alternate_answers: []
+distractors: []
+explanation: Expressing an unfulfilled past obligation uses the modal perfect 'should have + past participle' ('should have uploaded').

@@ -70,17 +70,15 @@ describe("M7 full seed bank (§14.2) validation", () => {
     expect(highDiffCount / items.length).toBeGreaterThanOrEqual(0.4);
   });
 
-  it("includes at least 2 disjoint fixed mocks and 1 auto mock definition", () => {
+  it("includes at least 3 disjoint fixed mocks and 1 auto mock definition", () => {
     const fixedMocks = report.mocks
       .map((m) => m.mock)
       .filter((m): m is FixedMockDefinition => m.kind === "fixed");
     const autoMocks = report.mocks.filter((m) => m.mock.kind === "auto");
 
-    expect(fixedMocks.length).toBeGreaterThanOrEqual(2);
+    expect(fixedMocks.length).toBeGreaterThanOrEqual(3);
     expect(autoMocks.length).toBeGreaterThanOrEqual(1);
 
-    const mock1 = fixedMocks[0]!;
-    const mock2 = fixedMocks[1]!;
     const collectIds = (m: FixedMockDefinition) =>
       new Set([
         ...m.sections.reading.router,
@@ -91,10 +89,19 @@ describe("M7 full seed bank (§14.2) validation", () => {
         m.sections.writing.academic_discussion,
         m.sections.speaking.interview,
       ]);
-    const set1 = collectIds(mock1);
-    const set2 = collectIds(mock2);
-    for (const id of set1) {
-      expect(set2.has(id), `Fixed mocks share item ${id}`).toBe(false);
+
+    const idSets = fixedMocks.map((mock) => ({ id: mock.id, ids: collectIds(mock) }));
+    for (let i = 0; i < idSets.length; i += 1) {
+      for (let j = i + 1; j < idSets.length; j += 1) {
+        const left = idSets[i]!;
+        const right = idSets[j]!;
+        for (const itemId of left.ids) {
+          expect(
+            right.ids.has(itemId),
+            `Fixed mocks "${left.id}" and "${right.id}" share item ${itemId}`,
+          ).toBe(false);
+        }
+      }
     }
   });
 });
