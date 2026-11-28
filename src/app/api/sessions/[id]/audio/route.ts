@@ -181,6 +181,7 @@ export async function POST(
         audioId,
         gradeId: gradeRow.id,
         status: gradeRow.status,
+        model: gradeRow.model,
         result: silenceResult,
       });
     }
@@ -198,6 +199,7 @@ export async function POST(
       audioId,
       gradeId: gradeRow?.id ?? null,
       status: gradeRow?.status ?? "failed",
+      model: gradeRow?.model ?? null,
       result: gradeRow?.resultJson
         ? safeJsonParse<GradeResult | null>(gradeRow.resultJson, null)
         : null,

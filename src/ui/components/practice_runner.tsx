@@ -68,6 +68,7 @@ interface ObjectiveOutcome {
 interface GradedOutcome {
   kind: "graded";
   gradeResult: GradeResult;
+  model?: string;
   correct: boolean;
 }
 
@@ -367,6 +368,7 @@ export function PracticeRunner({
         });
         if (audioRes.ok) {
           const audioData = (await audioRes.json()) as {
+            model?: string;
             result?: GradeResult;
             gradeResult?: GradeResult;
           };
@@ -375,6 +377,7 @@ export function PracticeRunner({
             return {
               kind: "graded",
               gradeResult: grade,
+              model: audioData.model,
               correct: grade.rubric_score >= 3.5,
             };
           }
@@ -401,6 +404,7 @@ export function PracticeRunner({
       const data = (await res.json()) as {
         sessionId?: string;
         status?: string;
+        model?: string;
         result?: GradeResult | null;
         gradeResult?: GradeResult | null;
         error?: string;
@@ -417,6 +421,7 @@ export function PracticeRunner({
       return {
         kind: "graded",
         gradeResult: grade,
+        model: data.model,
         correct: grade.rubric_score >= 3.5,
       };
     }
@@ -441,6 +446,7 @@ export function PracticeRunner({
     const data = (await res.json()) as {
       sessionId?: string;
       status?: string;
+      model?: string;
       result?: GradeResult | null;
       gradeResult?: GradeResult | null;
       error?: string;
@@ -457,6 +463,7 @@ export function PracticeRunner({
     return {
       kind: "graded",
       gradeResult: grade,
+      model: data.model,
       correct: grade.rubric_score >= 3.5,
     };
   }
@@ -1112,6 +1119,11 @@ export function PracticeRunner({
                           canRevealFeedback && activeOutcome?.kind === "graded"
                             ? activeOutcome.gradeResult
                             : null
+                        }
+                        model={
+                          canRevealFeedback && activeOutcome?.kind === "graded"
+                            ? activeOutcome.model
+                            : undefined
                         }
                         status={gradeError ? "failed" : undefined}
                         errorMessage={gradeError ?? undefined}

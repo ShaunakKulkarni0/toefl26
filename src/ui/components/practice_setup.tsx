@@ -338,6 +338,7 @@ export function PracticeSetup({
   const [extGrading, setExtGrading] = useState<boolean>(false);
   const [extError, setExtError] = useState<string | null>(null);
   const [extGradeResult, setExtGradeResult] = useState<GradeResult | null>(null);
+  const [extGradeModel, setExtGradeModel] = useState<string | undefined>(undefined);
   const [extTutorOpen, setExtTutorOpen] = useState<boolean>(false);
   const [extReviewSaved, setExtReviewSaved] = useState<boolean>(false);
 
@@ -599,6 +600,7 @@ export function PracticeSetup({
     setExtGrading(true);
     setExtError(null);
     setExtGradeResult(null);
+    setExtGradeModel(undefined);
     setExtReviewSaved(false);
 
     const parsedMins = Number(extMinutes);
@@ -621,6 +623,7 @@ export function PracticeSetup({
       });
       const data = (await res.json()) as {
         status?: string;
+        model?: string;
         result?: GradeResult | null;
         gradeResult?: GradeResult | null;
         error?: string;
@@ -634,6 +637,7 @@ export function PracticeSetup({
         throw new Error("Grader returned no result.");
       }
       setExtGradeResult(grade);
+      setExtGradeModel(data.model);
     } catch (err) {
       setExtError(err instanceof Error ? err.message : "External grading failed.");
     } finally {
@@ -1682,6 +1686,7 @@ export function PracticeSetup({
                 }
                 responseText={extResponseText}
                 grade={extGradeResult}
+                model={extGradeModel}
                 status={extError ? "failed" : undefined}
                 errorMessage={extError ?? undefined}
               />

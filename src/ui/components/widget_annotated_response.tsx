@@ -326,10 +326,18 @@ export function AnnotatedResponseWidget({
             </span>
             <span>·</span>
             <span>Confidence: {grade.confidence}</span>
-            {model && model !== "fake-grader-v1" && (
+            {model && (
               <>
                 <span>·</span>
-                <span>Grader: {model}</span>
+                <span
+                  className={[
+                    "rounded-[3px] border border-[var(--exam-panel-border)]",
+                    "bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] font-medium",
+                    "text-[var(--text-primary)]",
+                  ].join(" ")}
+                >
+                  Model: {model === "fake-grader-v1" ? "fake-grader-v1 (offline)" : model}
+                </span>
               </>
             )}
             {grade.borderline && (
